@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f3f5f8" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="sarga-portal" content="courier" />
-  <meta name="sarga-version" content="courier-5.4" />
+  <meta name="sarga-version" content="courier-5.5" />
   <title>Sarga Kurye</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -661,6 +661,36 @@
       background:var(--card);color:var(--sub);font-size:13px;font-weight:800;cursor:pointer;
       display:inline-flex;align-items:center;justify-content:center
     }
+
+    /* ===== SARGA KURYE v5.5 — STICKY BAŞLIK, ALT BOŞLUK, ORTALI SVG X & ÖZEL KURYE MODU ===== */
+    .sheet-card{
+      padding:0 18px max(14px,env(safe-area-inset-bottom))!important;
+      max-height:90vh
+    }
+    .sheet-top{
+      position:sticky;top:0;z-index:8;background:var(--card);
+      margin:0 -18px 0;padding:10px 18px 10px;
+      border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:8px
+    }
+    .sheet-top .sheet-head{padding:0;margin:0;border-bottom:none}
+    .sheet-close-x{
+      width:34px;height:34px;padding:0;line-height:0;
+      display:inline-flex;align-items:center;justify-content:center
+    }
+    .sheet-close-x .ic{width:16px;height:16px;vertical-align:0;display:block}
+    .sheet-foot{margin-top:2px;padding-bottom:2px}
+    .st-item-txt{min-width:0;flex:1}
+    .st-item-txt span{white-space:normal;line-height:1.35}
+    .st-item-r .badge{white-space:nowrap}
+    .scope-pill{
+      display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;
+      padding:2.5px 8px;border-radius:999px;background:var(--indigo-soft);color:var(--indigo)
+    }
+    .dev-scope-bar{
+      display:flex;align-items:center;justify-content:space-between;gap:8px;
+      background:var(--amber-soft);color:var(--amber);border:1px dashed rgba(217,119,6,.45);
+      border-radius:14px;padding:9px 12px;font-size:11.5px;font-weight:700
+    }
   </style>
 </head>
 <body>
@@ -777,10 +807,12 @@
   <!-- AYARLAR & SAHA ARAÇLARI -->
   <div class="sheet-ov" id="toolsSheet">
     <div class="sheet-card">
+      <div class="sheet-top">
       <div class="sheet-handle"></div>
       <div class="sheet-head">
         <div class="sheet-head-l"><h3 class="sheet-title" id="tlTitle"></h3></div>
-        <button type="button" class="sheet-close-x" data-close="toolsSheet" aria-label="Close">✕</button>
+        <button type="button" class="sheet-close-x" data-close="toolsSheet" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
       </div>
 
       <div class="set-sec-lbl" id="lblSecQuick"></div>
@@ -850,13 +882,15 @@
   <!-- KURYE GERİ BİLDİRİM (AYRI AÇILAN KART) -->
   <div class="sheet-ov" id="feedbackSheet">
     <div class="sheet-card">
+      <div class="sheet-top">
       <div class="sheet-handle"></div>
       <div class="sheet-head">
         <div class="sheet-head-l">
           <button type="button" class="sheet-back" data-back-sheet="feedbackSheet" aria-label="Back">← <span data-back-lbl>Geri</span></button>
           <h3 class="sheet-title" id="lblFbBox"></h3>
         </div>
-        <button type="button" class="sheet-close-x" data-close="feedbackSheet" aria-label="Close">✕</button>
+      </div>
+        <button type="button" class="sheet-close-x" data-close="feedbackSheet" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
       <div class="field">
         <textarea id="inpFeedback" rows="4"></textarea>
@@ -871,18 +905,20 @@
   <!-- KURYE PROFİLİ (ADMIN SENKRONLU) -->
   <div class="sheet-ov" id="profileSheet">
     <div class="sheet-card">
+      <div class="sheet-top">
       <div class="sheet-handle"></div>
       <div class="sheet-head">
         <div class="sheet-head-l">
           <button type="button" class="sheet-back" id="backProfBtn" data-back-sheet="profileSheet" aria-label="Back">← <span data-back-lbl>Geri</span></button>
           <h3 class="sheet-title" id="profTitle"></h3>
         </div>
-        <button type="button" class="sheet-close-x" data-close="profileSheet" aria-label="Close">✕</button>
+      </div>
+        <button type="button" class="sheet-close-x" data-close="profileSheet" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
       <div id="profReadOnlyBox"></div>
+      <div id="devScopeBox"></div>
       <div class="field"><label id="lblMgrPhone"></label><input id="inpMgrPhone" inputmode="tel" placeholder="+993 65 00 00 00" /></div>
-      <div class="field"><label id="lblReturnHub"></label><select id="inpReturnHub"></select></div>
-      <div class="field"><label id="lblDedicated"></label><input id="inpDedicatedStore" /></div>
+      <div class="field" id="returnHubField"><label id="lblReturnHub"></label><select id="inpReturnHub"></select></div>
       <div class="sheet-foot">
         <button type="button" class="btn-sec" data-close="profileSheet" id="btnCloseProf"></button>
         <button type="button" class="btn-pri" id="saveProfBtn"></button>
@@ -893,10 +929,12 @@
   <!-- HIZLI SMS MESAJLARI -->
   <div class="sheet-ov" id="smsSheet">
     <div class="sheet-card">
+      <div class="sheet-top">
       <div class="sheet-handle"></div>
       <div class="sheet-head">
         <div class="sheet-head-l"><h3 class="sheet-title" id="smsTitle"></h3></div>
-        <button type="button" class="sheet-close-x" data-close="smsSheet" aria-label="Close">✕</button>
+        <button type="button" class="sheet-close-x" data-close="smsSheet" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
       </div>
       <div id="smsList" style="display:flex;flex-direction:column;gap:8px;"></div>
       <div class="sheet-foot"><button type="button" class="btn-sec" style="width:100%;" data-close="smsSheet" id="btnCloseSms"></button></div>
@@ -906,10 +944,12 @@
   <!-- SORUN BİLDİR -->
   <div class="sheet-ov" id="issueSheet">
     <div class="sheet-card">
+      <div class="sheet-top">
       <div class="sheet-handle"></div>
       <div class="sheet-head">
         <div class="sheet-head-l"><h3 class="sheet-title" id="issTitle"></h3></div>
-        <button type="button" class="sheet-close-x" data-close="issueSheet" aria-label="Close">✕</button>
+        <button type="button" class="sheet-close-x" data-close="issueSheet" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
       </div>
       <div id="issReasons" style="display:flex;flex-direction:column;gap:7px;"></div>
       <div class="field"><label id="lblIssNote"></label><textarea id="inpIssNote" rows="2"></textarea></div>
@@ -923,10 +963,12 @@
   <!-- SİPARİŞ PAS GEÇ / REDDET -->
   <div class="sheet-ov" id="passSheet">
     <div class="sheet-card">
+      <div class="sheet-top">
       <div class="sheet-handle"></div>
       <div class="sheet-head">
         <div class="sheet-head-l"><h3 class="sheet-title" id="passTitle"></h3></div>
-        <button type="button" class="sheet-close-x" data-close="passSheet" aria-label="Close">✕</button>
+        <button type="button" class="sheet-close-x" data-close="passSheet" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
       </div>
       <div id="passReasons" style="display:flex;flex-direction:column;gap:7px;"></div>
       <div class="sheet-foot">
@@ -939,10 +981,12 @@
   <!-- 4 HANELİ TESLİMAT PIN DOĞRULAMA -->
   <div class="sheet-ov" id="pinSheet">
     <div class="sheet-card">
+      <div class="sheet-top">
       <div class="sheet-handle"></div>
       <div class="sheet-head">
         <div class="sheet-head-l"><h3 class="sheet-title" id="pinTitle"></h3></div>
-        <button type="button" class="sheet-close-x" data-close="pinSheet" aria-label="Close">✕</button>
+        <button type="button" class="sheet-close-x" data-close="pinSheet" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
       </div>
       <div id="pinDesc" style="font-size:12.5px;color:var(--sub);font-weight:600;"></div>
       <div class="field">
@@ -959,13 +1003,15 @@
   <!-- ACİL DURUM / SOS & PAKETİ DEVRET -->
   <div class="sheet-ov" id="sosSheet">
     <div class="sheet-card">
+      <div class="sheet-top">
       <div class="sheet-handle"></div>
       <div class="sheet-head">
         <div class="sheet-head-l">
           <button type="button" class="sheet-back" data-back-sheet="sosSheet" aria-label="Back">← <span data-back-lbl>Geri</span></button>
           <h3 class="sheet-title" style="color:var(--danger);" id="sosTitle"></h3>
         </div>
-        <button type="button" class="sheet-close-x" data-close="sosSheet" aria-label="Close">✕</button>
+      </div>
+        <button type="button" class="sheet-close-x" data-close="sosSheet" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
       <div id="sosDesc" style="font-size:12px;color:var(--sub);font-weight:600;"></div>
       <div id="sosReasons" style="display:flex;flex-direction:column;gap:7px;"></div>
@@ -980,10 +1026,12 @@
   <!-- BİNA / APARTMAN SAHA NOTU (ORTAK HAFIZA) -->
   <div class="sheet-ov" id="bldgSheet">
     <div class="sheet-card">
+      <div class="sheet-top">
       <div class="sheet-handle"></div>
       <div class="sheet-head">
         <div class="sheet-head-l"><h3 class="sheet-title" id="bldgTitle"></h3></div>
-        <button type="button" class="sheet-close-x" data-close="bldgSheet" aria-label="Close">✕</button>
+        <button type="button" class="sheet-close-x" data-close="bldgSheet" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
       </div>
       <div id="bldgAddrLbl" style="font-size:12px;color:var(--sub);font-weight:700;"></div>
       <div class="field"><label id="lblBldgNote"></label><textarea id="inpBldgNote" rows="3"></textarea></div>
@@ -997,13 +1045,15 @@
   <!-- VARDİYA SONU KASA ÖZETİ (SMS & KOPYALA) -->
   <div class="sheet-ov" id="shiftSheet">
     <div class="sheet-card">
+      <div class="sheet-top">
       <div class="sheet-handle"></div>
       <div class="sheet-head">
         <div class="sheet-head-l">
           <button type="button" class="sheet-back" data-back-sheet="shiftSheet" aria-label="Back">← <span data-back-lbl>Geri</span></button>
           <h3 class="sheet-title" id="shiftTitle"></h3>
         </div>
-        <button type="button" class="sheet-close-x" data-close="shiftSheet" aria-label="Close">✕</button>
+      </div>
+        <button type="button" class="sheet-close-x" data-close="shiftSheet" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
       <div class="sum-box" id="shSummary"></div>
       <div class="field">
@@ -1023,13 +1073,15 @@
   <!-- PWA KURULUM REHBERİ -->
   <div class="sheet-ov" id="pwaSheet">
     <div class="sheet-card">
+      <div class="sheet-top">
       <div class="sheet-handle"></div>
       <div class="sheet-head">
         <div class="sheet-head-l">
           <button type="button" class="sheet-back" data-back-sheet="pwaSheet" aria-label="Back">← <span data-back-lbl>Geri</span></button>
           <h3 class="sheet-title" id="pwaTitle"></h3>
         </div>
-        <button type="button" class="sheet-close-x" data-close="pwaSheet" aria-label="Close">✕</button>
+      </div>
+        <button type="button" class="sheet-close-x" data-close="pwaSheet" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
       <div class="sum-box" id="pwaIosBox"></div>
       <div class="sum-box" id="pwaAndBox"></div>
@@ -1226,7 +1278,14 @@
           pwaIosTitle:'iPhone Ana Ekrana Ekle', pwaIosSub:'Safari alt menüden Paylaş → Ana Ekrana Ekle dokunun.', pwaHowBtn:'Nasıl?',
           pwaInstalled:'Uygulama ana ekrana yüklendi!',
           dlCityStart:'{city} haritası indiriliyor...', dlCityDone:'{city} çevrimdışı haritası hazır ({n} kare)',
-          gpsLiveOffline:'Canlı GPS (Çevrimdışı Hazır)'
+          gpsLiveOffline:'Canlı GPS (Çevrimdışı Hazır)',
+          tileUnit:'kare', storeScopeTag:'Özel Kurye', poolScopeTag:'Sarga Havuz',
+          storeCapLbl:'Aktif Paket', storeCashLbl:'Dükkan Kasası', storeCashSub:'Dükkana teslim', storeDoneLbl:'Bugün Teslim',
+          storePickupNow:'Paketi Aldım — Yola Çık', storeStageWay:'Yolda — Müşteriye Gidiyor',
+          smsStoreOwner:'Dükkana SMS', mgrPhoneStoreLbl:'Dükkan Sahibi Telefonu (SMS Kasa Özeti)',
+          authPendingApproval:'Kurye kaydınız henüz Admin onayı bekliyor. Onaylandığında giriş yapabilirsiniz.',
+          authRejected:'Kurye başvurunuz Admin tarafından reddedildi.',
+          pendingBanner:'ONAY BEKLİYOR — Admin kaydınızı onaylayana kadar paket alamazsınız.'
         },
         tk: {
           appName:'Sarga Kurýer', authSub:'Admin tarapyndan bellige alnan giriş', authPhone:'Bellige alnan telefon belgiňiz', authPin:'Kurýer PIN kody',
@@ -1319,7 +1378,14 @@
           pwaIosTitle:'iPhone Baş Ekrana Goş', pwaIosSub:'Safari aşakdaky Paýlaş → Baş Ekrana Goş basyň.', pwaHowBtn:'Nähili?',
           pwaInstalled:'Programma baş ekrana goşuldy!',
           dlCityStart:'{city} kartasy ýüklenýär...', dlCityDone:'{city} oflaýn kartasy taýýar ({n} bölek)',
-          gpsLiveOffline:'Janly GPS (Oflaýn Taýýar)'
+          gpsLiveOffline:'Janly GPS (Oflaýn Taýýar)',
+          tileUnit:'bölek', storeScopeTag:'Ýörite Kurýer', poolScopeTag:'Sarga Umumy',
+          storeCapLbl:'Işjeň Paket', storeCashLbl:'Dükan Kassasy', storeCashSub:'Dükana tabşyr', storeDoneLbl:'Şu Gün Eltilen',
+          storePickupNow:'Paketi Aldym — Ýola Çyk', storeStageWay:'Ýolda — Müşderä Barýar',
+          smsStoreOwner:'Dükana SMS', mgrPhoneStoreLbl:'Dükan Eýesiniň Telefony (SMS Hasabat)',
+          authPendingApproval:'Kurýer ýazgyňyz entek Admin tassygyna garaşýar. Tassyklananda girip bilersiňiz.',
+          authRejected:'Kurýer ýüz tutmaňyz Admin tarapyndan ret edildi.',
+          pendingBanner:'TASSYGA GARAŞÝAR — Admin tassyklaýança paket alyp bilmersiňiz.'
         },
         ru: {
           appName:'Sarga Курьер', authSub:'Вход для зарегистрированных курьеров', authPhone:'Зарегистрированный телефон', authPin:'PIN-код курьера',
@@ -1412,7 +1478,14 @@
           pwaIosTitle:'На экран «Домой» (iPhone)', pwaIosSub:'Нажмите «Поделиться» в Safari → «На экран Домой».', pwaHowBtn:'Как?',
           pwaInstalled:'Приложение установлено!',
           dlCityStart:'Скачивание карты: {city}...', dlCityDone:'Офлайн-карта {city} готова ({n} тайлов)',
-          gpsLiveOffline:'Живой GPS (работает офлайн)'
+          gpsLiveOffline:'Живой GPS (работает офлайн)',
+          tileUnit:'тайлов', storeScopeTag:'Курьер магазина', poolScopeTag:'Пул Sarga',
+          storeCapLbl:'Активные', storeCashLbl:'Касса магазина', storeCashSub:'Сдать в магазин', storeDoneLbl:'Доставлено',
+          storePickupNow:'Забрал пакет — В путь', storeStageWay:'В пути к клиенту',
+          smsStoreOwner:'SMS магазину', mgrPhoneStoreLbl:'Телефон владельца магазина (SMS касса)',
+          authPendingApproval:'Ваша регистрация ожидает одобрения Администратора.',
+          authRejected:'Ваша заявка курьера отклонена Администратором.',
+          pendingBanner:'ОЖИДАЕТ ОДОБРЕНИЯ — Вы не можете брать заказы до подтверждения Админом.'
         }
       };
 
@@ -1566,7 +1639,7 @@
       }
 
       const DEV_SKIP_LOGIN = true; // Canlıya geçerken false yapın
-      const DEFAULT_DEV_COURIER = { id:'cr_dev', name:'Test Kurye', phone:'+993 65 12 34 56', vehicle:'Motor', city:'Balkanabat', zone:'Merkez (1–6. Kvartal)', maxCap:3, active:true, mgrPhone:'', returnHubIdx:0, dedicatedStore:'', authOk:true };
+      const DEFAULT_DEV_COURIER = { id:'cr_dev', name:'Test Kurye', phone:'+993 65 12 34 56', vehicle:'Motor', city:'Balkanabat', zone:'Merkez (1–6. Kvartal)', maxCap:3, active:true, scope:'sarga', storeId:'', storeName:'', storePhone:'', approvalStatus:'approved', mgrPhone:'', returnHubIdx:0, authOk:true };
 
       function isAuthenticated() {
         if (DEV_SKIP_LOGIN) {
@@ -1575,12 +1648,30 @@
             if (!state.profile.name) state.profile.name = DEFAULT_DEV_COURIER.name;
             if (!state.profile.phone) state.profile.phone = DEFAULT_DEV_COURIER.phone;
           }
+          if (!state.profile.scope) state.profile.scope = state.profile.storeId ? 'store' : 'sarga';
           return true;
         }
         return !!(state.profile && state.profile.authOk && state.profile.phone && state.profile.name);
       }
+      function isStoreCourier() {
+        return !!(state.profile && (state.profile.scope === 'store' || state.profile.storeId));
+      }
+      function isCourierPendingApproval() {
+        return !!(state.profile && state.profile.approvalStatus === 'pending');
+      }
       function isCourierSuspended() {
-        return !!(state.profile && state.profile.active === false);
+        return !!(state.profile && (state.profile.active === false || state.profile.approvalStatus === 'rejected'));
+      }
+      function parseOfflineMapMeta() {
+        const raw = localStorage.getItem(K.MAP_VER) || '';
+        if (!raw) return null;
+        try {
+          const obj = JSON.parse(raw);
+          if (obj && obj.count !== undefined) return obj;
+        } catch {}
+        const m = raw.match(/(?:([^•]+?)\s*•\s*)?(\d{2}\.\d{2}\.\d{4})\s*\((\d+)\)/);
+        if (m) return { city: (m[1] || '').trim() || (state.profile?.city || CONFIG.DEFAULT_CITY), date: m[2], count: Number(m[3]) };
+        return { city: state.profile?.city || CONFIG.DEFAULT_CITY, date: raw, count: 0 };
       }
 
       function logError(ctx, err) {
@@ -1899,6 +1990,29 @@
         return list;
       }
 
+      function resolveCourierApproval(c) {
+        const cfgMap = getBridgeCfg('store_courier_approvals', {}) || {};
+        const cid = String(c.id || '');
+        if (cid && cfgMap[cid]) return cfgMap[cid];
+        if (c.approval_status) return String(c.approval_status).toLowerCase();
+        if (c.approved === false || c.status === 'pending') return 'pending';
+        if (c.status === 'rejected') return 'rejected';
+        if ((c.courier_scope === 'store' || c.store_id) && c.active === false && /onay|bekl/i.test(String(c.note || ''))) return 'pending';
+        return 'approved';
+      }
+
+      async function resolveStoreMeta(storeId) {
+        if (!storeId) return { name: '', phone: '', city: '' };
+        const client = await ensureSupabase();
+        if (client && navigator.onLine) {
+          try {
+            const { data } = await client.from('stores').select('id,name,phone,city').eq('id', storeId).maybeSingle();
+            if (data) return { name: data.name || storeId, phone: data.phone || '', city: data.city || '' };
+          } catch {}
+        }
+        return { name: storeId, phone: '', city: '' };
+      }
+
       async function verifyCourierLogin(phoneRaw, pinRaw) {
         const ph = cleanPhone(phoneRaw), pin = String(pinRaw || '').trim();
         if (ph.length < 6) return { ok: false, err: tx('authNotFound') };
@@ -1908,9 +2022,16 @@
           return cp && (cp === ph || cp.endsWith(ph.slice(-8)) || ph.endsWith(cp.slice(-8)));
         });
         if (!match) return { ok: false, err: tx('authNotFound') };
+        const approvalStatus = resolveCourierApproval(match);
+        if (approvalStatus === 'pending') return { ok: false, err: tx('authPendingApproval') };
+        if (approvalStatus === 'rejected') return { ok: false, err: tx('authRejected') };
         if (match.active === false) return { ok: false, err: tx('authSuspended') };
         const expectedPin = String(match.pin || match.pass || match.password || cleanPhone(match.phone).slice(-4));
         if (pin !== expectedPin) return { ok: false, err: tx('authBadPin') };
+
+        const scope = (match.courier_scope === 'store' || !!match.store_id) ? 'store' : 'sarga';
+        const storeId = scope === 'store' ? String(match.store_id || '') : '';
+        const sMeta = storeId ? await resolveStoreMeta(storeId) : { name: '', phone: '', city: '' };
         return {
           ok: true,
           courier: {
@@ -1918,13 +2039,17 @@
             name: match.name || 'Kurye',
             phone: match.phone || phoneRaw.trim(),
             vehicle: match.vehicle || 'Motor',
-            city: match.city || CONFIG.DEFAULT_CITY,
+            city: match.city || sMeta.city || CONFIG.DEFAULT_CITY,
             zone: match.zone || 'Merkez (1–6. Kvartal)',
             maxCap: Number(match.max_packages || match.maxCap || 3),
             active: match.active !== false,
-            mgrPhone: (state.profile && state.profile.mgrPhone) || '',
+            scope,
+            storeId,
+            storeName: match.store_name || sMeta.name || storeId,
+            storePhone: match.store_phone || sMeta.phone || '',
+            approvalStatus,
+            mgrPhone: (state.profile && state.profile.mgrPhone) || sMeta.phone || '',
             returnHubIdx: (state.profile && state.profile.returnHubIdx) || 0,
-            dedicatedStore: (state.profile && state.profile.dedicatedStore) || '',
             authOk: true
           }
         };
@@ -1937,17 +2062,27 @@
         const hit = list.find(c => cleanPhone(c.phone) === myPh || String(c.id) === String(state.profile.id));
         if (!hit) return;
         const wasActive = state.profile.active !== false;
-        state.profile.active = hit.active !== false;
+        const apSt = resolveCourierApproval(hit);
+        state.profile.approvalStatus = apSt;
+        state.profile.active = hit.active !== false && apSt === 'approved';
         if (hit.name) state.profile.name = hit.name;
         if (hit.vehicle) state.profile.vehicle = hit.vehicle;
         if (hit.city) state.profile.city = hit.city;
         if (hit.zone) state.profile.zone = hit.zone;
         if (hit.max_packages || hit.maxCap) state.profile.maxCap = Number(hit.max_packages || hit.maxCap);
-        saveJSON(K.PROF, state.profile);
-        if (wasActive && state.profile.active === false) {
-          state.avail = false;
-          toast(tx('authSuspended'));
+        const scope = (hit.courier_scope === 'store' || !!hit.store_id) ? 'store' : 'sarga';
+        if (!DEV_SKIP_LOGIN || hit.store_id) {
+          state.profile.scope = scope;
+          state.profile.storeId = scope === 'store' ? String(hit.store_id || '') : '';
+          if (state.profile.storeId) {
+            const sm = await resolveStoreMeta(state.profile.storeId);
+            state.profile.storeName = hit.store_name || sm.name || state.profile.storeId;
+            state.profile.storePhone = hit.store_phone || sm.phone || state.profile.storePhone || '';
+          }
         }
+        saveJSON(K.PROF, state.profile);
+        if (apSt === 'pending') { state.avail = false; toast(tx('authPendingApproval')); }
+        else if (wasActive && state.profile.active === false) { state.avail = false; toast(tx('authSuspended')); }
         render();
       }
 
@@ -2089,9 +2224,13 @@
       }
 
       function passesDedicatedFilter(o) {
-        const ded = (state.profile?.dedicatedStore || '').trim().toLowerCase();
-        if (!ded) return true;
-        return o.storeId.toLowerCase().includes(ded) || o.storeName.toLowerCase().includes(ded);
+        if (!isStoreCourier()) return true;
+        const sid = String(state.profile?.storeId || '').trim().toLowerCase();
+        const sname = String(state.profile?.storeName || '').trim().toLowerCase();
+        if (!sid && !sname) return true;
+        if (sid && String(o.storeId || '').toLowerCase() === sid) return true;
+        if (sname && String(o.storeName || '').toLowerCase() === sname) return true;
+        return false;
       }
 
       function loadLocalFallback() {
@@ -2247,8 +2386,6 @@
         $('profTitle').textContent = tx('profTitle');
         $('lblMgrPhone').textContent = tx('mgrPhoneLbl');
         $('lblReturnHub').textContent = tx('returnHubLbl');
-        $('lblDedicated').textContent = tx('dedicatedLbl');
-        $('inpDedicatedStore').placeholder = tx('dedicatedPh');
         $('btnCloseProf').textContent = tx('close');
         $('saveProfBtn').textContent = tx('save');
 
@@ -2306,17 +2443,22 @@
         $('bottomTabs').classList.toggle('hidden', !authed);
         if (!authed) { renderPwaUi(); return; }
 
+        const storeMode = isStoreCourier();
         $('hdrName').textContent = state.profile.name;
-        $('hdrSub').textContent = getVehDisplay() + ' • ' + (state.profile.city || CONFIG.DEFAULT_CITY) + (state.gpsLive ? (' • ' + tx('gpsOn')) : '');
+        $('hdrSub').textContent = storeMode
+          ? ((state.profile.storeName || state.profile.storeId) + ' • ' + tx('storeScopeTag'))
+          : (getVehDisplay() + ' • ' + (state.profile.city || CONFIG.DEFAULT_CITY) + (state.gpsLive ? (' • ' + tx('gpsOn')) : ''));
 
         const sBtn = $('statusBtn');
         sBtn.className = 'status-pill ' + (state.avail ? 'on' : 'warn');
         $('statusTxt').textContent = state.avail ? tx('online') : formatBreakTimer();
         $('icGear').innerHTML = ico('sliders', 'ic-sm');
 
-        $('lblActive').textContent = tx('cap');
-        $('lblCash').textContent   = tx('netCash');
-        $('lblTip').textContent    = tx('earn');
+        $('lblActive').textContent = storeMode ? tx('storeCapLbl') : tx('cap');
+        $('lblCash').textContent   = storeMode ? tx('storeCashLbl') : tx('netCash');
+        $('lblTip').textContent    = storeMode ? tx('storeDoneLbl') : tx('earn');
+        $('lblMgrPhone').textContent = storeMode ? tx('mgrPhoneStoreLbl') : tx('mgrPhoneLbl');
+        $('smsShiftBtn').textContent = storeMode ? tx('smsStoreOwner') : tx('smsShiftBtn');
 
         $('refreshBtn').innerHTML = ico('refresh', 'ic-sm');
 
@@ -2392,7 +2534,7 @@
                 '</div>' +
                 '<div class="pwa-card-acts">' +
                   '<button type="button" class="sb-btn ind" data-pwa-install="1">' + esc(tx('pwaInstallBtn')) + '</button>' +
-                  '<button type="button" class="pwa-x" data-pwa-dismiss="1" aria-label="Close">✕</button>' +
+                  '<button type="button" class="pwa-x" data-pwa-dismiss="1" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>' +
                 '</div>' +
               '</div>';
           }
@@ -2405,7 +2547,7 @@
               '</div>' +
               '<div class="pwa-card-acts">' +
                 '<button type="button" class="sb-btn ind" data-pwa-guide="1">' + esc(tx('pwaHowBtn')) + '</button>' +
-                '<button type="button" class="pwa-x" data-pwa-dismiss="1" aria-label="Close">✕</button>' +
+                '<button type="button" class="pwa-x" data-pwa-dismiss="1" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>' +
               '</div>' +
             '</div>';
         }
@@ -2416,9 +2558,18 @@
 
       function renderSmartBanners(ready, onway) {
         const htmls = [];
+        if (isCourierPendingApproval()) {
+          htmls.push('<div class="smart-banner susp"><b>' + esc(tx('pendingBanner')) + '</b></div>');
+          $('smartBanners').innerHTML = htmls.join('');
+          return;
+        }
         if (isCourierSuspended()) {
           htmls.push('<div class="smart-banner susp"><b>' + esc(tx('suspBanner')) + '</b></div>');
           $('smartBanners').innerHTML = htmls.join('');
+          return;
+        }
+        if (isStoreCourier()) {
+          $('smartBanners').innerHTML = '';
           return;
         }
         const cap = getVehCap();
@@ -2476,9 +2627,10 @@
       }
 
       function orderCardHtml(o, idx) {
+        const storeMode = isStoreCourier();
         const isDone = o.status === 'delivered';
         const isMine = isMyOrder(o);
-        const isStage2 = !isDone && isMine && isOrderStage2(o);
+        const isStage2 = !isDone && isMine && (storeMode || isOrderStage2(o));
         const isStage1 = !isDone && isMine && !isStage2;
         const ins = inspectOrderItems(o);
         const adj = state.adjustments[o.code] || {};
@@ -2504,7 +2656,7 @@
             stageHtml = '<div class="stage-pill s1"><span>' + ico('store','ic-sm') + ' ' + esc(tx('stage1')) + '</span><button type="button" class="stage-act-btn" data-wait-start="' + esc(o.code) + '">' + esc(tx('arrivedStore')) + '</button></div>';
           }
         } else if (isStage2) {
-          stageHtml = '<div class="stage-pill s2"><span>' + ico('truck','ic-sm') + ' ' + esc(tx('stage2')) + '</span><span>ETA ' + esc(etaLabel) + '</span></div>';
+          stageHtml = '<div class="stage-pill s2"><span>' + ico('truck','ic-sm') + ' ' + esc(storeMode ? tx('storeStageWay') : tx('stage2')) + '</span><span>ETA ' + esc(etaLabel) + '</span></div>';
         }
 
         // Shared Building Field Note
@@ -2570,14 +2722,17 @@
         if (isDone) {
           actionsHtml = '<div class="btn main-cta done-tag">' + ico('check','ic-sm') + ' ' + esc(tx('doneTag')) + '</div>';
         } else if (!isMine) {
-          actionsHtml =
-            '<div class="actions-wrap">' +
-              '<div class="act-mini-grid c2">' +
-                '<button type="button" class="btn pass" data-pass-code="' + esc(o.code) + '">' + ico('x','ic-sm') + ' ' + esc(tx('passBtn')) + '</button>' +
-                '<button type="button" class="btn issue" data-issue-code="' + esc(o.code) + '">' + ico('alert','ic-sm') + ' ' + esc(tx('issueBtn')) + '</button>' +
-              '</div>' +
-              '<button type="button" class="btn main-cta take" data-claim-code="' + esc(o.code) + '">' + ico('truck','ic-sm') + ' ' + esc(tx('claimBtn')) + '</button>' +
-            '</div>';
+          actionsHtml = storeMode
+            ? '<div class="actions-wrap">' +
+                '<button type="button" class="btn main-cta pickup" data-store-pickup="' + esc(o.code) + '">' + ico('truck','ic-sm') + ' ' + esc(tx('storePickupNow')) + '</button>' +
+              '</div>'
+            : '<div class="actions-wrap">' +
+                '<div class="act-mini-grid c2">' +
+                  '<button type="button" class="btn pass" data-pass-code="' + esc(o.code) + '">' + ico('x','ic-sm') + ' ' + esc(tx('passBtn')) + '</button>' +
+                  '<button type="button" class="btn issue" data-issue-code="' + esc(o.code) + '">' + ico('alert','ic-sm') + ' ' + esc(tx('issueBtn')) + '</button>' +
+                '</div>' +
+                '<button type="button" class="btn main-cta take" data-claim-code="' + esc(o.code) + '">' + ico('truck','ic-sm') + ' ' + esc(tx('claimBtn')) + '</button>' +
+              '</div>';
         } else if (isStage1) {
           actionsHtml =
             '<div class="actions-wrap">' +
@@ -2609,7 +2764,7 @@
             '</div>' +
             '<div>' +
               '<div class="oc-price">' + fmt(netTot) + '</div>' +
-              '<div class="oc-earn-pill">+' + fmt(earn) + (o.courierTip > 0 ? (' • +' + fmt(o.courierTip)) : '') + '</div>' +
+              (storeMode ? (o.courierTip > 0 ? ('<div class="oc-earn-pill">+' + fmt(o.courierTip) + '</div>') : '') : ('<div class="oc-earn-pill">+' + fmt(earn) + (o.courierTip > 0 ? (' • +' + fmt(o.courierTip)) : '') + '</div>')) +
             '</div>' +
           '</div>' +
           '<div class="badges">' +
@@ -2629,16 +2784,18 @@
           '</div>' +
           sancHtml +
           '<div class="route-card">' +
-            '<div class="rt-row pick-row">' +
-              '<div class="rt-rail"><span class="rt-dot pick"></span></div>' +
-              '<div class="rt-info"><div class="rt-lbl">' + esc(tx('pickupTag')) + '</div><div class="rt-addr sub">' + esc(o.storeAddress) + '</div></div>' +
-              (!isDone ? ('<div class="rt-acts">' +
-                '<a class="rt-btn g" href="' + storeMapUrl + '" target="_blank" rel="noopener">' + ico('pin','ic-sm') + '</a>' +
-                (o.storePhone ? '<a class="rt-btn" href="tel:' + esc(formatTelHref(o.storePhone)) + '">' + ico('phone','ic-sm') + '</a>' : '') +
-              '</div>') : '') +
-            '</div>' +
-            '<hr class="rt-sep" />' +
-            '<div class="rt-row drop-row">' +
+            (!storeMode ? (
+              '<div class="rt-row pick-row">' +
+                '<div class="rt-rail"><span class="rt-dot pick"></span></div>' +
+                '<div class="rt-info"><div class="rt-lbl">' + esc(tx('pickupTag')) + '</div><div class="rt-addr sub">' + esc(o.storeAddress) + '</div></div>' +
+                (!isDone ? ('<div class="rt-acts">' +
+                  '<a class="rt-btn g" href="' + storeMapUrl + '" target="_blank" rel="noopener">' + ico('pin','ic-sm') + '</a>' +
+                  (o.storePhone ? '<a class="rt-btn" href="tel:' + esc(formatTelHref(o.storePhone)) + '">' + ico('phone','ic-sm') + '</a>' : '') +
+                '</div>') : '') +
+              '</div>' +
+              '<hr class="rt-sep" />'
+            ) : '') +
+            '<div class="rt-row' + (!storeMode ? ' drop-row' : '') + '">' +
               '<div class="rt-rail"><span class="rt-dot drop"></span></div>' +
               '<div class="rt-info"><div class="rt-lbl">' + esc(tx('dropTag')) + (isMine ? (' • ' + esc(o.customerName)) : '') + '</div><div class="rt-addr">' + esc(o.address || '—') + '</div></div>' +
               (!isDone ? ('<div class="rt-acts">' +
@@ -2728,7 +2885,8 @@
         const city = (state.profile && state.profile.city) || CONFIG.DEFAULT_CITY;
         const dists = getDistricts(true);
         const cityCenter = dists[0] || { lat: 39.5108, lng: 54.3671 };
-        const mapVer = localStorage.getItem(K.MAP_VER) || '';
+        const mapMeta = parseOfflineMapMeta();
+        const mapVer = mapMeta ? (mapMeta.city + ' • ' + mapMeta.date + ' (' + mapMeta.count + ' ' + tx('tileUnit') + ')') : '';
 
         const firstDest = sorted.length ? buildNavUrls(sorted[0].resolvedLat, sorted[0].resolvedLng, sorted[0].address, sorted[0].hasExactCoords, sorted[0].city) : null;
         const gUrl = sorted.length > 1
@@ -2837,8 +2995,7 @@
               })
             ));
           }
-          const stamp = city + ' • ' + new Date().toLocaleDateString('tr-TR') + ' (' + ok + ')';
-          localStorage.setItem(K.MAP_VER, stamp);
+          saveJSON(K.MAP_VER, { city, date: new Date().toLocaleDateString('tr-TR'), count: ok });
           if (!silent) { toast(tx('dlCityDone').replace('{city}', city).replace('{n}', String(ok))); render(); }
         } catch (e) {
           logError('MapDL', e);
@@ -2862,12 +3019,13 @@
         const cashTip = activeOrders.reduce((s, o) => s + Number((state.adjustments[o.code] || {}).cashTip || 0), 0);
         const earnTot = done.reduce((s, o) => s + calcCourierEarning(o), 0);
 
+        const storeMode = isStoreCourier();
         $('stActive').textContent = onway.length + '/' + cap;
         if ($('capBarFill')) $('capBarFill').style.width = Math.min(100, Math.round((onway.length / Math.max(1, cap)) * 100)) + '%';
         $('stDoneSub').textContent = done.length + ' ' + tx('delivSub');
         $('stCash').textContent = fmt(netCash);
-        $('stCashSub').textContent = storePaidTotal > 0 ? (tx('cashPaidPref') + ': -' + fmt(storePaidTotal)) : tx('cashBoxSub');
-        $('stTip').textContent = fmt(onlineTip + cashTip + earnTot);
+        $('stCashSub').textContent = storeMode ? tx('storeCashSub') : (storePaidTotal > 0 ? (tx('cashPaidPref') + ': -' + fmt(storePaidTotal)) : tx('cashBoxSub'));
+        $('stTip').textContent = storeMode ? String(done.length) : fmt(onlineTip + cashTip + earnTot);
         $('stTipSub').textContent = tx('tipSub') + ' ' + fmt(onlineTip + cashTip);
 
         const setBdg = (id, n) => { const b = $(id); b.textContent = n; b.classList.toggle('show', n > 0); };
@@ -2923,8 +3081,39 @@
         }
       }
 
+      // STORE COURIER SINGLE-STAGE: Picked up at own shop -> immediately heading to customer!
+      async function storeDirectPickup(code) {
+        if (isCourierPendingApproval()) { toast(tx('authPendingApproval')); return; }
+        if (isCourierSuspended()) { toast(tx('authSuspended')); return; }
+        const ord = state.orders.find(x => x.code === code);
+        if (!ord) return;
+        const ins = inspectOrderItems(ord);
+        if (ins.requiresCar && !isCarVehicle()) { toast(tx('carBlockMsg')); return; }
+        const { onway } = getBuckets();
+        const cap = getVehCap();
+        if (onway.length >= cap) { toast(tx('capFullMsg') + ' (' + cap + ')'); return; }
+        if (!state.claimedCodes.includes(code)) {
+          state.claimedCodes.unshift(code);
+          saveJSON(K.CLAIMED, state.claimedCodes.slice(0, 120));
+        }
+        state.stages[code] = { stage: 'to_cust', claimedAt: Date.now(), arrivedAt: Date.now(), pickedUpAt: Date.now(), waitMin: 0 };
+        saveJSON(K.STAGES, state.stages);
+        recordLifecycleStep(code, 'onway');
+
+        const payload = { status: 'onway', courier_name: state.profile.name, courier_phone: state.profile.phone, courier_lat: state.curLat, courier_lng: state.curLng };
+        const fallback = { status: 'onway', courier_name: state.profile.name, courier_phone: state.profile.phone };
+        ord.status = 'onway'; ord.courierName = state.profile.name; ord.courierPhone = state.profile.phone;
+        saveJSON(K.CACHE, state.orders);
+        state.tab = 'onway';
+        toast(tx('tPicked'));
+        render();
+        await pushOrderPatch(code, payload, fallback);
+        try { syncBc && syncBc.postMessage({ ts: Date.now(), from: 'courier' }); } catch {}
+      }
+
       // STAGE 1: Claim order -> heading to store
       async function claimOrderToStore(code) {
+        if (isCourierPendingApproval()) { toast(tx('authPendingApproval')); return; }
         if (isCourierSuspended()) { toast(tx('authSuspended')); return; }
         const ord = state.orders.find(x => x.code === code);
         if (!ord) return;
@@ -3059,20 +3248,29 @@
 
       function openProfileSheet(fromTools) {
         const dists = getDistricts();
+        const storeMode = isStoreCourier();
         const initials = String(state.profile.name || 'K').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
         if ($('backProfBtn')) $('backProfBtn').classList.toggle('hide', !fromTools);
+        const scopeBadge = storeMode
+          ? ('<span class="scope-pill">' + esc(state.profile.storeName || state.profile.storeId) + ' • ' + esc(tx('storeScopeTag')) + '</span>')
+          : ('<span class="scope-pill">' + esc(tx('poolScopeTag')) + '</span>');
         $('profReadOnlyBox').innerHTML =
           '<div class="prof-hero">' +
             '<div class="prof-av">' + esc(initials) + '</div>' +
             '<div style="min-width:0;flex:1;">' +
               '<div class="prof-name">' + esc(state.profile.name) + '</div>' +
               '<div class="prof-meta">' + esc(state.profile.phone) + ' • ' + esc(state.profile.city || CONFIG.DEFAULT_CITY) + '</div>' +
-              '<div class="badges" style="margin-top:6px;"><span class="badge trust">' + esc(getVehDisplay()) + '</span><span class="badge cash">' + getVehCap() + ' ' + esc(tx('cap')) + '</span></div>' +
+              '<div class="badges" style="margin-top:6px;">' + scopeBadge + '<span class="badge trust">' + esc(getVehDisplay()) + '</span><span class="badge cash">' + getVehCap() + ' ' + esc(tx('cap')) + '</span></div>' +
             '</div>' +
           '</div>';
+        if ($('devScopeBox')) {
+          $('devScopeBox').innerHTML = DEV_SKIP_LOGIN
+            ? '<div class="dev-scope-bar"><span>Test Modu: <b>' + esc(storeMode ? tx('storeScopeTag') : tx('poolScopeTag')) + '</b></span><button type="button" class="pill-btn" id="devToggleScopeBtn" style="height:28px;font-size:11px;">' + esc(storeMode ? 'Sarga Moduna Geç' : 'Dükkan Kuryesi Test') + '</button></div>'
+            : '';
+        }
+        if ($('returnHubField')) $('returnHubField').style.display = storeMode ? 'none' : '';
         $('inpReturnHub').innerHTML = dists.map((d, i) => '<option value="' + i + '"' + (Number(state.profile.returnHubIdx || 0) === i ? ' selected' : '') + '>' + esc(d.city + ' — ' + d.name) + '</option>').join('');
-        $('inpMgrPhone').value = state.profile.mgrPhone || '';
-        $('inpDedicatedStore').value = state.profile.dedicatedStore || '';
+        $('inpMgrPhone').value = (storeMode ? (state.profile.storePhone || state.profile.mgrPhone) : state.profile.mgrPhone) || '';
         $('profileSheet').classList.add('open');
       }
 
@@ -3131,36 +3329,39 @@
       }
 
       function buildShiftText() {
-        const { done } = getBuckets();
+        const { done } = getBuckets(), storeMode = isStoreCourier();
         const grossCash = done.reduce((s, o) => s + calcOrderCash(o), 0);
         const storePaid = done.reduce((s, o) => s + Number((state.adjustments[o.code] || {}).storePaid || 0), 0);
         const netCash = grossCash - storePaid;
         const onlineTip = done.reduce((s, o) => s + o.courierTip, 0);
         const cashTip = done.reduce((s, o) => s + Number((state.adjustments[o.code] || {}).cashTip || 0), 0);
         const earnSum = done.reduce((s, o) => s + calcCourierEarning(o), 0);
-        return tx('appName') + ' — ' + tx('shiftTitle') + ' (' + new Date().toLocaleDateString('tr-TR') + ')\n' +
+        return (storeMode ? (state.profile.storeName || tx('appName')) : tx('appName')) + ' — ' + tx('shiftTitle') + ' (' + new Date().toLocaleDateString('tr-TR') + ')\n' +
           tx('shCourier') + ': ' + state.profile.name + ' (' + state.profile.phone + ')\n' +
           tx('shDone') + ': ' + done.length + '\n' +
-          tx('shNet') + ': ' + fmt(netCash) + '\n' +
-          tx('shTipEarn') + ': ' + fmt(onlineTip + cashTip) + ' / ' + fmt(earnSum);
+          (storeMode ? tx('storeCashLbl') : tx('shNet')) + ': ' + fmt(netCash) +
+          (storeMode ? ('\n' + tx('tipSub') + ': ' + fmt(onlineTip + cashTip)) : ('\n' + tx('shTipEarn') + ': ' + fmt(onlineTip + cashTip) + ' / ' + fmt(earnSum)));
       }
 
       function openShiftSheet() {
-        const { done } = getBuckets();
+        const { done } = getBuckets(), storeMode = isStoreCourier();
         const grossCash = done.reduce((s, o) => s + calcOrderCash(o), 0);
         const storePaid = done.reduce((s, o) => s + Number((state.adjustments[o.code] || {}).storePaid || 0), 0);
         const netCash = grossCash - storePaid;
         const onlineTip = done.reduce((s, o) => s + o.courierTip, 0);
         const cashTip = done.reduce((s, o) => s + Number((state.adjustments[o.code] || {}).cashTip || 0), 0);
         const earnSum = done.reduce((s, o) => s + calcCourierEarning(o), 0);
+        const brkMin = Number(state.breakLog.totalMin || 0) + (state.breakLog.startTs ? Math.floor((Date.now() - state.breakLog.startTs) / 60000) : 0);
         $('shSummary').innerHTML =
           '<div class="sum-row"><span>' + esc(tx('shCourier')) + '</span><b>' + esc(state.profile.name) + '</b></div>' +
           '<div class="sum-row"><span>' + esc(tx('shDone')) + '</span><b>' + done.length + '</b></div>' +
           '<div class="sum-row"><span>' + esc(tx('shCash')) + '</span><b>' + fmt(grossCash) + '</b></div>' +
-          '<div class="sum-row"><span>' + esc(tx('shStorePaid')) + '</span><b>-' + fmt(storePaid) + '</b></div>' +
-          '<div class="sum-row"><span>' + esc(tx('shTipEarn')) + '</span><b>' + fmt(onlineTip + cashTip) + ' / ' + fmt(earnSum) + '</b></div>' +
-          '<div class="sum-row"><span>' + esc(tx('breakTotal')) + '</span><b>' + (Number(state.breakLog.totalMin || 0) + (state.breakLog.startTs ? Math.floor((Date.now() - state.breakLog.startTs) / 60000) : 0)) + ' dk (' + Number(state.breakLog.rejects || 0) + ' ' + esc(tx('passBtn')) + ')</b></div>' +
-          '<div class="sum-row tot"><span>' + esc(tx('shNet')) + '</span><span style="color:var(--fresh);">' + fmt(netCash) + '</span></div>';
+          (!storeMode ? ('<div class="sum-row"><span>' + esc(tx('shStorePaid')) + '</span><b>-' + fmt(storePaid) + '</b></div>') : '') +
+          (storeMode
+            ? ('<div class="sum-row"><span>' + esc(tx('tipSub')) + '</span><b>' + fmt(onlineTip + cashTip) + '</b></div>')
+            : ('<div class="sum-row"><span>' + esc(tx('shTipEarn')) + '</span><b>' + fmt(onlineTip + cashTip) + ' / ' + fmt(earnSum) + '</b></div>')) +
+          '<div class="sum-row"><span>' + esc(tx('breakTotal')) + '</span><b>' + brkMin + ' dk' + (!storeMode ? (' (' + Number(state.breakLog.rejects || 0) + ' ' + esc(tx('passBtn')) + ')') : '') + '</b></div>' +
+          '<div class="sum-row tot"><span>' + esc(storeMode ? tx('storeCashLbl') : tx('shNet')) + '</span><span style="color:var(--fresh);">' + fmt(netCash) + '</span></div>';
         $('inpMgrPin').value = '';
         $('shiftSheet').classList.add('open');
       }
@@ -3199,9 +3400,10 @@
 
       $('openProfileBtn').addEventListener('click', () => openProfileSheet(false));
       $('saveProfBtn').addEventListener('click', () => {
-        state.profile.mgrPhone = $('inpMgrPhone').value.trim();
+        const ph = $('inpMgrPhone').value.trim();
+        if (isStoreCourier()) state.profile.storePhone = ph;
+        state.profile.mgrPhone = ph;
         state.profile.returnHubIdx = Number($('inpReturnHub').value || 0);
-        state.profile.dedicatedStore = $('inpDedicatedStore').value.trim();
         saveJSON(K.PROF, state.profile);
         closeSheet('profileSheet');
         toast(tx('tSaved'));
@@ -3240,15 +3442,18 @@
         const online = navigator.onLine;
         const qLen = state.syncQueue.length;
         const liveMin = state.breakLog.startTs ? Math.floor((Date.now() - state.breakLog.startTs) / 60000) : 0;
-        const mapVer = localStorage.getItem(K.MAP_VER) || '';
+        const mapMeta = parseOfflineMapMeta();
         $('tlQueueCnt').textContent = online ? tx('onlineTxt') : tx('offTxt');
         $('tlQueueCnt').className = 'badge ' + (online ? (qLen ? 'warn' : 'cash') : 'pos');
         $('icStNet').className = 'm-ico ' + (online ? 'green' : 'red');
         $('tlNetSub').textContent = qLen > 0 ? tx('netSubWait').replace('{n}', String(qLen)) : tx('netSubOk');
         $('flushQueueNowBtn').style.display = qLen > 0 ? 'inline-flex' : 'none';
-        $('tlBreakCnt').textContent = (Number(state.breakLog.totalMin || 0) + liveMin) + ' dk • ' + Number(state.breakLog.rejects || 0) + ' ' + tx('passBtn');
-        $('tlTileCnt').textContent = mapVer || tx('notDlTxt');
-        $('tlTileCnt').className = 'badge ' + (mapVer ? 'cash' : '');
+        $('tlBreakCnt').textContent = isStoreCourier()
+          ? ((Number(state.breakLog.totalMin || 0) + liveMin) + ' dk')
+          : ((Number(state.breakLog.totalMin || 0) + liveMin) + ' dk • ' + Number(state.breakLog.rejects || 0) + ' ' + tx('passBtn'));
+        $('tlMapSub').textContent = mapMeta ? (mapMeta.city + ' • ' + mapMeta.date) : tx('mapSub');
+        $('tlTileCnt').textContent = mapMeta ? (mapMeta.count + ' ' + tx('tileUnit')) : tx('notDlTxt');
+        $('tlTileCnt').className = 'badge ' + (mapMeta ? 'cash' : '');
         $('toggleLowDataBtn').textContent = state.lowDataPref === 'on' ? tx('onTxt') : (state.lowDataPref === 'off' ? tx('offStateTxt') : tx('autoTxt'));
       }
 
@@ -3327,6 +3532,7 @@
           state.activePhotoCode = el('[data-photo-code]').getAttribute('data-photo-code');
           $('photoInput').value = ''; $('photoInput').click(); return;
         }
+        if (el('[data-store-pickup]')) { await storeDirectPickup(el('[data-store-pickup]').getAttribute('data-store-pickup')); return; }
         if (el('[data-claim-code]')) { await claimOrderToStore(el('[data-claim-code]').getAttribute('data-claim-code')); return; }
         if (el('[data-pickup-code]')) { await markPickedUp(el('[data-pickup-code]').getAttribute('data-pickup-code')); return; }
         if (el('[data-deliver-code]')) { requestDeliverOrder(el('[data-deliver-code]').getAttribute('data-deliver-code')); return; }
@@ -3387,6 +3593,10 @@
         const extra = $('inpIssNote').value.trim();
         const msg = '[Kurye: ' + state.profile.name + '] ' + state.selectedIssueReason + (extra ? (' — ' + extra) : '');
         const payload = { order_code: state.activeIssueCode, message: msg };
+        if (isStoreCourier() && state.profile.storeId) {
+          payload.store_id = state.profile.storeId;
+          payload.tag = 'store_courier_issue';
+        }
         if (navigator.onLine) {
           const client = await ensureSupabase();
           if (client) { const r = await sbExec(client.from('support_tickets').insert([payload])); if (r && r.error) enqueueSync({ table: 'support_tickets', payload }); }
@@ -3448,6 +3658,13 @@
 
         const sosMsg = '[ACİL SOS • ' + state.profile.name + ' (' + state.profile.phone + ')] ' + state.selectedSosReason + (extra ? (' — ' + extra) : '') + ' | GPS: ' + state.curLat.toFixed(5) + ',' + state.curLng.toFixed(5) + (codes.length ? (' | Devredilen: ' + codes.join(', ')) : '');
         const payload = { order_code: 'ACIL-SOS', customer_phone: state.profile.phone, message: sosMsg };
+        if (isStoreCourier() && state.profile.storeId) {
+          payload.store_id = state.profile.storeId;
+          payload.tag = 'store_courier_sos';
+          const dn = { ...(getBridgeCfg('direct_notice', {}) || {}) };
+          dn[state.profile.storeId] = { id: 'sos_' + Date.now(), storeId: state.profile.storeId, title: 'ACİL KURYE SOS', tone: 'danger', text: state.profile.name + ': ' + state.selectedSosReason + (codes.length ? (' (' + codes.join(', ') + ')') : ''), ts: Date.now(), active: true };
+          publishBridgeKey('direct_notice', dn);
+        }
         if (navigator.onLine) {
           const client = await ensureSupabase();
           if (client) { const r = await sbExec(client.from('support_tickets').insert([payload])); if (r && r.error) enqueueSync({ table: 'support_tickets', payload }); }
@@ -3493,7 +3710,7 @@
 
       $('smsShiftBtn').addEventListener('click', () => {
         closeSheet('shiftSheet');
-        openNativeSms(state.profile.mgrPhone || '', buildShiftText());
+        openNativeSms((isStoreCourier() ? (state.profile.storePhone || state.profile.mgrPhone) : state.profile.mgrPhone) || '', buildShiftText());
       });
 
       $('toggleLowDataBtn').addEventListener('click', () => {
@@ -3553,6 +3770,20 @@
       document.addEventListener('click', e => {
         if (e.target.closest('[data-pwa-install]')) { triggerAndroidInstall(); return; }
         if (e.target.closest('[data-pwa-guide]')) { renderPwaUi(); $('pwaSheet').classList.add('open'); return; }
+        if (e.target.closest('#devToggleScopeBtn') && DEV_SKIP_LOGIN) {
+          if (isStoreCourier()) {
+            state.profile.scope = 'sarga'; state.profile.storeId = ''; state.profile.storeName = '';
+          } else {
+            const sampleOrd = state.orders[0];
+            state.profile.scope = 'store';
+            state.profile.storeId = (sampleOrd && sampleOrd.storeId) || 'gara_altyn';
+            state.profile.storeName = (sampleOrd && sampleOrd.storeName) || 'Gara Altyn';
+            state.profile.storePhone = (sampleOrd && sampleOrd.storePhone) || '';
+          }
+          saveJSON(K.PROF, state.profile);
+          openProfileSheet(!$('backProfBtn').classList.contains('hide'));
+          render(); return;
+        }
         if (e.target.closest('[data-pwa-dismiss]')) { state.pwaDismissed = true; renderPwaUi(); return; }
         const bk = e.target.closest('[data-back-sheet]');
         if (bk) {
