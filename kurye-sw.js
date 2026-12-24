@@ -1,10 +1,10 @@
 /* =====================================================================
- * SARGA KURYE SERVICE WORKER v5.3 (kurye-sw.js)
+ * SARGA KURYE SERVICE WORKER v5.4 (kurye-sw.js)
  * Otomatik Sessiz Güncelleme (Tekrar PWA Kurulumu Gerekmez) + Çevrimdışı Harita
  * ===================================================================== */
-const CACHE_VERSION = 'sarga-kurye-v5.3';
+const CACHE_VERSION = 'sarga-kurye-v5.4';
 const TILE_CACHE = 'sarga-map-tiles-v1';
-const MAX_TILES = 350;
+const MAX_TILES = 600;
 
 const APP_SHELL = [
   './sarga-kurye.html',
