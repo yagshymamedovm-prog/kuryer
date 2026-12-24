@@ -2,11 +2,11 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#f3f5f8" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="sarga-portal" content="courier" />
-  <meta name="sarga-version" content="courier-5.3" />
+  <meta name="sarga-version" content="courier-5.4" />
   <title>Sarga Kurye</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -638,6 +638,29 @@
       height:62px;padding:5px;border:1px solid var(--border-hi);
       box-shadow:0 12px 34px rgba(15,23,42,.14)
     }
+
+    /* ===== SARGA KURYE v5.4 — iOS ZOOM ENGELİ, OFFLINE HARİTA KOYU FİLTRE & AKILLI PWA ===== */
+    html,body,button,a,input,select,textarea{touch-action:manipulation}
+    #liveMiniMap,#liveMiniMap *{touch-action:none}
+    .field input,.field textarea,.field select{font-size:16px!important}
+    body.dark .leaflet-tile-pane{filter:invert(100%) hue-rotate(180deg) brightness(92%) contrast(90%)}
+
+    .pwa-card{
+      background:linear-gradient(135deg,var(--card) 0%,var(--indigo-soft) 100%);
+      border:1.5px solid rgba(79,70,229,.28);border-radius:18px;padding:12px 13px;
+      margin-bottom:12px;box-shadow:var(--sh);display:flex;align-items:center;justify-content:space-between;gap:10px
+    }
+    .pwa-card.in-auth{margin-bottom:0;margin-top:2px}
+    .pwa-card-l{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+    .pwa-card-txt{min-width:0}
+    .pwa-card-txt b{display:block;font-size:12.5px;font-weight:800;color:var(--ink)}
+    .pwa-card-txt span{display:block;font-size:11.5px;color:var(--sub);font-weight:600;margin-top:1px;line-height:1.35}
+    .pwa-card-acts{display:flex;align-items:center;gap:5px;flex-shrink:0}
+    .pwa-x{
+      width:28px;height:28px;border-radius:8px;border:1px solid var(--border-hi);
+      background:var(--card);color:var(--sub);font-size:13px;font-weight:800;cursor:pointer;
+      display:inline-flex;align-items:center;justify-content:center
+    }
   </style>
 </head>
 <body>
@@ -674,6 +697,7 @@
       </div>
       <div style="font-size:11.5px;color:var(--sub);" id="authHint"></div>
       <button type="submit" class="btn-pri" id="btnAuthSubmit" style="height:44px;"></button>
+      <div id="authPwaBox"></div>
     </form>
   </section>
 
@@ -715,6 +739,7 @@
       </div>
     </section>
 
+    <div id="pwaInstallBanner"></div>
     <div id="smartBanners"></div>
 
     <div class="sec-head">
@@ -861,44 +886,6 @@
       <div class="sheet-foot">
         <button type="button" class="btn-sec" data-close="profileSheet" id="btnCloseProf"></button>
         <button type="button" class="btn-pri" id="saveProfBtn"></button>
-      </div>
-    </div>
-  </div>
-
-  <!-- PARA ÜSTÜ & KASA HESAPLAYICI -->
-  <div class="sheet-ov" id="calcSheet">
-    <div class="sheet-card">
-      <div class="sheet-handle"></div>
-      <div class="sheet-head">
-        <div class="sheet-head-l"><h3 class="sheet-title" id="calcTitle"></h3></div>
-        <button type="button" class="sheet-close-x" data-close="calcSheet" aria-label="Close">✕</button>
-      </div>
-      <div id="calcOrderInfo" style="font-size:12.5px;color:var(--sub);font-weight:700;"></div>
-      <div class="field">
-        <label id="lblBanknote"></label>
-        <div class="bank-row">
-          <button type="button" class="bank-btn" data-bank="20">20 m.</button>
-          <button type="button" class="bank-btn" data-bank="50">50 m.</button>
-          <button type="button" class="bank-btn" data-bank="100">100 m.</button>
-          <button type="button" class="bank-btn" data-bank="200">200 m.</button>
-        </div>
-        <input id="inpCashGiven" type="number" inputmode="decimal" style="margin-top:6px;" />
-      </div>
-      <div class="sum-box">
-        <div class="sum-row"><span id="lblCalcTot"></span><b id="calcTotTxt">0 m.</b></div>
-        <div class="sum-row tot"><span id="lblCalcChg"></span><span id="calcChangeTxt" style="color:var(--fresh);">0 m.</span></div>
-      </div>
-      <div class="pay-grid">
-        <div class="field"><label id="lblSplitCash"></label><input id="inpSplitCash" type="number" inputmode="decimal" /></div>
-        <div class="field"><label id="lblSplitCard"></label><input id="inpSplitCard" type="number" inputmode="decimal" /></div>
-      </div>
-      <div class="pay-grid">
-        <div class="field"><label id="lblCashTip"></label><input id="inpCashTip" type="number" inputmode="decimal" placeholder="0" /></div>
-        <div class="field"><label id="lblStorePaid"></label><input id="inpStorePaid" type="number" inputmode="decimal" placeholder="0" /></div>
-      </div>
-      <div class="sheet-foot">
-        <button type="button" class="btn-sec" data-close="calcSheet" id="btnCloseCalc"></button>
-        <button type="button" class="btn-pri" id="saveCalcBtn"></button>
       </div>
     </div>
   </div>
@@ -1233,7 +1220,13 @@
           emptySubReady:'Yeni hazır sipariş düştüğünde anında sesli bildirim alacaksınız.', emptySubWay:'Aktif teslimatınız yok. Hazır sekmesinden paket üstlenebilirsiniz.', emptySubDone:'Bugün tamamlanan teslimatlarınız burada listelenir.',
           issReasonsPre:['Adres veya konum hatalı görünüyor','Araç tipi / ağır yük uyumsuz','Dükkan kapalı veya sipariş iptal','Diğer operasyon sorunu'],
           issReasonsStore:['Dükkan siparişi henüz hazırlamadı','Dükkan kapalı / ulaşılamıyor','Paket araç hacmine sığmıyor','Ürün eksik veya hatalı hazırlanmış'],
-          issReasonsCust:['Müşteri telefona cevap vermiyor','Adres eksik veya bulunamadı','Müşteri siparişi iptal etmek istiyor','Ödeme / nakit / POS sorunu']
+          issReasonsCust:['Müşteri telefona cevap vermiyor','Adres eksik veya bulunamadı','Müşteri siparişi iptal etmek istiyor','Ödeme / nakit / POS sorunu'],
+          tFinishFirst:'Önce elindeki aktif siparişi teslim et!',
+          pwaAndTitle:'Sarga Kurye Uygulamasını Yükle', pwaAndSub:'Tek dokunuşla ana ekrana ekle, tam ekran kullan.', pwaInstallBtn:'Yükle',
+          pwaIosTitle:'iPhone Ana Ekrana Ekle', pwaIosSub:'Safari alt menüden Paylaş → Ana Ekrana Ekle dokunun.', pwaHowBtn:'Nasıl?',
+          pwaInstalled:'Uygulama ana ekrana yüklendi!',
+          dlCityStart:'{city} haritası indiriliyor...', dlCityDone:'{city} çevrimdışı haritası hazır ({n} kare)',
+          gpsLiveOffline:'Canlı GPS (Çevrimdışı Hazır)'
         },
         tk: {
           appName:'Sarga Kurýer', authSub:'Admin tarapyndan bellige alnan giriş', authPhone:'Bellige alnan telefon belgiňiz', authPin:'Kurýer PIN kody',
@@ -1320,7 +1313,13 @@
           emptySubReady:'Täze taýýar sargyt gelende dessine sesli duýduryş alarsyňyz.', emptySubWay:'Işjeň sargydyňyz ýok. Taýýar bölüminden paket alyp bilersiňiz.', emptySubDone:'Şu gün gowşurylan sargytlar şu ýerde görkeziler.',
           issReasonsPre:['Salgy ýa-da nokat nädogry görünýär','Ulag görnüşi / agyr ýük laýyk däl','Dükan ýapyk ýa-da sargyt ýatyryldy','Başga operasiýa meselesi'],
           issReasonsStore:['Dükan sargydy entek taýýarlamady','Dükan ýapyk / jogap bermeýär','Paket ulaga sygmaýar','Önüm kem ýa-da nädogry taýýarlandy'],
-          issReasonsCust:['Müşderi telefona jogap bermeýär','Salgy nädogry ýa-da tapylmady','Müşderi sargydy ýatyrmak isleýär','Töleg / nagt / POS meselesi']
+          issReasonsCust:['Müşderi telefona jogap bermeýär','Salgy nädogry ýa-da tapylmady','Müşderi sargydy ýatyrmak isleýär','Töleg / nagt / POS meselesi'],
+          tFinishFirst:'Ilki eliňizdäki işjeň sargydy gowşuryň!',
+          pwaAndTitle:'Sarga Kurýer Programmasyny Gurna', pwaAndSub:'Bir basyş bilen baş ekrana goşuň.', pwaInstallBtn:'Gurna',
+          pwaIosTitle:'iPhone Baş Ekrana Goş', pwaIosSub:'Safari aşakdaky Paýlaş → Baş Ekrana Goş basyň.', pwaHowBtn:'Nähili?',
+          pwaInstalled:'Programma baş ekrana goşuldy!',
+          dlCityStart:'{city} kartasy ýüklenýär...', dlCityDone:'{city} oflaýn kartasy taýýar ({n} bölek)',
+          gpsLiveOffline:'Janly GPS (Oflaýn Taýýar)'
         },
         ru: {
           appName:'Sarga Курьер', authSub:'Вход для зарегистрированных курьеров', authPhone:'Зарегистрированный телефон', authPin:'PIN-код курьера',
@@ -1407,7 +1406,13 @@
           emptySubReady:'Как только появится новый готовый заказ, вы сразу получите звуковое уведомление.', emptySubWay:'У вас нет активных доставок. Возьмите заказ во вкладке «Готовы».', emptySubDone:'Все завершённые сегодня доставки отобразятся здесь.',
           issReasonsPre:['Адрес или точка выглядят неверно','Не подходит тип транспорта / вес','Магазин закрыт или заказ отменён','Другая проблема'],
           issReasonsStore:['Магазин ещё не приготовил заказ','Магазин закрыт / не отвечает','Заказ не помещается в транспорт','Товар неполный или собран с ошибкой'],
-          issReasonsCust:['Клиент не отвечает на звонок','Адрес неполный или не найден','Клиент хочет отменить заказ','Проблема с оплатой / наличными / POS']
+          issReasonsCust:['Клиент не отвечает на звонок','Адрес неполный или не найден','Клиент хочет отменить заказ','Проблема с оплатой / наличными / POS'],
+          tFinishFirst:'Сначала доставьте активный заказ!',
+          pwaAndTitle:'Установите Sarga Курьер', pwaAndSub:'Добавьте на главный экран одним нажатием.', pwaInstallBtn:'Установить',
+          pwaIosTitle:'На экран «Домой» (iPhone)', pwaIosSub:'Нажмите «Поделиться» в Safari → «На экран Домой».', pwaHowBtn:'Как?',
+          pwaInstalled:'Приложение установлено!',
+          dlCityStart:'Скачивание карты: {city}...', dlCityDone:'Офлайн-карта {city} готова ({n} тайлов)',
+          gpsLiveOffline:'Живой GPS (работает офлайн)'
         }
       };
 
@@ -1435,7 +1440,7 @@
         errLog: loadJSON(K.ERRLOG, []),
         lowDataPref: localStorage.getItem(K.LOWDATA) || 'auto',
         shiftZeroAt: Number(localStorage.getItem(K.SHIFT_ZERO_AT) || 0),
-        gpsLive: false, gpsWatchId: null, lastGpsPush: 0,
+        gpsLive: false, gpsWatchId: null, mapGpsWatchId: null, hasGpsFix: false, gpsAccuracy: 0, lastGpsPush: 0,
         curLat: 39.5108, curLng: 54.3671,
         wakeLock: null, wakeWanted: false,
         tab: 'ready',
@@ -1447,7 +1452,8 @@
         latencyMs: null,
         swWaiting: null,
         deferredPwa: null,
-        activeCalcCode: '',
+        pwaDismissed: false,
+        mapDownloading: false,
         activeSmsPhone: '',
         activeIssueCode: '', selectedIssueReason: '',
         activePassCode: '', selectedPassReason: '',
@@ -1470,6 +1476,42 @@
       const $ = id => document.getElementById(id);
       const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
       const cleanPhone = p => String(p || '').replace(/[^\d]/g, '');
+      function formatTelHref(p) {
+        const raw = String(p || '').trim();
+        const digits = raw.replace(/[^\d]/g, '');
+        if (!digits) return '';
+        if (raw.startsWith('+')) return '+' + digits;
+        if (digits.startsWith('993') && digits.length >= 11) return '+' + digits;
+        if (digits.length === 8 && digits.startsWith('6')) return '+993' + digits;
+        return digits;
+      }
+
+      function isStandalonePwa() {
+        return !!(
+          (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+          window.navigator.standalone === true ||
+          (document.referrer && document.referrer.includes('android-app://'))
+        );
+      }
+      function isIosDevice() {
+        return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      }
+      function isAndroidDevice() {
+        return /Android/i.test(navigator.userAgent);
+      }
+
+      function blurActiveInput() {
+        try {
+          const ae = document.activeElement;
+          if (ae && /^(INPUT|TEXTAREA|SELECT)$/i.test(ae.tagName)) ae.blur();
+          setTimeout(() => { try { window.scrollTo(0, window.scrollY); } catch {} }, 60);
+        } catch {}
+      }
+      function closeSheet(idOrEl) {
+        blurActiveInput();
+        const el = typeof idOrEl === 'string' ? $(idOrEl) : idOrEl;
+        if (el) el.classList.remove('open');
+      }
       const tx = k => (L10N[state.lang] && L10N[state.lang][k] !== undefined) ? L10N[state.lang][k] : L10N.tr[k];
       const fmt = v => Number(v || 0).toLocaleString(state.lang === 'ru' ? 'ru-RU' : 'tr-TR', { maximumFractionDigits: 2 }) + ' ' + CONFIG.currency;
 
@@ -1561,7 +1603,7 @@
       }
 
       function openNativeSms(phone, bodyText) {
-        const ph = String(phone || '').replace(/[^\d+]/g, '');
+        const ph = formatTelHref(phone);
         const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent);
         const sep = isIos ? '&' : '?';
         window.location.href = 'sms:' + ph + sep + 'body=' + encodeURIComponent(bodyText || '');
@@ -1600,20 +1642,39 @@
       }
 
       function resolveCoordsOffline(address, lat, lng, code) {
-        if (code && state.fixedPins[code]) return state.fixedPins[code];
+        if (code && state.fixedPins[code]) return { ...state.fixedPins[code], exact: true };
         const low = String(address || '').toLowerCase();
         // 1. Check Admin Kara Nokta (pin_blacklist) shared fixed pins
         const adminPins = getBridgeCfg('pin_blacklist', []);
         if (Array.isArray(adminPins) && low) {
           const hit = adminPins.find(p => p && p.label && p.lat && p.lng && (low.includes(String(p.label).toLowerCase().slice(0, 14)) || String(p.label).toLowerCase().includes(low.slice(0, 14))));
-          if (hit) return { lat: Number(hit.lat), lng: Number(hit.lng), fromBlackspot: true };
+          if (hit) return { lat: Number(hit.lat), lng: Number(hit.lng), fromBlackspot: true, exact: true };
         }
-        if (lat && lng && (Number(lat) !== 0 || Number(lng) !== 0)) return { lat: Number(lat), lng: Number(lng) };
+        if (lat && lng && (Number(lat) !== 0 || Number(lng) !== 0)) return { lat: Number(lat), lng: Number(lng), exact: true };
         const dists = getDistricts();
         for (const d of dists) {
-          if (matchDistrictText(address, d.name)) return { lat: d.lat, lng: d.lng, approx: true };
+          if (matchDistrictText(address, d.name)) return { lat: d.lat, lng: d.lng, approx: true, exact: false };
         }
-        return { lat: dists[0].lat, lng: dists[0].lng, approx: true };
+        return { lat: dists[0].lat, lng: dists[0].lng, approx: true, exact: false };
+      }
+
+      function buildNavUrls(lat, lng, address, hasExact, cityOverride) {
+        const city = cityOverride || (state.profile && state.profile.city) || CONFIG.DEFAULT_CITY;
+        const cleanAddr = String(address || '').trim();
+        const destStr = hasExact
+          ? (Number(lat).toFixed(6) + ',' + Number(lng).toFixed(6))
+          : (cleanAddr ? (cleanAddr.toLowerCase().includes(city.toLowerCase()) ? cleanAddr : (city + ', ' + cleanAddr)) : (Number(lat).toFixed(6) + ',' + Number(lng).toFixed(6)));
+        const useOrigin = state.hasGpsFix && (haversineKm(state.curLat, state.curLng, lat, lng) ?? 999) <= 80;
+        const origCoords = useOrigin ? (state.curLat.toFixed(6) + ',' + state.curLng.toFixed(6)) : '';
+        const google = 'https://www.google.com/maps/dir/?api=1'
+          + (origCoords ? ('&origin=' + encodeURIComponent(origCoords)) : '')
+          + '&destination=' + encodeURIComponent(destStr)
+          + '&travelmode=driving';
+        const yandex = 'https://yandex.com/maps/?rtext='
+          + (origCoords ? (origCoords + '~') : '~')
+          + encodeURIComponent(destStr)
+          + '&rtt=auto';
+        return { google, yandex };
       }
 
       function getSanctionForOrder(o) {
@@ -2003,8 +2064,11 @@
           requiresCar: !!(r.requires_car ?? r.requiresCar),
           items: Array.isArray(r.items) ? r.items : [],
           total: Number(r.total || 0),
+          city: r.city || (state.profile && state.profile.city) || CONFIG.DEFAULT_CITY,
           resolvedLat: coords.lat,
-          resolvedLng: coords.lng
+          resolvedLng: coords.lng,
+          hasExactCoords: !!coords.exact,
+          storeHasExactCoords: !!sCoords.exact
         };
       }
 
@@ -2187,18 +2251,7 @@
         $('inpDedicatedStore').placeholder = tx('dedicatedPh');
         $('btnCloseProf').textContent = tx('close');
         $('saveProfBtn').textContent = tx('save');
-        // Calc
-        $('calcTitle').textContent = tx('calcTitle');
-        $('lblBanknote').textContent = tx('banknoteLbl');
-        $('inpCashGiven').placeholder = tx('givenPh');
-        $('lblCalcTot').textContent = tx('calcTot');
-        $('lblCalcChg').textContent = tx('calcChg');
-        $('lblSplitCash').textContent = tx('splitCash');
-        $('lblSplitCard').textContent = tx('splitCard');
-        $('lblCashTip').textContent = tx('cashTip');
-        $('lblStorePaid').textContent = tx('storePaid');
-        $('btnCloseCalc').textContent = tx('close');
-        $('saveCalcBtn').textContent = tx('save');
+
         // SMS, Issue, Pass, PIN, SOS, Bldg, Shift, PWA
         $('smsTitle').textContent = tx('smsTitle');
         $('btnCloseSms').textContent = tx('close');
@@ -2251,7 +2304,7 @@
         $('authWrap').classList.toggle('show', !authed);
         $('appShell').classList.toggle('hidden', !authed);
         $('bottomTabs').classList.toggle('hidden', !authed);
-        if (!authed) return;
+        if (!authed) { renderPwaUi(); return; }
 
         $('hdrName').textContent = state.profile.name;
         $('hdrSub').textContent = getVehDisplay() + ' • ' + (state.profile.city || CONFIG.DEFAULT_CITY) + (state.gpsLive ? (' • ' + tx('gpsOn')) : '');
@@ -2303,6 +2356,62 @@
         if ($('icStData')) $('icStData').innerHTML = ico('zap', 'ic-sm');
         if ($('icStMap')) $('icStMap').innerHTML = ico('map', 'ic-sm');
         document.querySelectorAll('[data-back-lbl]').forEach(sp => { sp.textContent = tx('back'); });
+        renderPwaUi();
+      }
+
+      function renderPwaUi() {
+        const installed = isStandalonePwa();
+        const ios = isIosDevice();
+        const android = isAndroidDevice();
+        const canAndPrompt = !!state.deferredPwa;
+
+        // Settings menu row: hide completely when already running as installed PWA
+        if ($('openPwaBtn')) $('openPwaBtn').style.display = installed ? 'none' : '';
+
+        // Inside pwaSheet: show device-specific guide
+        if ($('pwaIosBox')) $('pwaIosBox').style.display = (!installed && (ios || !android)) ? '' : 'none';
+        if ($('pwaAndBox')) $('pwaAndBox').style.display = (!installed && (android || !ios)) ? '' : 'none';
+        if ($('installPwaNowBtn')) $('installPwaNowBtn').style.display = (!installed && canAndPrompt) ? 'inline-flex' : 'none';
+
+        const authBox = $('authPwaBox');
+        const mainBox = $('pwaInstallBanner');
+        if (installed || state.pwaDismissed) {
+          if (authBox) authBox.innerHTML = '';
+          if (mainBox) mainBox.innerHTML = '';
+          return;
+        }
+
+        let cardHtml = '';
+        if (canAndPrompt || android) {
+          if (canAndPrompt) {
+            cardHtml =
+              '<div class="pwa-card">' +
+                '<div class="pwa-card-l">' +
+                  '<span class="m-ico ind">' + ico('phonePlus', 'ic-sm') + '</span>' +
+                  '<div class="pwa-card-txt"><b>' + esc(tx('pwaAndTitle')) + '</b><span>' + esc(tx('pwaAndSub')) + '</span></div>' +
+                '</div>' +
+                '<div class="pwa-card-acts">' +
+                  '<button type="button" class="sb-btn ind" data-pwa-install="1">' + esc(tx('pwaInstallBtn')) + '</button>' +
+                  '<button type="button" class="pwa-x" data-pwa-dismiss="1" aria-label="Close">✕</button>' +
+                '</div>' +
+              '</div>';
+          }
+        } else if (ios) {
+          cardHtml =
+            '<div class="pwa-card">' +
+              '<div class="pwa-card-l">' +
+                '<span class="m-ico ind">' + ico('phonePlus', 'ic-sm') + '</span>' +
+                '<div class="pwa-card-txt"><b>' + esc(tx('pwaIosTitle')) + '</b><span>' + esc(tx('pwaIosSub')) + '</span></div>' +
+              '</div>' +
+              '<div class="pwa-card-acts">' +
+                '<button type="button" class="sb-btn ind" data-pwa-guide="1">' + esc(tx('pwaHowBtn')) + '</button>' +
+                '<button type="button" class="pwa-x" data-pwa-dismiss="1" aria-label="Close">✕</button>' +
+              '</div>' +
+            '</div>';
+        }
+
+        if (authBox) authBox.innerHTML = cardHtml ? cardHtml.replace('class="pwa-card"', 'class="pwa-card in-auth"') : '';
+        if (mainBox) mainBox.innerHTML = cardHtml;
       }
 
       function renderSmartBanners(ready, onway) {
@@ -2377,9 +2486,11 @@
         const earn = calcCourierEarning(o);
         const etaMin = calcEtaMinutes(o);
         const etaLabel = etaMin !== null ? ('~' + etaMin + ' dk') : tx('etaFar');
-        const custMapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(o.resolvedLat + ',' + o.resolvedLng);
-        const yandexUrl = 'https://yandex.com/maps/?pt=' + o.resolvedLng + ',' + o.resolvedLat + '&z=16&l=map';
-        const storeMapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(o.storeLat + ',' + o.storeLng);
+        const custNav = buildNavUrls(o.resolvedLat, o.resolvedLng, o.address, o.hasExactCoords, o.city);
+        const storeNav = buildNavUrls(o.storeLat, o.storeLng, o.storeAddress, o.storeHasExactCoords, o.city);
+        const custMapUrl = custNav.google;
+        const yandexUrl = custNav.yandex;
+        const storeMapUrl = storeNav.google;
 
         // Clean single top stage bar (includes Store Wait timer inline in Stage 1 — no duplicate purple bar!)
         let stageHtml = '';
@@ -2480,9 +2591,8 @@
         } else {
           actionsHtml =
             '<div class="actions-wrap">' +
-              '<div class="act-mini-grid c4">' +
+              '<div class="act-mini-grid c3">' +
                 '<button type="button" class="btn calc" data-photo-code="' + esc(o.code) + '">' + ico('cam','ic-sm') + ' ' + esc(tx('photoBtn')) + '</button>' +
-                '<button type="button" class="btn calc" data-calc-code="' + esc(o.code) + '">' + ico('calc','ic-sm') + ' ' + esc(tx('calcBtn')) + '</button>' +
                 '<button type="button" class="btn sms" data-sms-phone="' + esc(o.customerPhone) + '">' + ico('msg','ic-sm') + ' ' + esc(tx('smsBtn')) + '</button>' +
                 '<button type="button" class="btn issue" data-issue-code="' + esc(o.code) + '">' + ico('alert','ic-sm') + ' ' + esc(tx('issueBtn')) + '</button>' +
               '</div>' +
@@ -2522,20 +2632,20 @@
             '<div class="rt-row pick-row">' +
               '<div class="rt-rail"><span class="rt-dot pick"></span></div>' +
               '<div class="rt-info"><div class="rt-lbl">' + esc(tx('pickupTag')) + '</div><div class="rt-addr sub">' + esc(o.storeAddress) + '</div></div>' +
-              '<div class="rt-acts">' +
+              (!isDone ? ('<div class="rt-acts">' +
                 '<a class="rt-btn g" href="' + storeMapUrl + '" target="_blank" rel="noopener">' + ico('pin','ic-sm') + '</a>' +
-                (o.storePhone ? '<a class="rt-btn" href="tel:' + esc(cleanPhone(o.storePhone)) + '">' + ico('phone','ic-sm') + '</a>' : '') +
-              '</div>' +
+                (o.storePhone ? '<a class="rt-btn" href="tel:' + esc(formatTelHref(o.storePhone)) + '">' + ico('phone','ic-sm') + '</a>' : '') +
+              '</div>') : '') +
             '</div>' +
             '<hr class="rt-sep" />' +
             '<div class="rt-row drop-row">' +
               '<div class="rt-rail"><span class="rt-dot drop"></span></div>' +
               '<div class="rt-info"><div class="rt-lbl">' + esc(tx('dropTag')) + (isMine ? (' • ' + esc(o.customerName)) : '') + '</div><div class="rt-addr">' + esc(o.address || '—') + '</div></div>' +
-              '<div class="rt-acts">' +
+              (!isDone ? ('<div class="rt-acts">' +
                 '<a class="rt-btn g" href="' + custMapUrl + '" target="_blank" rel="noopener">G</a>' +
                 '<a class="rt-btn y" href="' + yandexUrl + '" target="_blank" rel="noopener">Y</a>' +
-                (isMine && o.customerPhone ? '<a class="rt-btn" href="tel:' + esc(cleanPhone(o.customerPhone)) + '">' + ico('phone','ic-sm') + '</a>' : '') +
-              '</div>' +
+                (isMine && o.customerPhone ? '<a class="rt-btn" href="tel:' + esc(formatTelHref(o.customerPhone)) + '">' + ico('phone','ic-sm') + '</a>' : '') +
+              '</div>') : '') +
             '</div>' +
           '</div>' +
           bldgHtml +
@@ -2549,7 +2659,7 @@
         '</article>';
       }
 
-      let miniMap = null, leafletPromise = null;
+      let miniMap = null, myPosMarker = null, myAccCircle = null, leafletPromise = null;
       function ensureLeaflet() {
         if (window.L) return Promise.resolve(true);
         if (leafletPromise) return leafletPromise;
@@ -2586,28 +2696,57 @@
         return sorted;
       }
 
+      function updateMyMapMarker(lat, lng, accuracy) {
+        if (!miniMap || !window.L) return;
+        if (myPosMarker) {
+          myPosMarker.setLatLng([lat, lng]);
+        } else {
+          myPosMarker = window.L.circleMarker([lat, lng], { radius: 8, color: '#fff', weight: 2.5, fillColor: '#2563eb', fillOpacity: 1 })
+            .addTo(miniMap).bindPopup(esc(tx('centerMe')));
+        }
+        if (accuracy && accuracy < 1500) {
+          if (myAccCircle) myAccCircle.setLatLng([lat, lng]).setRadius(Math.max(18, accuracy));
+          else myAccCircle = window.L.circle([lat, lng], { radius: Math.max(18, accuracy), color: '#2563eb', weight: 1, fillColor: '#2563eb', fillOpacity: 0.12 }).addTo(miniMap);
+        }
+      }
+
+      function ensureOfflineMapGpsWatch() {
+        if (!navigator.geolocation || state.mapGpsWatchId !== null) return;
+        state.mapGpsWatchId = navigator.geolocation.watchPosition(pos => {
+          state.curLat = pos.coords.latitude;
+          state.curLng = pos.coords.longitude;
+          state.gpsAccuracy = Math.round(pos.coords.accuracy || 0);
+          state.hasGpsFix = true;
+          updateMyMapMarker(state.curLat, state.curLng, state.gpsAccuracy);
+        }, () => {}, { enableHighAccuracy: true, maximumAge: 5000, timeout: 12000 });
+      }
+
       async function renderMapTab() {
         const { ready, onway } = getBuckets();
         const active = onway.length ? onway : ready;
         const sorted = computeSortedStops(active);
-        const mapVer = localStorage.getItem(K.MAP_VER) || tx('notDlTxt');
+        const city = (state.profile && state.profile.city) || CONFIG.DEFAULT_CITY;
+        const dists = getDistricts(true);
+        const cityCenter = dists[0] || { lat: 39.5108, lng: 54.3671 };
+        const mapVer = localStorage.getItem(K.MAP_VER) || '';
 
-        const gUrl = sorted.length
-          ? ('https://www.google.com/maps/dir/?api=1&destination=' + sorted[sorted.length - 1].resolvedLat + ',' + sorted[sorted.length - 1].resolvedLng + (sorted.length > 1 ? ('&waypoints=' + sorted.slice(0, -1).map(o => o.resolvedLat + ',' + o.resolvedLng).join('|')) : '') + '&travelmode=driving')
-          : ('https://www.google.com/maps/search/?api=1&query=' + state.curLat + ',' + state.curLng);
-        const yUrl = sorted.length
-          ? ('https://yandex.com/maps/?rtext=' + state.curLat + ',' + state.curLng + '~' + sorted.map(o => o.resolvedLat + ',' + o.resolvedLng).join('~') + '&rtt=auto')
-          : ('https://yandex.com/maps/?pt=' + state.curLng + ',' + state.curLat + '&z=14&l=map');
+        const firstDest = sorted.length ? buildNavUrls(sorted[0].resolvedLat, sorted[0].resolvedLng, sorted[0].address, sorted[0].hasExactCoords, sorted[0].city) : null;
+        const gUrl = sorted.length > 1
+          ? ('https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(sorted[sorted.length - 1].hasExactCoords ? (sorted[sorted.length - 1].resolvedLat + ',' + sorted[sorted.length - 1].resolvedLng) : (city + ', ' + sorted[sorted.length - 1].address)) + '&waypoints=' + sorted.slice(0, -1).map(o => encodeURIComponent(o.hasExactCoords ? (o.resolvedLat + ',' + o.resolvedLng) : (city + ', ' + o.address))).join('|') + '&travelmode=driving')
+          : (firstDest ? firstDest.google : ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(city)));
+        const yUrl = sorted.length > 1
+          ? ('https://yandex.com/maps/?rtext=~' + sorted.map(o => encodeURIComponent(o.hasExactCoords ? (o.resolvedLat + ',' + o.resolvedLng) : (city + ', ' + o.address))).join('~') + '&rtt=auto')
+          : (firstDest ? firstDest.yandex : ('https://yandex.com/maps/?pt=' + cityCenter.lng + ',' + cityCenter.lat + '&z=13&l=map'));
 
         $('mainView').innerHTML =
           '<div class="map-card">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
-              '<div><strong style="font-size:14.5px;">' + esc(tx('mapTitle')) + ' • ' + esc(state.profile.city || CONFIG.DEFAULT_CITY) + '</strong><div style="font-size:11px;color:var(--sub);">' + esc(tx('mapPack')) + ': ' + esc(mapVer) + '</div></div>' +
-              '<span class="badge ' + (state.gpsLive ? 'cash' : '') + '">' + ico('gps','ic-sm') + ' ' + esc(state.gpsLive ? tx('gpsOn') : tx('gpsOff')) + '</span>' +
+              '<div><strong style="font-size:14.5px;">' + esc(tx('mapTitle')) + ' • ' + esc(city) + '</strong><div style="font-size:11px;color:var(--sub);">' + esc(tx('mapPack')) + ': ' + esc(mapVer || tx('notDlTxt')) + '</div></div>' +
+              '<span class="badge ' + ((state.gpsLive || state.hasGpsFix) ? 'cash' : '') + '">' + ico('gps','ic-sm') + ' ' + esc((state.gpsLive || state.hasGpsFix) ? tx('gpsLiveOffline') : tx('gpsOff')) + '</span>' +
             '</div>' +
             '<div id="liveMiniMap" class="live-map-box"></div>' +
             '<div class="map-ctrl-grid">' +
-              '<button type="button" class="btn calc" id="dlOfflineMapBtn">' + ico('dl','ic-sm') + ' ' + esc(tx('dlMap')) + '</button>' +
+              '<button type="button" class="btn calc" id="dlOfflineMapBtn"' + (state.mapDownloading ? ' disabled' : '') + '>' + ico('dl','ic-sm') + ' ' + esc(tx('dlMap')) + '</button>' +
               '<button type="button" class="btn calc" id="centerMeBtn">' + ico('gps','ic-sm') + ' ' + esc(tx('centerMe')) + '</button>' +
               '<a class="btn calc" href="' + gUrl + '" target="_blank" rel="noopener">' + ico('pin','ic-sm') + ' Google Maps</a>' +
               '<a class="btn calc" href="' + yUrl + '" target="_blank" rel="noopener" style="color:#dc2626;">Yandex Maps</a>' +
@@ -2617,22 +2756,27 @@
 
         const box = $('liveMiniMap');
         if (!box) return;
-        if (isLowData()) {
+        // If user explicitly forced Low-Data ON and has NO offline map cached, skip tile map
+        if (state.lowDataPref === 'on' && !mapVer) {
           box.innerHTML = '<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center;gap:6px;"><strong>' + esc(tx('lowMapTitle')) + '</strong><span style="font-size:12px;color:var(--sub);">' + esc(tx('lowMapSub')) + '</span></div>';
           return;
         }
         try {
           await ensureLeaflet();
-          if (miniMap) { try { miniMap.remove(); } catch {} miniMap = null; }
-          miniMap = window.L.map(box, { zoomControl: true }).setView([state.curLat, state.curLng], 13);
-          const tileUrl = state.dark
-            ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-            : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-          window.L.tileLayer(tileUrl, { maxZoom: 18, attribution: '© OSM' }).addTo(miniMap);
+          if (miniMap) { try { miniMap.remove(); } catch {} miniMap = null; myPosMarker = null; myAccCircle = null; }
+          const inCity = state.hasGpsFix && (haversineKm(state.curLat, state.curLng, cityCenter.lat, cityCenter.lng) ?? 999) <= 80;
+          const viewLat = inCity ? state.curLat : cityCenter.lat;
+          const viewLng = inCity ? state.curLng : cityCenter.lng;
+          miniMap = window.L.map(box, { zoomControl: true }).setView([viewLat, viewLng], 13);
+          window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OSM' }).addTo(miniMap);
 
-          const pts = [[state.curLat, state.curLng]];
-          window.L.circleMarker([state.curLat, state.curLng], { radius: 8, color: '#fff', weight: 2, fillColor: '#2563eb', fillOpacity: 1 })
-            .addTo(miniMap).bindPopup(esc(tx('centerMe')));
+          const pts = [];
+          if (inCity || state.hasGpsFix) {
+            updateMyMapMarker(state.curLat, state.curLng, state.gpsAccuracy);
+            if (inCity) pts.push([state.curLat, state.curLng]);
+          } else {
+            updateMyMapMarker(cityCenter.lat, cityCenter.lng, 0);
+          }
 
           sorted.forEach((o, i) => {
             pts.push([o.resolvedLat, o.resolvedLng]);
@@ -2643,6 +2787,7 @@
             window.L.polyline(pts, { color: '#2563eb', weight: 4, opacity: 0.85 }).addTo(miniMap);
             miniMap.fitBounds(pts, { padding: [26, 26] });
           }
+          ensureOfflineMapGpsWatch();
           setTimeout(() => { if (miniMap) miniMap.invalidateSize(); }, 180);
         } catch (e) {
           logError('MiniMap', e);
@@ -2652,25 +2797,54 @@
 
       async function downloadOfflineMapTiles(silent) {
         if (!navigator.onLine) { if (!silent) toast(tx('offTxt')); return; }
-        const cache = await caches.open('sarga-map-tiles-v1');
-        const cLat = state.curLat, cLng = state.curLng;
-        const urls = [];
-        [12, 13, 14].forEach(z => {
-          const n = Math.pow(2, z);
-          const cx = Math.floor(((cLng + 180) / 360) * n);
-          const latRad = cLat * Math.PI / 180;
-          const cy = Math.floor((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2 * n);
-          for (let dx = -1; dx <= 1; dx++) {
-            for (let dy = -1; dy <= 1; dy++) {
-              urls.push('https://tile.openstreetmap.org/' + z + '/' + (cx + dx) + '/' + (cy + dy) + '.png');
+        if (state.mapDownloading) return;
+        state.mapDownloading = true;
+        const city = (state.profile && state.profile.city) || CONFIG.DEFAULT_CITY;
+        if (!silent) toast(tx('dlCityStart').replace('{city}', city));
+        try {
+          const cache = await caches.open('sarga-map-tiles-v1');
+          const dists = getDistricts(true);
+          const lats = dists.map(d => Number(d.lat)), lngs = dists.map(d => Number(d.lng));
+          const minLat = Math.min(...lats), maxLat = Math.max(...lats);
+          const minLng = Math.min(...lngs), maxLng = Math.max(...lngs);
+          const toTile = (lat, lng, z) => {
+            const n = Math.pow(2, z);
+            const x = Math.floor(((lng + 180) / 360) * n);
+            const r = lat * Math.PI / 180;
+            const y = Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n);
+            return [x, y];
+          };
+          const urlSet = new Set();
+          [[12, 0.025, 0.030], [13, 0.025, 0.030], [14, 0.022, 0.028], [15, 0.010, 0.012]].forEach(([z, pLat, pLng]) => {
+            const [x1, y1] = toTile(maxLat + pLat, minLng - pLng, z);
+            const [x2, y2] = toTile(minLat - pLat, maxLng + pLng, z);
+            const xLo = Math.min(x1, x2), xHi = Math.max(x1, x2), yLo = Math.min(y1, y2), yHi = Math.max(y1, y2);
+            for (let x = xLo; x <= xHi; x++) {
+              for (let y = yLo; y <= yHi; y++) {
+                urlSet.add('https://tile.openstreetmap.org/' + z + '/' + x + '/' + y + '.png');
+              }
             }
+          });
+          const urls = [...urlSet];
+          let ok = 0;
+          const batchSize = 8;
+          for (let i = 0; i < urls.length; i += batchSize) {
+            const chunk = urls.slice(i, i + batchSize);
+            await Promise.all(chunk.map(u =>
+              cache.match(u).then(hit => {
+                if (hit) { ok++; return null; }
+                return fetch(u).then(res => { if (res && res.ok) { ok++; return cache.put(u, res); } }).catch(() => null);
+              })
+            ));
           }
-        });
-        let ok = 0;
-        await Promise.all(urls.map(u => fetch(u).then(res => { if (res.ok) { ok++; return cache.put(u, res); } }).catch(() => {})));
-        const stamp = new Date().toLocaleDateString('tr-TR') + ' (' + ok + ')';
-        localStorage.setItem(K.MAP_VER, stamp);
-        if (!silent) { toast(tx('readyTxt')); render(); }
+          const stamp = city + ' • ' + new Date().toLocaleDateString('tr-TR') + ' (' + ok + ')';
+          localStorage.setItem(K.MAP_VER, stamp);
+          if (!silent) { toast(tx('dlCityDone').replace('{city}', city).replace('{n}', String(ok))); render(); }
+        } catch (e) {
+          logError('MapDL', e);
+        } finally {
+          state.mapDownloading = false;
+        }
       }
 
       function render() {
@@ -2864,6 +3038,9 @@
         state.gpsWatchId = navigator.geolocation.watchPosition(async pos => {
           state.curLat = pos.coords.latitude;
           state.curLng = pos.coords.longitude;
+          state.gpsAccuracy = Math.round(pos.coords.accuracy || 0);
+          state.hasGpsFix = true;
+          updateMyMapMarker(state.curLat, state.curLng, state.gpsAccuracy);
           const now = Date.now();
           if (now - state.lastGpsPush < 12000) return;
           const { onway } = getBuckets();
@@ -2897,27 +3074,6 @@
         $('inpMgrPhone').value = state.profile.mgrPhone || '';
         $('inpDedicatedStore').value = state.profile.dedicatedStore || '';
         $('profileSheet').classList.add('open');
-      }
-
-      function openCalcSheet(code) {
-        const o = state.orders.find(x => x.code === code); if (!o) return;
-        state.activeCalcCode = code;
-        const net = calcNetTotal(o), adj = state.adjustments[code] || {};
-        $('calcOrderInfo').textContent = o.storeName + ' • #' + o.code;
-        $('calcTotTxt').textContent = fmt(net);
-        $('inpCashGiven').value = '';
-        $('calcChangeTxt').textContent = '0 m.';
-        $('inpSplitCash').value = adj.splitCash !== undefined ? adj.splitCash : (o.payMethod === 'card' ? 0 : net);
-        $('inpSplitCard').value = adj.splitCard !== undefined ? adj.splitCard : (o.payMethod === 'card' ? net : 0);
-        $('inpCashTip').value = adj.cashTip || '';
-        $('inpStorePaid').value = adj.storePaid || '';
-        $('calcSheet').classList.add('open');
-      }
-
-      function updateChangeCalc() {
-        const o = state.orders.find(x => x.code === state.activeCalcCode); if (!o) return;
-        const net = calcNetTotal(o), given = Number($('inpCashGiven').value || 0);
-        $('calcChangeTxt').textContent = fmt(Math.max(0, given - net));
       }
 
       function openSmsSheet(phone) {
@@ -3011,7 +3167,7 @@
 
       // ===== EVENTS =====
       $('loginForm').addEventListener('submit', async e => {
-        e.preventDefault();
+        e.preventDefault(); blurActiveInput();
         const btn = $('btnAuthSubmit'), err = $('authErr');
         err.classList.remove('show');
         btn.disabled = true; btn.textContent = tx('authWait');
@@ -3037,7 +3193,7 @@
         if (DEV_SKIP_LOGIN) { toast('Giriş ekranı şimdilik kapalı'); return; }
         localStorage.removeItem(K.PROF);
         state.profile = null;
-        $('toolsSheet').classList.remove('open');
+        closeSheet('toolsSheet');
         renderControls();
       });
 
@@ -3047,14 +3203,19 @@
         state.profile.returnHubIdx = Number($('inpReturnHub').value || 0);
         state.profile.dedicatedStore = $('inpDedicatedStore').value.trim();
         saveJSON(K.PROF, state.profile);
-        $('profileSheet').classList.remove('open');
+        closeSheet('profileSheet');
         toast(tx('tSaved'));
         render();
       });
 
-      // MOLA SAYACI
+      // MOLA SAYACI (Aktif sipariş varken mola engelli + anlık ekran güncelleme)
       $('statusBtn').addEventListener('click', () => {
         if (state.avail) {
+          const { onway } = getBuckets();
+          if (onway.length > 0) {
+            toast(tx('tFinishFirst'));
+            return;
+          }
           state.avail = false;
           state.breakLog.startTs = Date.now();
           saveJSON(K.BREAK_LOG, state.breakLog);
@@ -3069,10 +3230,10 @@
           }
           toast(tx('tBreakOff'));
         }
-        renderControls();
+        render();
       });
 
-      $('openSosFromToolsBtn').addEventListener('click', () => { $('toolsSheet').classList.remove('open'); openSosSheet(); });
+      $('openSosFromToolsBtn').addEventListener('click', () => { closeSheet('toolsSheet'); openSosSheet(); });
       $('refreshBtn').addEventListener('click', () => { refreshMyCourierStatus(); loadOrders(); });
 
       function refreshToolsStatus() {
@@ -3113,9 +3274,9 @@
       $('gloveBtn').addEventListener('click', () => { state.gloveMode = !state.gloveMode; document.body.classList.toggle('glove-mode', state.gloveMode); localStorage.setItem(K.GLOVE, state.gloveMode ? '1' : '0'); renderControls(); });
       $('themeBtn').addEventListener('click', () => { state.dark = !state.dark; document.body.classList.toggle('dark', state.dark); localStorage.setItem(K.DARK, state.dark ? '1' : '0'); render(); });
       $('langBtn').addEventListener('click', () => { const arr = ['tr', 'tk', 'ru']; state.lang = arr[(arr.indexOf(state.lang) + 1) % arr.length]; localStorage.setItem(K.LANG, state.lang); render(); });
-      $('openShiftFromToolsBtn').addEventListener('click', () => { $('toolsSheet').classList.remove('open'); openShiftSheet(); });
-      $('openProfFromToolsBtn').addEventListener('click', () => { $('toolsSheet').classList.remove('open'); openProfileSheet(true); });
-      $('openFbFromToolsBtn').addEventListener('click', () => { $('toolsSheet').classList.remove('open'); $('feedbackSheet').classList.add('open'); setTimeout(() => $('inpFeedback')?.focus(), 100); });
+      $('openShiftFromToolsBtn').addEventListener('click', () => { closeSheet('toolsSheet'); openShiftSheet(); });
+      $('openProfFromToolsBtn').addEventListener('click', () => { closeSheet('toolsSheet'); openProfileSheet(true); });
+      $('openFbFromToolsBtn').addEventListener('click', () => { closeSheet('toolsSheet'); $('feedbackSheet').classList.add('open'); setTimeout(() => $('inpFeedback')?.focus(), 100); });
 
       document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => {
         state.tab = b.getAttribute('data-tab'); render(); window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3127,9 +3288,13 @@
         if (el('#centerMeBtn')) {
           if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(pos => {
-              state.curLat = pos.coords.latitude; state.curLng = pos.coords.longitude;
+              state.curLat = pos.coords.latitude;
+              state.curLng = pos.coords.longitude;
+              state.gpsAccuracy = Math.round(pos.coords.accuracy || 0);
+              state.hasGpsFix = true;
+              updateMyMapMarker(state.curLat, state.curLng, state.gpsAccuracy);
               if (miniMap) miniMap.setView([state.curLat, state.curLng], 15);
-            }, () => { if (miniMap) miniMap.setView([state.curLat, state.curLng], 15); }, { enableHighAccuracy: true, timeout: 6000 });
+            }, () => { if (miniMap) miniMap.setView([state.curLat, state.curLng], 15); }, { enableHighAccuracy: true, timeout: 8000 });
           } else if (miniMap) miniMap.setView([state.curLat, state.curLng], 15);
           return;
         }
@@ -3155,7 +3320,6 @@
           loadOrders(); return;
         }
         if (el('[data-bldg-code]')) { openBldgSheet(el('[data-bldg-code]').getAttribute('data-bldg-code')); return; }
-        if (el('[data-calc-code]')) { openCalcSheet(el('[data-calc-code]').getAttribute('data-calc-code')); return; }
         if (el('[data-sms-phone]')) { openSmsSheet(el('[data-sms-phone]').getAttribute('data-sms-phone')); return; }
         if (el('[data-issue-code]')) { openIssueSheet(el('[data-issue-code]').getAttribute('data-issue-code')); return; }
         if (el('[data-pass-code]')) { openPassSheet(el('[data-pass-code]').getAttribute('data-pass-code')); return; }
@@ -3191,26 +3355,6 @@
         if (pBtn) openPassSheet(pBtn.getAttribute('data-pass-code'));
       });
 
-      $('calcSheet').addEventListener('click', e => {
-        const b = e.target.closest('[data-bank]');
-        if (b) { $('inpCashGiven').value = b.getAttribute('data-bank'); updateChangeCalc(); }
-      });
-      $('inpCashGiven').addEventListener('input', updateChangeCalc);
-      $('saveCalcBtn').addEventListener('click', () => {
-        const code = state.activeCalcCode; if (!code) return;
-        state.adjustments[code] = {
-          ...(state.adjustments[code] || {}),
-          splitCash: $('inpSplitCash').value !== '' ? Number($('inpSplitCash').value) : undefined,
-          splitCard: $('inpSplitCard').value !== '' ? Number($('inpSplitCard').value) : undefined,
-          cashTip: Number($('inpCashTip').value || 0),
-          storePaid: Number($('inpStorePaid').value || 0)
-        };
-        saveJSON(K.ADJUST, state.adjustments);
-        $('calcSheet').classList.remove('open');
-        toast(tx('tSaved'));
-        render();
-      });
-
       $('photoInput').addEventListener('change', async e => {
         const file = e.target.files && e.target.files[0];
         if (!file || !state.activePhotoCode) return;
@@ -3230,7 +3374,7 @@
       $('smsList').addEventListener('click', e => {
         const b = e.target.closest('[data-send-sms]'); if (!b) return;
         const msg = b.getAttribute('data-send-sms');
-        $('smsSheet').classList.remove('open');
+        closeSheet('smsSheet');
         openNativeSms(state.activeSmsPhone, msg);
       });
 
@@ -3247,7 +3391,7 @@
           const client = await ensureSupabase();
           if (client) { const r = await sbExec(client.from('support_tickets').insert([payload])); if (r && r.error) enqueueSync({ table: 'support_tickets', payload }); }
         } else enqueueSync({ table: 'support_tickets', payload });
-        $('issueSheet').classList.remove('open');
+        closeSheet('issueSheet');
         toast(tx('tSaved'));
       });
 
@@ -3265,7 +3409,7 @@
         saveJSON(K.BREAK_LOG, state.breakLog);
         syncBreakToAdmin();
         if (state.offerCode === code) { state.offerCode = ''; state.offerExpiresAt = 0; }
-        $('passSheet').classList.remove('open');
+        closeSheet('passSheet');
         toast(tx('tPassed'));
         render();
       });
@@ -3277,7 +3421,7 @@
         const expected = String(ord.deliveryPin || computeOrderDeliveryPin(code));
         const entered = ($('inpDelivPin').value || '').trim();
         if (entered !== expected) { toast(tx('pinErr')); return; }
-        $('pinSheet').classList.remove('open');
+        closeSheet('pinSheet');
         finalizeDelivery(code, true);
       });
 
@@ -3313,7 +3457,7 @@
         state.breakLog.startTs = Date.now();
         saveJSON(K.BREAK_LOG, state.breakLog);
         syncBreakToAdmin();
-        $('sosSheet').classList.remove('open');
+        closeSheet('sosSheet');
         toast(tx('sosDone'));
         render();
       });
@@ -3327,7 +3471,7 @@
         else delete state.bldgNotes[k];
         saveJSON(K.BLDG_NOTES, state.bldgNotes);
         publishBridgeKey('building_notes', state.bldgNotes);
-        $('bldgSheet').classList.remove('open');
+        closeSheet('bldgSheet');
         toast(tx('tBldgSaved'));
         render();
       });
@@ -3337,7 +3481,7 @@
         if (pin !== getShiftResetPin()) { toast(tx('shBadPin')); return; }
         state.shiftZeroAt = Date.now();
         localStorage.setItem(K.SHIFT_ZERO_AT, String(state.shiftZeroAt));
-        $('shiftSheet').classList.remove('open');
+        closeSheet('shiftSheet');
         toast(tx('tSaved'));
         render();
       });
@@ -3348,7 +3492,7 @@
       });
 
       $('smsShiftBtn').addEventListener('click', () => {
-        $('shiftSheet').classList.remove('open');
+        closeSheet('shiftSheet');
         openNativeSms(state.profile.mgrPhone || '', buildShiftText());
       });
 
@@ -3360,11 +3504,39 @@
         updateNetworkUi(); render();
       });
 
-      $('openPwaBtn').addEventListener('click', () => { $('toolsSheet').classList.remove('open'); $('pwaSheet').classList.add('open'); });
-      window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); state.deferredPwa = e; $('installPwaNowBtn').style.display = 'inline-flex'; });
-      $('installPwaNowBtn').addEventListener('click', async () => {
-        if (state.deferredPwa) { state.deferredPwa.prompt(); state.deferredPwa = null; $('pwaSheet').classList.remove('open'); }
+      async function triggerAndroidInstall() {
+        if (!state.deferredPwa) { $('pwaSheet').classList.add('open'); return; }
+        const pr = state.deferredPwa;
+        state.deferredPwa = null;
+        try {
+          pr.prompt();
+          const res = await pr.userChoice;
+          if (res && res.outcome === 'accepted') {
+            state.pwaDismissed = true;
+            closeSheet('pwaSheet');
+            toast(tx('pwaInstalled'));
+          }
+        } catch {}
+        renderPwaUi();
+      }
+      $('openPwaBtn').addEventListener('click', () => {
+        closeSheet('toolsSheet');
+        if (state.deferredPwa) triggerAndroidInstall();
+        else { renderPwaUi(); $('pwaSheet').classList.add('open'); }
       });
+      window.addEventListener('beforeinstallprompt', e => {
+        e.preventDefault();
+        state.deferredPwa = e;
+        renderPwaUi();
+      });
+      window.addEventListener('appinstalled', () => {
+        state.deferredPwa = null;
+        state.pwaDismissed = true;
+        closeSheet('pwaSheet');
+        toast(tx('pwaInstalled'));
+        renderPwaUi();
+      });
+      $('installPwaNowBtn').addEventListener('click', triggerAndroidInstall);
 
       $('sendFeedbackBtn').addEventListener('click', async () => {
         const txt = $('inpFeedback').value.trim(); if (!txt) return;
@@ -3373,22 +3545,25 @@
           const client = await ensureSupabase();
           if (client) { const r = await sbExec(client.from('support_tickets').insert([payload])); if (r && r.error) enqueueSync({ table: 'support_tickets', payload }); }
         } else enqueueSync({ table: 'support_tickets', payload });
-        $('inpFeedback').value = ''; $('feedbackSheet').classList.remove('open'); toast(tx('tSaved'));
+        $('inpFeedback').value = ''; closeSheet('feedbackSheet'); toast(tx('tSaved'));
       });
 
 
 
       document.addEventListener('click', e => {
+        if (e.target.closest('[data-pwa-install]')) { triggerAndroidInstall(); return; }
+        if (e.target.closest('[data-pwa-guide]')) { renderPwaUi(); $('pwaSheet').classList.add('open'); return; }
+        if (e.target.closest('[data-pwa-dismiss]')) { state.pwaDismissed = true; renderPwaUi(); return; }
         const bk = e.target.closest('[data-back-sheet]');
         if (bk) {
-          $(bk.getAttribute('data-back-sheet'))?.classList.remove('open');
+          closeSheet(bk.getAttribute('data-back-sheet'));
           refreshToolsStatus();
           $('toolsSheet')?.classList.add('open');
           return;
         }
         const cl = e.target.closest('[data-close]');
-        if (cl) { $(cl.getAttribute('data-close'))?.classList.remove('open'); return; }
-        if (e.target.classList && e.target.classList.contains('sheet-ov')) e.target.classList.remove('open');
+        if (cl) { closeSheet(cl.getAttribute('data-close')); return; }
+        if (e.target.classList && e.target.classList.contains('sheet-ov')) closeSheet(e.target);
       });
       document.querySelectorAll('.sheet-ov').forEach(ov => {
         const card = ov.querySelector('.sheet-card');
@@ -3407,7 +3582,7 @@
         const end = () => {
           if (!tracking) return;
           tracking = false; card.style.transition = '';
-          if (dy > 90) { card.style.transform = 'translateY(100%)'; setTimeout(() => { ov.classList.remove('open'); card.style.transform = ''; }, 170); }
+          if (dy > 90) { card.style.transform = 'translateY(100%)'; setTimeout(() => { closeSheet(ov); card.style.transform = ''; }, 170); }
           else card.style.transform = '';
           dy = 0;
         };
