@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f3f5f8" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="sarga-portal" content="courier" />
-  <meta name="sarga-version" content="courier-5.2" />
+  <meta name="sarga-version" content="courier-5.3" />
   <title>Sarga Kurye</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -74,7 +74,7 @@
     /* Login Gate */
     .auth-wrap{min-height:100vh;display:none;align-items:center;justify-content:center;padding:18px}
     .auth-wrap.show{display:flex}
-    .auth-card{width:100%;max-width:410px;background:var(--card);border:1px solid var(--border);border-radius:24px;padding:24px 20px;box-shadow:var(--sh-lg);display:flex;flex-direction:column;gap:13px;animation:fadeUp .2s ease both}
+    .auth-card{width:100%;max-width:410px;background:var(--card);border:1px solid var(--border);border-radius:24px;padding:24px 20px;box-shadow:var(--sh-lg);display:flex;flex-direction:column;gap:13px;}
     .auth-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
     .auth-err{display:none;background:var(--danger-soft);color:var(--danger);border-radius:11px;padding:9px 11px;font-size:12px;font-weight:700}
     .auth-err.show{display:block}
@@ -130,7 +130,7 @@
     .smart-banner{
       background:var(--card);border:1.5px solid var(--blue);border-radius:16px;padding:11px 13px;
       margin-bottom:12px;box-shadow:var(--sh);display:flex;align-items:center;justify-content:space-between;gap:8px;
-      animation:fadeUp .2s ease both
+      
     }
     .smart-banner.offer{border-color:var(--fresh);background:linear-gradient(135deg,var(--card) 0%,var(--fresh-soft) 100%)}
     .smart-banner.batch{border-color:var(--indigo);background:linear-gradient(135deg,var(--card) 0%,var(--indigo-soft) 100%)}
@@ -157,7 +157,7 @@
     .order-card{
       background:var(--card);border:1px solid var(--border);border-radius:20px;padding:14px;
       margin-bottom:12px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:10px;
-      animation:fadeUp .22s ease both
+      
     }
     .order-card.is-to-store{border-color:rgba(37,99,235,.42)}
     .order-card.is-onway{border-color:rgba(5,150,105,.45)}
@@ -365,7 +365,7 @@
       background:var(--grad-btn);color:#fff;font-size:13px;font-weight:800;cursor:pointer;
       display:inline-flex;align-items:center;justify-content:center;gap:6px
     }
-    .field .btn-pri{flex:none;width:100%}
+    .field > .btn-pri{flex:none;width:100%}
     body.dark .btn-pri{background:#f8fafc;color:#11141c}
     .btn-sms-full{background:var(--grad-blue);color:#fff}
     .btn-danger-full{background:var(--grad-danger);color:#fff}
@@ -551,6 +551,93 @@
     body.dark .prof-av{background:#f8fafc;color:#11141c}
     .prof-name{font-size:15px;font-weight:800;color:var(--ink)}
     .prof-meta{font-size:12px;color:var(--sub);font-weight:600;margin-top:2px}
+
+    /* ===== SARGA KURYE v5.3 — PREMIUM NATIVE DESIGN & PULL-TO-REFRESH ===== */
+    html,body{overscroll-behavior-y:contain;background-color:#eef2f7}
+    body.dark{background-color:#090b10}
+
+    /* Pull-to-refresh indicator */
+    .ptr-bar{
+      height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:7px;
+      font-size:12px;font-weight:800;color:var(--blue);transition:height .18s ease,opacity .18s ease;opacity:0
+    }
+    .ptr-bar.pulling{transition:none;opacity:1}
+    .ptr-bar.loading{height:44px;opacity:1}
+    @keyframes ptrSpin{to{transform:rotate(360deg)}}
+    .ptr-bar.loading .ic{animation:ptrSpin .75s linear infinite}
+
+    /* Premium Hero Dashboard Card (replaces flat white summary strip) */
+    .summary-strip{
+      background:linear-gradient(145deg,#111622 0%,#1d2639 60%,#162233 100%);
+      color:#f8fafc;border:1px solid rgba(255,255,255,.10);border-radius:22px;
+      padding:15px 10px 13px;margin-bottom:15px;
+      box-shadow:0 12px 30px rgba(15,23,42,.18),inset 0 1px 0 rgba(255,255,255,.08);
+      display:grid;grid-template-columns:repeat(3,1fr);position:relative;overflow:hidden
+    }
+    .summary-strip::after{
+      content:"";position:absolute;top:-45%;right:-15%;width:180px;height:180px;border-radius:50%;
+      background:radial-gradient(circle,rgba(16,185,129,.22),transparent 70%);pointer-events:none
+    }
+    body.dark .summary-strip{
+      background:linear-gradient(145deg,#151c2c 0%,#1d273b 100%);
+      border-color:rgba(255,255,255,.12);box-shadow:0 12px 32px rgba(0,0,0,.45)
+    }
+    .sum-cell{border-right:1px solid rgba(255,255,255,.10);padding:2px 8px;gap:3px;position:relative;z-index:1}
+    .sum-lbl{font-size:10.5px;font-weight:700;color:rgba(226,232,240,.72);text-transform:uppercase;letter-spacing:.04em}
+    .sum-val{font-size:19px;font-weight:800;letter-spacing:-.03em;color:#ffffff}
+    .sum-val.cash{color:#34d399}
+    .sum-val.tip{color:#fbbf24}
+    .sum-sub{font-size:10.5px;color:rgba(203,213,225,.72);font-weight:600}
+    .cap-track{width:54px;height:4px;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden;margin-top:2px}
+    .cap-fill{height:100%;border-radius:999px;background:#34d399;transition:width .25s ease}
+
+    /* True Vertical Route Connector Line inside Order Cards */
+    .route-card{position:relative;background:var(--soft);border:1px solid var(--border);border-radius:16px;padding:10px 11px}
+    .rt-row{position:relative;z-index:1}
+    .rt-row.pick-row{padding-bottom:8px}
+    .rt-row.drop-row{padding-top:8px}
+    .rt-row.pick-row .rt-rail::after{
+      content:"";position:absolute;left:6px;top:22px;bottom:-14px;width:2px;
+      border-left:2px dashed var(--border-hi);pointer-events:none
+    }
+    .rt-sep{border:none;border-top:1px solid var(--border);margin:0 0 0 24px}
+
+    /* Order Card Earn Pill & Clean Header */
+    .oc-earn-pill{
+      display:inline-flex;align-items:center;gap:3px;margin-top:3px;
+      padding:2px 7px;border-radius:999px;background:var(--fresh-soft);color:var(--fresh);
+      font-size:10.5px;font-weight:800
+    }
+
+    /* Alive Empty State */
+    .empty-box{
+      background:var(--card);border:1px solid var(--border-hi);border-radius:24px;
+      padding:42px 20px;gap:11px;box-shadow:0 4px 20px rgba(15,23,42,.04)
+    }
+    .empty-ic{
+      width:58px;height:58px;border-radius:18px;background:linear-gradient(135deg,var(--soft) 0%,var(--blue-soft) 100%);
+      color:var(--blue);position:relative
+    }
+    .empty-sub{font-size:12.5px;color:var(--sub);font-weight:600;max-width:290px;line-height:1.45}
+    .empty-live{
+      display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;
+      background:var(--fresh-soft);color:var(--fresh);font-size:11.5px;font-weight:800;margin-top:2px
+    }
+    .empty-live.warn{background:var(--amber-soft);color:var(--amber)}
+
+    /* Labeled Back Pill in Sub-Sheets + Fixed Shift PIN Row */
+    .sheet-back{
+      width:auto;padding:0 11px;gap:4px;font-size:12.5px;font-weight:800;border-radius:11px
+    }
+    .pin-reset-row{display:flex;align-items:center;gap:8px;width:100%}
+    .pin-reset-row input{flex:1;min-width:0;height:42px}
+    .pin-reset-row .btn-pri{flex:0 0 auto;width:auto!important;min-width:104px;padding:0 18px;height:42px}
+
+    /* Refined Bottom Tab Bar */
+    .bottom-tabs{
+      height:62px;padding:5px;border:1px solid var(--border-hi);
+      box-shadow:0 12px 34px rgba(15,23,42,.14)
+    }
   </style>
 </head>
 <body>
@@ -592,6 +679,7 @@
 
   <!-- ANA KURYE PANELİ -->
   <div class="shell hidden" id="appShell">
+    <div class="ptr-bar" id="ptrBar"><span id="icPtr"></span><span id="ptrTxt"></span></div>
     <header class="clean-header">
       <div class="brand" id="openProfileBtn">
         <div class="brand-logo" aria-hidden="true">
@@ -612,6 +700,7 @@
       <div class="sum-cell">
         <span class="sum-lbl" id="lblActive"></span>
         <strong class="sum-val" id="stActive">0/3</strong>
+        <div class="cap-track"><div class="cap-fill" id="capBarFill" style="width:0%"></div></div>
         <span class="sum-sub" id="stDoneSub">0</span>
       </div>
       <div class="sum-cell">
@@ -739,7 +828,7 @@
       <div class="sheet-handle"></div>
       <div class="sheet-head">
         <div class="sheet-head-l">
-          <button type="button" class="sheet-back" data-back-sheet="feedbackSheet" aria-label="Back">←</button>
+          <button type="button" class="sheet-back" data-back-sheet="feedbackSheet" aria-label="Back">← <span data-back-lbl>Geri</span></button>
           <h3 class="sheet-title" id="lblFbBox"></h3>
         </div>
         <button type="button" class="sheet-close-x" data-close="feedbackSheet" aria-label="Close">✕</button>
@@ -760,7 +849,7 @@
       <div class="sheet-handle"></div>
       <div class="sheet-head">
         <div class="sheet-head-l">
-          <button type="button" class="sheet-back" id="backProfBtn" data-back-sheet="profileSheet" aria-label="Back">←</button>
+          <button type="button" class="sheet-back" id="backProfBtn" data-back-sheet="profileSheet" aria-label="Back">← <span data-back-lbl>Geri</span></button>
           <h3 class="sheet-title" id="profTitle"></h3>
         </div>
         <button type="button" class="sheet-close-x" data-close="profileSheet" aria-label="Close">✕</button>
@@ -780,7 +869,10 @@
   <div class="sheet-ov" id="calcSheet">
     <div class="sheet-card">
       <div class="sheet-handle"></div>
-      <h3 class="sheet-title" id="calcTitle"></h3>
+      <div class="sheet-head">
+        <div class="sheet-head-l"><h3 class="sheet-title" id="calcTitle"></h3></div>
+        <button type="button" class="sheet-close-x" data-close="calcSheet" aria-label="Close">✕</button>
+      </div>
       <div id="calcOrderInfo" style="font-size:12.5px;color:var(--sub);font-weight:700;"></div>
       <div class="field">
         <label id="lblBanknote"></label>
@@ -815,7 +907,10 @@
   <div class="sheet-ov" id="smsSheet">
     <div class="sheet-card">
       <div class="sheet-handle"></div>
-      <h3 class="sheet-title" id="smsTitle"></h3>
+      <div class="sheet-head">
+        <div class="sheet-head-l"><h3 class="sheet-title" id="smsTitle"></h3></div>
+        <button type="button" class="sheet-close-x" data-close="smsSheet" aria-label="Close">✕</button>
+      </div>
       <div id="smsList" style="display:flex;flex-direction:column;gap:8px;"></div>
       <div class="sheet-foot"><button type="button" class="btn-sec" style="width:100%;" data-close="smsSheet" id="btnCloseSms"></button></div>
     </div>
@@ -825,7 +920,10 @@
   <div class="sheet-ov" id="issueSheet">
     <div class="sheet-card">
       <div class="sheet-handle"></div>
-      <h3 class="sheet-title" id="issTitle"></h3>
+      <div class="sheet-head">
+        <div class="sheet-head-l"><h3 class="sheet-title" id="issTitle"></h3></div>
+        <button type="button" class="sheet-close-x" data-close="issueSheet" aria-label="Close">✕</button>
+      </div>
       <div id="issReasons" style="display:flex;flex-direction:column;gap:7px;"></div>
       <div class="field"><label id="lblIssNote"></label><textarea id="inpIssNote" rows="2"></textarea></div>
       <div class="sheet-foot">
@@ -839,7 +937,10 @@
   <div class="sheet-ov" id="passSheet">
     <div class="sheet-card">
       <div class="sheet-handle"></div>
-      <h3 class="sheet-title" id="passTitle"></h3>
+      <div class="sheet-head">
+        <div class="sheet-head-l"><h3 class="sheet-title" id="passTitle"></h3></div>
+        <button type="button" class="sheet-close-x" data-close="passSheet" aria-label="Close">✕</button>
+      </div>
       <div id="passReasons" style="display:flex;flex-direction:column;gap:7px;"></div>
       <div class="sheet-foot">
         <button type="button" class="btn-sec" data-close="passSheet" id="btnClosePass"></button>
@@ -852,7 +953,10 @@
   <div class="sheet-ov" id="pinSheet">
     <div class="sheet-card">
       <div class="sheet-handle"></div>
-      <h3 class="sheet-title" id="pinTitle"></h3>
+      <div class="sheet-head">
+        <div class="sheet-head-l"><h3 class="sheet-title" id="pinTitle"></h3></div>
+        <button type="button" class="sheet-close-x" data-close="pinSheet" aria-label="Close">✕</button>
+      </div>
       <div id="pinDesc" style="font-size:12.5px;color:var(--sub);font-weight:600;"></div>
       <div class="field">
         <label id="lblDelivPin"></label>
@@ -871,7 +975,7 @@
       <div class="sheet-handle"></div>
       <div class="sheet-head">
         <div class="sheet-head-l">
-          <button type="button" class="sheet-back" data-back-sheet="sosSheet" aria-label="Back">←</button>
+          <button type="button" class="sheet-back" data-back-sheet="sosSheet" aria-label="Back">← <span data-back-lbl>Geri</span></button>
           <h3 class="sheet-title" style="color:var(--danger);" id="sosTitle"></h3>
         </div>
         <button type="button" class="sheet-close-x" data-close="sosSheet" aria-label="Close">✕</button>
@@ -890,7 +994,10 @@
   <div class="sheet-ov" id="bldgSheet">
     <div class="sheet-card">
       <div class="sheet-handle"></div>
-      <h3 class="sheet-title" id="bldgTitle"></h3>
+      <div class="sheet-head">
+        <div class="sheet-head-l"><h3 class="sheet-title" id="bldgTitle"></h3></div>
+        <button type="button" class="sheet-close-x" data-close="bldgSheet" aria-label="Close">✕</button>
+      </div>
       <div id="bldgAddrLbl" style="font-size:12px;color:var(--sub);font-weight:700;"></div>
       <div class="field"><label id="lblBldgNote"></label><textarea id="inpBldgNote" rows="3"></textarea></div>
       <div class="sheet-foot">
@@ -906,7 +1013,7 @@
       <div class="sheet-handle"></div>
       <div class="sheet-head">
         <div class="sheet-head-l">
-          <button type="button" class="sheet-back" data-back-sheet="shiftSheet" aria-label="Back">←</button>
+          <button type="button" class="sheet-back" data-back-sheet="shiftSheet" aria-label="Back">← <span data-back-lbl>Geri</span></button>
           <h3 class="sheet-title" id="shiftTitle"></h3>
         </div>
         <button type="button" class="sheet-close-x" data-close="shiftSheet" aria-label="Close">✕</button>
@@ -914,9 +1021,9 @@
       <div class="sum-box" id="shSummary"></div>
       <div class="field">
         <label id="lblMgrPin"></label>
-        <div style="display:flex;gap:7px;">
-          <input id="inpMgrPin" type="password" maxlength="6" inputmode="numeric" placeholder="****" />
-          <button type="button" class="btn-pri" style="flex:0 0 auto;" id="confirmResetShiftBtn"></button>
+        <div class="pin-reset-row">
+          <input id="inpMgrPin" type="password" maxlength="6" inputmode="numeric" placeholder="••••" />
+          <button type="button" class="btn-pri" id="confirmResetShiftBtn"></button>
         </div>
       </div>
       <div class="sheet-foot">
@@ -932,7 +1039,7 @@
       <div class="sheet-handle"></div>
       <div class="sheet-head">
         <div class="sheet-head-l">
-          <button type="button" class="sheet-back" data-back-sheet="pwaSheet" aria-label="Back">←</button>
+          <button type="button" class="sheet-back" data-back-sheet="pwaSheet" aria-label="Back">← <span data-back-lbl>Geri</span></button>
           <h3 class="sheet-title" id="pwaTitle"></h3>
         </div>
         <button type="button" class="sheet-close-x" data-close="pwaSheet" aria-label="Close">✕</button>
@@ -1030,6 +1137,11 @@
         dl: '<path d="M12 3v12M7 10l5 5 5-5M5 20h14"/>',
         store: '<path d="M3 9l1.5-5h15L21 9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8"/>',
         lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+        user: '<circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/>',
+        wifi: '<path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/>',
+        zap: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+        phonePlus: '<rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M12 8v6M9 11h6"/><line x1="12" y1="18" x2="12.01" y2="18"/>',
+        wallet: '<path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/><path d="M16 12h5"/><circle cx="16.5" cy="12" r="1"/>',
         x: '<path d="M18 6 6 18M6 6l12 12"/>',
         sliders: '<line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2" fill="var(--card)"/><circle cx="15" cy="12" r="2" fill="var(--card)"/><circle cx="11" cy="18" r="2" fill="var(--card)"/>'
       };
@@ -1116,7 +1228,12 @@
           fbMenu:'Geri Bildirim & Öneri', photoBtn:'Foto', doorPinBtn:'Kapı GPS', etaFar:'Uzak (Test)',
           netSubOk:'Tüm işlemler anında merkeze iletiliyor', netSubWait:'{n} işlem bağlantı gelince gönderilecek',
           breakSub:'Bugünkü vardiya mola ve pas özeti', dataSub:'Yavaş ağda haritayı gizler, fotoyu küçültür',
-          mapSub:'İnternetsiz kullanım için bölge haritası', dlMini:'İndir'
+          mapSub:'İnternetsiz kullanım için bölge haritası', dlMini:'İndir',
+          cashBoxSub:'Kasaya teslim', ptrPull:'Yenilemek için aşağı çekin', ptrRelease:'Yenilemek için bırakın', ptrLoading:'Güncelleniyor...',
+          emptySubReady:'Yeni hazır sipariş düştüğünde anında sesli bildirim alacaksınız.', emptySubWay:'Aktif teslimatınız yok. Hazır sekmesinden paket üstlenebilirsiniz.', emptySubDone:'Bugün tamamlanan teslimatlarınız burada listelenir.',
+          issReasonsPre:['Adres veya konum hatalı görünüyor','Araç tipi / ağır yük uyumsuz','Dükkan kapalı veya sipariş iptal','Diğer operasyon sorunu'],
+          issReasonsStore:['Dükkan siparişi henüz hazırlamadı','Dükkan kapalı / ulaşılamıyor','Paket araç hacmine sığmıyor','Ürün eksik veya hatalı hazırlanmış'],
+          issReasonsCust:['Müşteri telefona cevap vermiyor','Adres eksik veya bulunamadı','Müşteri siparişi iptal etmek istiyor','Ödeme / nakit / POS sorunu']
         },
         tk: {
           appName:'Sarga Kurýer', authSub:'Admin tarapyndan bellige alnan giriş', authPhone:'Bellige alnan telefon belgiňiz', authPin:'Kurýer PIN kody',
@@ -1198,7 +1315,12 @@
           fbMenu:'Teklip we Şikaýat', photoBtn:'Surat', doorPinBtn:'Gapy GPS', etaFar:'Uzak (Synag)',
           netSubOk:'Ähli amallar dessine merkeze iberilýär', netSubWait:'{n} amal internet gelende iberiler',
           breakSub:'Şu günki mola we geçirilen paketler', dataSub:'Pes torlarda kartany ýapýar, suraty kiçeldýär',
-          mapSub:'Internetsiz ulanmak üçin sebit kartasy', dlMini:'Ýükle'
+          mapSub:'Internetsiz ulanmak üçin sebit kartasy', dlMini:'Ýükle',
+          cashBoxSub:'Kassa tabşyr', ptrPull:'Täzelemek üçin aşak çekiň', ptrRelease:'Täzelemek üçin goýberiň', ptrLoading:'Täzelenýär...',
+          emptySubReady:'Täze taýýar sargyt gelende dessine sesli duýduryş alarsyňyz.', emptySubWay:'Işjeň sargydyňyz ýok. Taýýar bölüminden paket alyp bilersiňiz.', emptySubDone:'Şu gün gowşurylan sargytlar şu ýerde görkeziler.',
+          issReasonsPre:['Salgy ýa-da nokat nädogry görünýär','Ulag görnüşi / agyr ýük laýyk däl','Dükan ýapyk ýa-da sargyt ýatyryldy','Başga operasiýa meselesi'],
+          issReasonsStore:['Dükan sargydy entek taýýarlamady','Dükan ýapyk / jogap bermeýär','Paket ulaga sygmaýar','Önüm kem ýa-da nädogry taýýarlandy'],
+          issReasonsCust:['Müşderi telefona jogap bermeýär','Salgy nädogry ýa-da tapylmady','Müşderi sargydy ýatyrmak isleýär','Töleg / nagt / POS meselesi']
         },
         ru: {
           appName:'Sarga Курьер', authSub:'Вход для зарегистрированных курьеров', authPhone:'Зарегистрированный телефон', authPin:'PIN-код курьера',
@@ -1280,7 +1402,12 @@
           fbMenu:'Обратная связь и идеи', photoBtn:'Фото', doorPinBtn:'GPS двери', etaFar:'Далеко (Тест)',
           netSubOk:'Все действия сразу отправляются в центр', netSubWait:'{n} действий ждут подключения',
           breakSub:'Паузы и пропуски за сегодняшнюю смену', dataSub:'Скрывает карту и сжимает фото при слабой сети',
-          mapSub:'Карта района для работы без интернета', dlMini:'Скачать'
+          mapSub:'Карта района для работы без интернета', dlMini:'Скачать',
+          cashBoxSub:'К сдаче в кассу', ptrPull:'Потяните вниз для обновления', ptrRelease:'Отпустите для обновления', ptrLoading:'Обновление...',
+          emptySubReady:'Как только появится новый готовый заказ, вы сразу получите звуковое уведомление.', emptySubWay:'У вас нет активных доставок. Возьмите заказ во вкладке «Готовы».', emptySubDone:'Все завершённые сегодня доставки отобразятся здесь.',
+          issReasonsPre:['Адрес или точка выглядят неверно','Не подходит тип транспорта / вес','Магазин закрыт или заказ отменён','Другая проблема'],
+          issReasonsStore:['Магазин ещё не приготовил заказ','Магазин закрыт / не отвечает','Заказ не помещается в транспорт','Товар неполный или собран с ошибкой'],
+          issReasonsCust:['Клиент не отвечает на звонок','Адрес неполный или не найден','Клиент хочет отменить заказ','Проблема с оплатой / наличными / POS']
         }
       };
 
@@ -2165,15 +2292,17 @@
         $('themeTxt').textContent = state.dark ? tx('lightLbl') : tx('darkLbl');
         $('icTheme').innerHTML = ico(state.dark ? 'sun' : 'moon', 'ic-sm');
         $('langVal').textContent = state.lang.toUpperCase();
+        if ($('icPtr')) $('icPtr').innerHTML = ico('refresh', 'ic-sm');
         if ($('icMenuSos')) $('icMenuSos').innerHTML = ico('alert', 'ic-sm');
-        if ($('icMenuShift')) $('icMenuShift').innerHTML = ico('cash', 'ic-sm');
-        if ($('icMenuProf')) $('icMenuProf').innerHTML = ico('shield', 'ic-sm');
+        if ($('icMenuShift')) $('icMenuShift').innerHTML = ico('wallet', 'ic-sm');
+        if ($('icMenuProf')) $('icMenuProf').innerHTML = ico('user', 'ic-sm');
         if ($('icMenuFb')) $('icMenuFb').innerHTML = ico('msg', 'ic-sm');
-        if ($('icMenuPwa')) $('icMenuPwa').innerHTML = ico('dl', 'ic-sm');
-        if ($('icStNet')) $('icStNet').innerHTML = ico('gps', 'ic-sm');
+        if ($('icMenuPwa')) $('icMenuPwa').innerHTML = ico('phonePlus', 'ic-sm');
+        if ($('icStNet')) $('icStNet').innerHTML = ico('wifi', 'ic-sm');
         if ($('icStBreak')) $('icStBreak').innerHTML = ico('clock', 'ic-sm');
-        if ($('icStData')) $('icStData').innerHTML = ico('drop', 'ic-sm');
+        if ($('icStData')) $('icStData').innerHTML = ico('zap', 'ic-sm');
         if ($('icStMap')) $('icStMap').innerHTML = ico('map', 'ic-sm');
+        document.querySelectorAll('[data-back-lbl]').forEach(sp => { sp.textContent = tx('back'); });
       }
 
       function renderSmartBanners(ready, onway) {
@@ -2186,13 +2315,15 @@
         const cap = getVehCap();
         const offerOrd = ready.find(o => o.code === state.offerCode);
         const offerSec = Math.max(0, Math.ceil((state.offerExpiresAt - Date.now()) / 1000));
-        if (offerOrd && offerSec > 0 && state.avail && onway.length < cap) {
+        const showOfferHere = state.tab !== 'ready' || ready.length > 1;
+        if (offerOrd && offerSec > 0 && state.avail && onway.length < cap && showOfferHere) {
           const km = haversineKm(state.curLat, state.curLng, offerOrd.storeLat, offerOrd.storeLng);
+          const kmTxt = (km !== null && km <= 80) ? (' (' + km + ' km)') : '';
           htmls.push(
             '<div class="smart-banner offer">' +
               '<div style="min-width:0;">' +
-                '<div style="font-size:11px;font-weight:800;color:var(--fresh);">' + esc(tx('offerNearest')) + ' • ' + offerSec + 's</div>' +
-                '<div style="font-size:13px;font-weight:800;">' + esc(offerOrd.storeName) + (km !== null ? (' (' + km + ' km)') : '') + ' • ' + fmt(calcNetTotal(offerOrd)) + '</div>' +
+                '<div style="font-size:11px;font-weight:800;color:var(--fresh);">' + esc(tx('offerNearest')) + ' • <span id="offerSecVal">' + offerSec + '</span>s</div>' +
+                '<div style="font-size:13px;font-weight:800;">' + esc(offerOrd.storeName) + kmTxt + ' • ' + fmt(calcNetTotal(offerOrd)) + '</div>' +
               '</div>' +
               '<div class="sb-acts">' +
                 '<button type="button" class="sb-btn ghost" data-pass-code="' + esc(offerOrd.code) + '">' + esc(tx('passBtn')) + '</button>' +
@@ -2257,7 +2388,7 @@
           if (wStart) {
             const sec = Math.max(0, Math.floor((Date.now() - wStart) / 1000));
             const mm = String(Math.floor(sec / 60)).padStart(2, '0'), ss = String(sec % 60).padStart(2, '0');
-            stageHtml = '<div class="stage-pill ' + (sec >= 600 ? 'late' : 's1') + '"><span>' + ico('clock','ic-sm') + ' ' + esc(tx('waitingStore')) + ' • ' + mm + ':' + ss + '</span><span style="opacity:.8;">#' + esc(o.code) + '</span></div>';
+            stageHtml = '<div class="stage-pill ' + (sec >= 600 ? 'late' : 's1') + '" data-wait-bar="' + esc(o.code) + '"><span>' + ico('clock','ic-sm') + ' ' + esc(tx('waitingStore')) + ' • <b data-wait-timer="' + esc(o.code) + '">' + mm + ':' + ss + '</b></span><span style="opacity:.8;">#' + esc(o.code) + '</span></div>';
           } else {
             stageHtml = '<div class="stage-pill s1"><span>' + ico('store','ic-sm') + ' ' + esc(tx('stage1')) + '</span><button type="button" class="stage-act-btn" data-wait-start="' + esc(o.code) + '">' + esc(tx('arrivedStore')) + '</button></div>';
           }
@@ -2368,7 +2499,7 @@
             '</div>' +
             '<div>' +
               '<div class="oc-price">' + fmt(netTot) + '</div>' +
-              '<div class="oc-earn">+' + fmt(earn) + (o.courierTip > 0 ? (' (+' + fmt(o.courierTip) + ')') : '') + '</div>' +
+              '<div class="oc-earn-pill">+' + fmt(earn) + (o.courierTip > 0 ? (' • +' + fmt(o.courierTip)) : '') + '</div>' +
             '</div>' +
           '</div>' +
           '<div class="badges">' +
@@ -2388,7 +2519,7 @@
           '</div>' +
           sancHtml +
           '<div class="route-card">' +
-            '<div class="rt-row">' +
+            '<div class="rt-row pick-row">' +
               '<div class="rt-rail"><span class="rt-dot pick"></span></div>' +
               '<div class="rt-info"><div class="rt-lbl">' + esc(tx('pickupTag')) + '</div><div class="rt-addr sub">' + esc(o.storeAddress) + '</div></div>' +
               '<div class="rt-acts">' +
@@ -2397,13 +2528,13 @@
               '</div>' +
             '</div>' +
             '<hr class="rt-sep" />' +
-            '<div class="rt-row">' +
+            '<div class="rt-row drop-row">' +
               '<div class="rt-rail"><span class="rt-dot drop"></span></div>' +
-              '<div class="rt-info"><div class="rt-lbl">' + esc(tx('dropTag')) + ' • ' + esc(o.customerName) + '</div><div class="rt-addr">' + esc(o.address || '—') + '</div></div>' +
+              '<div class="rt-info"><div class="rt-lbl">' + esc(tx('dropTag')) + (isMine ? (' • ' + esc(o.customerName)) : '') + '</div><div class="rt-addr">' + esc(o.address || '—') + '</div></div>' +
               '<div class="rt-acts">' +
                 '<a class="rt-btn g" href="' + custMapUrl + '" target="_blank" rel="noopener">G</a>' +
                 '<a class="rt-btn y" href="' + yandexUrl + '" target="_blank" rel="noopener">Y</a>' +
-                (o.customerPhone ? '<a class="rt-btn" href="tel:' + esc(cleanPhone(o.customerPhone)) + '">' + ico('phone','ic-sm') + '</a>' : '') +
+                (isMine && o.customerPhone ? '<a class="rt-btn" href="tel:' + esc(cleanPhone(o.customerPhone)) + '">' + ico('phone','ic-sm') + '</a>' : '') +
               '</div>' +
             '</div>' +
           '</div>' +
@@ -2558,9 +2689,10 @@
         const earnTot = done.reduce((s, o) => s + calcCourierEarning(o), 0);
 
         $('stActive').textContent = onway.length + '/' + cap;
+        if ($('capBarFill')) $('capBarFill').style.width = Math.min(100, Math.round((onway.length / Math.max(1, cap)) * 100)) + '%';
         $('stDoneSub').textContent = done.length + ' ' + tx('delivSub');
         $('stCash').textContent = fmt(netCash);
-        $('stCashSub').textContent = storePaidTotal > 0 ? (tx('cashPaidPref') + ': -' + fmt(storePaidTotal)) : tx('netCash');
+        $('stCashSub').textContent = storePaidTotal > 0 ? (tx('cashPaidPref') + ': -' + fmt(storePaidTotal)) : tx('cashBoxSub');
         $('stTip').textContent = fmt(onlineTip + cashTip + earnTot);
         $('stTipSub').textContent = tx('tipSub') + ' ' + fmt(onlineTip + cashTip);
 
@@ -2584,7 +2716,11 @@
 
         const box = $('mainView');
         if (!list.length) {
-          box.innerHTML = '<div class="empty-box"><div class="empty-ic">' + ico(ics[state.tab], 'ic-lg') + '</div><strong>' + esc(tx('empty')) + '</strong></div>';
+          const subMap = { ready: tx('emptySubReady'), onway: tx('emptySubWay'), done: tx('emptySubDone') };
+          const liveBadge = state.tab === 'ready'
+            ? '<div class="empty-live' + (state.avail ? '' : ' warn') + '"><span class="s-dot"></span>' + esc(state.avail ? (tx('online') + ' • ' + (state.profile.city || CONFIG.DEFAULT_CITY)) : tx('pause')) + '</div>'
+            : '';
+          box.innerHTML = '<div class="empty-box"><div class="empty-ic">' + ico(ics[state.tab], 'ic-lg') + '</div><strong style="font-size:15px;color:var(--ink);">' + esc(tx('empty')) + '</strong><span class="empty-sub">' + esc(subMap[state.tab] || '') + '</span>' + liveBadge + '</div>';
           return;
         }
         box.innerHTML = list.map((o, i) => orderCardHtml(o, i)).join('');
@@ -2795,7 +2931,12 @@
 
       function openIssueSheet(code) {
         state.activeIssueCode = code;
-        const reasons = tx('issReasons') || L10N.tr.issReasons;
+        const ord = state.orders.find(x => x.code === code);
+        const mine = ord && isMyOrder(ord);
+        const stg2 = mine && isOrderStage2(ord);
+        const reasons = !mine
+          ? (tx('issReasonsPre') || L10N.tr.issReasonsPre)
+          : (stg2 ? (tx('issReasonsCust') || L10N.tr.issReasonsCust) : (tx('issReasonsStore') || L10N.tr.issReasonsStore));
         state.selectedIssueReason = reasons[0];
         $('inpIssNote').value = '';
         $('issReasons').innerHTML = reasons.map(r =>
@@ -3274,16 +3415,75 @@
         card.addEventListener('touchcancel', end, { passive: true });
       });
 
-      // Live tick for store waiting timer, offer countdown & break timer
+      // Zero-flicker 1s live tick: updates ONLY timer text spans in-place (never re-renders whole cards!)
       setInterval(() => {
         if (!isAuthenticated()) return;
         if (!state.avail && state.breakLog.startTs && $('statusTxt')) {
           $('statusTxt').textContent = formatBreakTimer();
         }
-        if (Object.keys(state.waitStartTs).length > 0 || (state.offerExpiresAt && Date.now() < state.offerExpiresAt + 1200)) {
-          if (state.tab !== 'map') render();
+        // In-place store waiting timer update
+        Object.entries(state.waitStartTs || {}).forEach(([code, startTs]) => {
+          const sp = document.querySelector('[data-wait-timer="' + code + '"]');
+          if (!sp) return;
+          const sec = Math.max(0, Math.floor((Date.now() - startTs) / 1000));
+          sp.textContent = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+          const bar = document.querySelector('[data-wait-bar="' + code + '"]');
+          if (bar && sec >= 600 && !bar.classList.contains('late')) { bar.classList.remove('s1'); bar.classList.add('late'); }
+        });
+        // In-place offer countdown update (only remove banner once when expired)
+        if (state.offerExpiresAt) {
+          const leftSec = Math.ceil((state.offerExpiresAt - Date.now()) / 1000);
+          const offSp = $('offerSecVal');
+          if (leftSec > 0) {
+            if (offSp) offSp.textContent = String(leftSec);
+          } else {
+            state.offerExpiresAt = 0; state.offerCode = '';
+            const { ready, onway } = getBuckets();
+            renderSmartBanners(ready, onway);
+          }
         }
       }, 1000);
+
+      // ===== NATIVE PULL-TO-REFRESH (PWA SWIPE DOWN TO REFRESH) =====
+      (function setupPullToRefresh() {
+        let startY = 0, pullDist = 0, pulling = false, busy = false;
+        const bar = $('ptrBar'), txt = $('ptrTxt');
+        window.addEventListener('touchstart', e => {
+          if (busy || !isAuthenticated() || e.touches.length !== 1) return;
+          if (window.scrollY > 2) return;
+          if (document.querySelector('.sheet-ov.open')) return;
+          if (e.target && e.target.closest && e.target.closest('#liveMiniMap')) return;
+          startY = e.touches[0].clientY; pullDist = 0; pulling = true;
+        }, { passive: true });
+        window.addEventListener('touchmove', e => {
+          if (!pulling || busy) return;
+          const dy = e.touches[0].clientY - startY;
+          if (dy <= 6 || window.scrollY > 2) { pullDist = 0; bar.classList.remove('pulling'); bar.style.height = '0px'; return; }
+          pullDist = Math.min(82, dy * 0.55);
+          bar.classList.add('pulling');
+          bar.style.height = pullDist + 'px';
+          txt.textContent = pullDist >= 52 ? tx('ptrRelease') : tx('ptrPull');
+        }, { passive: true });
+        const finishPull = async () => {
+          if (!pulling) return;
+          pulling = false;
+          bar.classList.remove('pulling');
+          if (pullDist >= 52 && !busy) {
+            busy = true;
+            bar.style.height = '';
+            bar.classList.add('loading');
+            txt.textContent = tx('ptrLoading');
+            try { if (navigator.vibrate) navigator.vibrate(15); } catch {}
+            try { await Promise.all([refreshMyCourierStatus(), loadOrders()]); } catch {}
+            setTimeout(() => { bar.classList.remove('loading'); bar.style.height = '0px'; busy = false; }, 350);
+          } else {
+            bar.style.height = '0px';
+          }
+          pullDist = 0;
+        };
+        window.addEventListener('touchend', finishPull, { passive: true });
+        window.addEventListener('touchcancel', finishPull, { passive: true });
+      })();
 
       // React live to Admin changes via sarga-bridge
       window.addEventListener('sarga:config-updated', ev => {
@@ -3306,27 +3506,45 @@
       if (syncBc) syncBc.onmessage = () => { if (isAuthenticated()) loadOrders(); };
 
       if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-        fetch('./kurye-sw.js', { method: 'HEAD' }).then(res => {
+        let swReloading = false;
+        const hadController = !!navigator.serviceWorker.controller;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (!hadController || swReloading) return;
+          if (document.querySelector('.sheet-ov.open')) {
+            $('updStrip').classList.add('show');
+            return;
+          }
+          swReloading = true;
+          location.reload();
+        });
+        fetch('./kurye-sw.js', { method: 'HEAD', cache: 'no-store' }).then(res => {
           if (!res.ok) return null;
-          return navigator.serviceWorker.register('./kurye-sw.js');
+          return navigator.serviceWorker.register('./kurye-sw.js', { updateViaCache: 'none' });
         }).then(reg => {
           if (!reg) return;
-          if (reg.waiting) { state.swWaiting = reg.waiting; $('updStrip').classList.add('show'); }
+          if (reg.waiting) {
+            state.swWaiting = reg.waiting;
+            reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+          }
           reg.addEventListener('updatefound', () => {
             const nw = reg.installing;
             if (!nw) return;
             nw.addEventListener('statechange', () => {
               if (nw.state === 'installed' && navigator.serviceWorker.controller) {
                 state.swWaiting = nw;
-                $('updStrip').classList.add('show');
+                nw.postMessage({ type: 'SKIP_WAITING' });
               }
             });
           });
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && navigator.onLine) reg.update().catch(() => {});
+          });
+          setInterval(() => { if (navigator.onLine) reg.update().catch(() => {}); }, 600000);
         }).catch(() => {});
       }
       $('applyUpdBtn').addEventListener('click', () => {
         if (state.swWaiting) state.swWaiting.postMessage({ type: 'SKIP_WAITING' });
-        setTimeout(() => location.reload(), 250);
+        setTimeout(() => location.reload(), 200);
       });
 
       updateNetworkUi();
