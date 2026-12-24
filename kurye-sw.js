@@ -1,8 +1,8 @@
 /* =====================================================================
- * SARGA KURYE SERVICE WORKER v5.1 (kurye-sw.js)
- * sarga-kurye.html + sarga-bridge.js + çevrimdışı harita önbelleği
+ * SARGA KURYE SERVICE WORKER v5.3 (kurye-sw.js)
+ * Otomatik Sessiz Güncelleme (Tekrar PWA Kurulumu Gerekmez) + Çevrimdışı Harita
  * ===================================================================== */
-const CACHE_VERSION = 'sarga-kurye-v5.1';
+const CACHE_VERSION = 'sarga-kurye-v5.3';
 const TILE_CACHE = 'sarga-map-tiles-v1';
 const MAX_TILES = 350;
 
@@ -15,11 +15,12 @@ const APP_SHELL = [
 ];
 
 self.addEventListener('install', event => {
+  self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_VERSION).then(cache =>
       Promise.allSettled(
         APP_SHELL.map(url =>
-          fetch(url, { cache: 'no-cache' })
+          fetch(url, { cache: 'no-store' })
             .then(res => (res && res.ok ? cache.put(url, res) : null))
             .catch(() => null)
         )
@@ -112,10 +113,10 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // 3) Same-origin app files (HTML & sarga-bridge.js): Network-first with offline fallback
+  // 3) Same-origin app files (HTML & sarga-bridge.js): Always Network-First (no-cache) so updates arrive seamlessly!
   if (url.startsWith(self.location.origin)) {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-cache' })
         .then(netRes => {
           if (netRes && netRes.ok) {
             const copy = netRes.clone();
