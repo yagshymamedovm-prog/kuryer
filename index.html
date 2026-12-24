@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f3f5f8" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="sarga-portal" content="courier" />
-  <meta name="sarga-version" content="courier-5.5" />
+  <meta name="sarga-version" content="courier-5.6" />
   <title>Sarga Kurye</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -673,11 +673,6 @@
       border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:8px
     }
     .sheet-top .sheet-head{padding:0;margin:0;border-bottom:none}
-    .sheet-close-x{
-      width:34px;height:34px;padding:0;line-height:0;
-      display:inline-flex;align-items:center;justify-content:center
-    }
-    .sheet-close-x .ic{width:16px;height:16px;vertical-align:0;display:block}
     .sheet-foot{margin-top:2px;padding-bottom:2px}
     .st-item-txt{min-width:0;flex:1}
     .st-item-txt span{white-space:normal;line-height:1.35}
@@ -686,11 +681,15 @@
       display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;
       padding:2.5px 8px;border-radius:999px;background:var(--indigo-soft);color:var(--indigo)
     }
-    .dev-scope-bar{
-      display:flex;align-items:center;justify-content:space-between;gap:8px;
-      background:var(--amber-soft);color:var(--amber);border:1px dashed rgba(217,119,6,.45);
-      border-radius:14px;padding:9px 12px;font-size:11.5px;font-weight:700
+
+    /* ===== SARGA KURYE v5.6 — ARKA PLAN KAYDIRMA KİLİDİ (iOS & ANDROID) ===== */
+    body.sheet-lock{
+      overflow:hidden!important;position:fixed!important;left:0;right:0;width:100%;
+      overscroll-behavior:none!important
     }
+    .sheet-ov{overscroll-behavior:contain;touch-action:none}
+    .sheet-card{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+    .sheet-top{touch-action:none}
   </style>
 </head>
 <body>
@@ -808,11 +807,10 @@
   <div class="sheet-ov" id="toolsSheet">
     <div class="sheet-card">
       <div class="sheet-top">
-      <div class="sheet-handle"></div>
-      <div class="sheet-head">
-        <div class="sheet-head-l"><h3 class="sheet-title" id="tlTitle"></h3></div>
-        <button type="button" class="sheet-close-x" data-close="toolsSheet" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
-      </div>
+        <div class="sheet-handle"></div>
+        <div class="sheet-head">
+          <div class="sheet-head-l"><h3 class="sheet-title" id="tlTitle"></h3></div>
+        </div>
       </div>
 
       <div class="set-sec-lbl" id="lblSecQuick"></div>
@@ -883,14 +881,13 @@
   <div class="sheet-ov" id="feedbackSheet">
     <div class="sheet-card">
       <div class="sheet-top">
-      <div class="sheet-handle"></div>
-      <div class="sheet-head">
-        <div class="sheet-head-l">
+        <div class="sheet-handle"></div>
+        <div class="sheet-head">
+          <div class="sheet-head-l">
           <button type="button" class="sheet-back" data-back-sheet="feedbackSheet" aria-label="Back">← <span data-back-lbl>Geri</span></button>
           <h3 class="sheet-title" id="lblFbBox"></h3>
+          </div>
         </div>
-      </div>
-        <button type="button" class="sheet-close-x" data-close="feedbackSheet" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
       <div class="field">
         <textarea id="inpFeedback" rows="4"></textarea>
@@ -906,17 +903,15 @@
   <div class="sheet-ov" id="profileSheet">
     <div class="sheet-card">
       <div class="sheet-top">
-      <div class="sheet-handle"></div>
-      <div class="sheet-head">
-        <div class="sheet-head-l">
+        <div class="sheet-handle"></div>
+        <div class="sheet-head">
+          <div class="sheet-head-l">
           <button type="button" class="sheet-back" id="backProfBtn" data-back-sheet="profileSheet" aria-label="Back">← <span data-back-lbl>Geri</span></button>
           <h3 class="sheet-title" id="profTitle"></h3>
+          </div>
         </div>
       </div>
-        <button type="button" class="sheet-close-x" data-close="profileSheet" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
-      </div>
       <div id="profReadOnlyBox"></div>
-      <div id="devScopeBox"></div>
       <div class="field"><label id="lblMgrPhone"></label><input id="inpMgrPhone" inputmode="tel" placeholder="+993 65 00 00 00" /></div>
       <div class="field" id="returnHubField"><label id="lblReturnHub"></label><select id="inpReturnHub"></select></div>
       <div class="sheet-foot">
@@ -930,11 +925,10 @@
   <div class="sheet-ov" id="smsSheet">
     <div class="sheet-card">
       <div class="sheet-top">
-      <div class="sheet-handle"></div>
-      <div class="sheet-head">
-        <div class="sheet-head-l"><h3 class="sheet-title" id="smsTitle"></h3></div>
-        <button type="button" class="sheet-close-x" data-close="smsSheet" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
-      </div>
+        <div class="sheet-handle"></div>
+        <div class="sheet-head">
+          <div class="sheet-head-l"><h3 class="sheet-title" id="smsTitle"></h3></div>
+        </div>
       </div>
       <div id="smsList" style="display:flex;flex-direction:column;gap:8px;"></div>
       <div class="sheet-foot"><button type="button" class="btn-sec" style="width:100%;" data-close="smsSheet" id="btnCloseSms"></button></div>
@@ -945,11 +939,10 @@
   <div class="sheet-ov" id="issueSheet">
     <div class="sheet-card">
       <div class="sheet-top">
-      <div class="sheet-handle"></div>
-      <div class="sheet-head">
-        <div class="sheet-head-l"><h3 class="sheet-title" id="issTitle"></h3></div>
-        <button type="button" class="sheet-close-x" data-close="issueSheet" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
-      </div>
+        <div class="sheet-handle"></div>
+        <div class="sheet-head">
+          <div class="sheet-head-l"><h3 class="sheet-title" id="issTitle"></h3></div>
+        </div>
       </div>
       <div id="issReasons" style="display:flex;flex-direction:column;gap:7px;"></div>
       <div class="field"><label id="lblIssNote"></label><textarea id="inpIssNote" rows="2"></textarea></div>
@@ -964,11 +957,10 @@
   <div class="sheet-ov" id="passSheet">
     <div class="sheet-card">
       <div class="sheet-top">
-      <div class="sheet-handle"></div>
-      <div class="sheet-head">
-        <div class="sheet-head-l"><h3 class="sheet-title" id="passTitle"></h3></div>
-        <button type="button" class="sheet-close-x" data-close="passSheet" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
-      </div>
+        <div class="sheet-handle"></div>
+        <div class="sheet-head">
+          <div class="sheet-head-l"><h3 class="sheet-title" id="passTitle"></h3></div>
+        </div>
       </div>
       <div id="passReasons" style="display:flex;flex-direction:column;gap:7px;"></div>
       <div class="sheet-foot">
@@ -982,11 +974,10 @@
   <div class="sheet-ov" id="pinSheet">
     <div class="sheet-card">
       <div class="sheet-top">
-      <div class="sheet-handle"></div>
-      <div class="sheet-head">
-        <div class="sheet-head-l"><h3 class="sheet-title" id="pinTitle"></h3></div>
-        <button type="button" class="sheet-close-x" data-close="pinSheet" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
-      </div>
+        <div class="sheet-handle"></div>
+        <div class="sheet-head">
+          <div class="sheet-head-l"><h3 class="sheet-title" id="pinTitle"></h3></div>
+        </div>
       </div>
       <div id="pinDesc" style="font-size:12.5px;color:var(--sub);font-weight:600;"></div>
       <div class="field">
@@ -1004,14 +995,13 @@
   <div class="sheet-ov" id="sosSheet">
     <div class="sheet-card">
       <div class="sheet-top">
-      <div class="sheet-handle"></div>
-      <div class="sheet-head">
-        <div class="sheet-head-l">
+        <div class="sheet-handle"></div>
+        <div class="sheet-head">
+          <div class="sheet-head-l">
           <button type="button" class="sheet-back" data-back-sheet="sosSheet" aria-label="Back">← <span data-back-lbl>Geri</span></button>
           <h3 class="sheet-title" style="color:var(--danger);" id="sosTitle"></h3>
+          </div>
         </div>
-      </div>
-        <button type="button" class="sheet-close-x" data-close="sosSheet" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
       <div id="sosDesc" style="font-size:12px;color:var(--sub);font-weight:600;"></div>
       <div id="sosReasons" style="display:flex;flex-direction:column;gap:7px;"></div>
@@ -1027,11 +1017,10 @@
   <div class="sheet-ov" id="bldgSheet">
     <div class="sheet-card">
       <div class="sheet-top">
-      <div class="sheet-handle"></div>
-      <div class="sheet-head">
-        <div class="sheet-head-l"><h3 class="sheet-title" id="bldgTitle"></h3></div>
-        <button type="button" class="sheet-close-x" data-close="bldgSheet" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
-      </div>
+        <div class="sheet-handle"></div>
+        <div class="sheet-head">
+          <div class="sheet-head-l"><h3 class="sheet-title" id="bldgTitle"></h3></div>
+        </div>
       </div>
       <div id="bldgAddrLbl" style="font-size:12px;color:var(--sub);font-weight:700;"></div>
       <div class="field"><label id="lblBldgNote"></label><textarea id="inpBldgNote" rows="3"></textarea></div>
@@ -1046,14 +1035,13 @@
   <div class="sheet-ov" id="shiftSheet">
     <div class="sheet-card">
       <div class="sheet-top">
-      <div class="sheet-handle"></div>
-      <div class="sheet-head">
-        <div class="sheet-head-l">
+        <div class="sheet-handle"></div>
+        <div class="sheet-head">
+          <div class="sheet-head-l">
           <button type="button" class="sheet-back" data-back-sheet="shiftSheet" aria-label="Back">← <span data-back-lbl>Geri</span></button>
           <h3 class="sheet-title" id="shiftTitle"></h3>
+          </div>
         </div>
-      </div>
-        <button type="button" class="sheet-close-x" data-close="shiftSheet" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
       <div class="sum-box" id="shSummary"></div>
       <div class="field">
@@ -1074,14 +1062,13 @@
   <div class="sheet-ov" id="pwaSheet">
     <div class="sheet-card">
       <div class="sheet-top">
-      <div class="sheet-handle"></div>
-      <div class="sheet-head">
-        <div class="sheet-head-l">
+        <div class="sheet-handle"></div>
+        <div class="sheet-head">
+          <div class="sheet-head-l">
           <button type="button" class="sheet-back" data-back-sheet="pwaSheet" aria-label="Back">← <span data-back-lbl>Geri</span></button>
           <h3 class="sheet-title" id="pwaTitle"></h3>
+          </div>
         </div>
-      </div>
-        <button type="button" class="sheet-close-x" data-close="pwaSheet" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
       <div class="sum-box" id="pwaIosBox"></div>
       <div class="sum-box" id="pwaAndBox"></div>
@@ -1580,10 +1567,33 @@
           setTimeout(() => { try { window.scrollTo(0, window.scrollY); } catch {} }, 60);
         } catch {}
       }
+      let lockedScrollY = 0;
+      function syncBodyScrollLock() {
+        const anyOpen = !!document.querySelector('.sheet-ov.open');
+        const isLocked = document.body.classList.contains('sheet-lock');
+        if (anyOpen && !isLocked) {
+          lockedScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+          document.body.style.top = '-' + lockedScrollY + 'px';
+          document.body.classList.add('sheet-lock');
+        } else if (!anyOpen && isLocked) {
+          document.body.classList.remove('sheet-lock');
+          document.body.style.top = '';
+          window.scrollTo(0, lockedScrollY);
+        }
+      }
+      function openSheet(idOrEl) {
+        const el = typeof idOrEl === 'string' ? $(idOrEl) : idOrEl;
+        if (!el) return;
+        el.classList.add('open');
+        const card = el.querySelector('.sheet-card');
+        if (card) card.scrollTop = 0;
+        syncBodyScrollLock();
+      }
       function closeSheet(idOrEl) {
         blurActiveInput();
         const el = typeof idOrEl === 'string' ? $(idOrEl) : idOrEl;
         if (el) el.classList.remove('open');
+        syncBodyScrollLock();
       }
       const tx = k => (L10N[state.lang] && L10N[state.lang][k] !== undefined) ? L10N[state.lang][k] : L10N.tr[k];
       const fmt = v => Number(v || 0).toLocaleString(state.lang === 'ru' ? 'ru-RU' : 'tr-TR', { maximumFractionDigits: 2 }) + ' ' + CONFIG.currency;
@@ -3177,7 +3187,7 @@
         if (ins.needsDeliveryPin) {
           state.activePinCode = code;
           $('inpDelivPin').value = '';
-          $('pinSheet').classList.add('open');
+          openSheet('pinSheet');
           setTimeout(() => $('inpDelivPin')?.focus(), 100);
           return;
         }
@@ -3263,15 +3273,10 @@
               '<div class="badges" style="margin-top:6px;">' + scopeBadge + '<span class="badge trust">' + esc(getVehDisplay()) + '</span><span class="badge cash">' + getVehCap() + ' ' + esc(tx('cap')) + '</span></div>' +
             '</div>' +
           '</div>';
-        if ($('devScopeBox')) {
-          $('devScopeBox').innerHTML = DEV_SKIP_LOGIN
-            ? '<div class="dev-scope-bar"><span>Test Modu: <b>' + esc(storeMode ? tx('storeScopeTag') : tx('poolScopeTag')) + '</b></span><button type="button" class="pill-btn" id="devToggleScopeBtn" style="height:28px;font-size:11px;">' + esc(storeMode ? 'Sarga Moduna Geç' : 'Dükkan Kuryesi Test') + '</button></div>'
-            : '';
-        }
         if ($('returnHubField')) $('returnHubField').style.display = storeMode ? 'none' : '';
         $('inpReturnHub').innerHTML = dists.map((d, i) => '<option value="' + i + '"' + (Number(state.profile.returnHubIdx || 0) === i ? ' selected' : '') + '>' + esc(d.city + ' — ' + d.name) + '</option>').join('');
         $('inpMgrPhone').value = (storeMode ? (state.profile.storePhone || state.profile.mgrPhone) : state.profile.mgrPhone) || '';
-        $('profileSheet').classList.add('open');
+        openSheet('profileSheet');
       }
 
       function openSmsSheet(phone) {
@@ -3280,7 +3285,7 @@
         $('smsList').innerHTML = tpls.map(msg =>
           '<button type="button" class="opt-btn" data-send-sms="' + esc(msg) + '"><span>' + esc(msg) + '</span>' + ico('msg','ic-sm') + '</button>'
         ).join('');
-        $('smsSheet').classList.add('open');
+        openSheet('smsSheet');
       }
 
       function openIssueSheet(code) {
@@ -3296,7 +3301,7 @@
         $('issReasons').innerHTML = reasons.map(r =>
           '<button type="button" class="opt-btn' + (state.selectedIssueReason === r ? ' on' : '') + '" data-pick-iss="' + esc(r) + '"><span>' + esc(r) + '</span>' + ico('check','ic-sm') + '</button>'
         ).join('');
-        $('issueSheet').classList.add('open');
+        openSheet('issueSheet');
       }
 
       function openPassSheet(code) {
@@ -3306,7 +3311,7 @@
         $('passReasons').innerHTML = reasons.map(r =>
           '<button type="button" class="opt-btn' + (state.selectedPassReason === r ? ' on' : '') + '" data-pick-pass="' + esc(r) + '"><span>' + esc(r) + '</span>' + ico('check','ic-sm') + '</button>'
         ).join('');
-        $('passSheet').classList.add('open');
+        openSheet('passSheet');
       }
 
       function openSosSheet() {
@@ -3316,7 +3321,7 @@
         $('sosReasons').innerHTML = reasons.map(r =>
           '<button type="button" class="opt-btn' + (state.selectedSosReason === r ? ' on' : '') + '" data-pick-sos="' + esc(r) + '"><span>' + esc(r) + '</span>' + ico('alert','ic-sm') + '</button>'
         ).join('');
-        $('sosSheet').classList.add('open');
+        openSheet('sosSheet');
       }
 
       function openBldgSheet(code) {
@@ -3325,7 +3330,7 @@
         const k = normAddressKey(o.address);
         $('bldgAddrLbl').textContent = o.address || '—';
         $('inpBldgNote').value = (k && state.bldgNotes[k]) ? state.bldgNotes[k].text : '';
-        $('bldgSheet').classList.add('open');
+        openSheet('bldgSheet');
       }
 
       function buildShiftText() {
@@ -3363,7 +3368,7 @@
           '<div class="sum-row"><span>' + esc(tx('breakTotal')) + '</span><b>' + brkMin + ' dk' + (!storeMode ? (' (' + Number(state.breakLog.rejects || 0) + ' ' + esc(tx('passBtn')) + ')') : '') + '</b></div>' +
           '<div class="sum-row tot"><span>' + esc(storeMode ? tx('storeCashLbl') : tx('shNet')) + '</span><span style="color:var(--fresh);">' + fmt(netCash) + '</span></div>';
         $('inpMgrPin').value = '';
-        $('shiftSheet').classList.add('open');
+        openSheet('shiftSheet');
       }
 
       // ===== EVENTS =====
@@ -3460,7 +3465,7 @@
       $('toolsBtn').addEventListener('click', () => {
         renderControls();
         refreshToolsStatus();
-        $('toolsSheet').classList.add('open');
+        openSheet('toolsSheet');
       });
 
       $('flushQueueNowBtn').addEventListener('click', async () => {
@@ -3481,7 +3486,7 @@
       $('langBtn').addEventListener('click', () => { const arr = ['tr', 'tk', 'ru']; state.lang = arr[(arr.indexOf(state.lang) + 1) % arr.length]; localStorage.setItem(K.LANG, state.lang); render(); });
       $('openShiftFromToolsBtn').addEventListener('click', () => { closeSheet('toolsSheet'); openShiftSheet(); });
       $('openProfFromToolsBtn').addEventListener('click', () => { closeSheet('toolsSheet'); openProfileSheet(true); });
-      $('openFbFromToolsBtn').addEventListener('click', () => { closeSheet('toolsSheet'); $('feedbackSheet').classList.add('open'); setTimeout(() => $('inpFeedback')?.focus(), 100); });
+      $('openFbFromToolsBtn').addEventListener('click', () => { closeSheet('toolsSheet'); openSheet('feedbackSheet'); setTimeout(() => $('inpFeedback')?.focus(), 100); });
 
       document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => {
         state.tab = b.getAttribute('data-tab'); render(); window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3722,7 +3727,7 @@
       });
 
       async function triggerAndroidInstall() {
-        if (!state.deferredPwa) { $('pwaSheet').classList.add('open'); return; }
+        if (!state.deferredPwa) { openSheet('pwaSheet'); return; }
         const pr = state.deferredPwa;
         state.deferredPwa = null;
         try {
@@ -3739,7 +3744,7 @@
       $('openPwaBtn').addEventListener('click', () => {
         closeSheet('toolsSheet');
         if (state.deferredPwa) triggerAndroidInstall();
-        else { renderPwaUi(); $('pwaSheet').classList.add('open'); }
+        else { renderPwaUi(); openSheet('pwaSheet'); }
       });
       window.addEventListener('beforeinstallprompt', e => {
         e.preventDefault();
@@ -3769,27 +3774,13 @@
 
       document.addEventListener('click', e => {
         if (e.target.closest('[data-pwa-install]')) { triggerAndroidInstall(); return; }
-        if (e.target.closest('[data-pwa-guide]')) { renderPwaUi(); $('pwaSheet').classList.add('open'); return; }
-        if (e.target.closest('#devToggleScopeBtn') && DEV_SKIP_LOGIN) {
-          if (isStoreCourier()) {
-            state.profile.scope = 'sarga'; state.profile.storeId = ''; state.profile.storeName = '';
-          } else {
-            const sampleOrd = state.orders[0];
-            state.profile.scope = 'store';
-            state.profile.storeId = (sampleOrd && sampleOrd.storeId) || 'gara_altyn';
-            state.profile.storeName = (sampleOrd && sampleOrd.storeName) || 'Gara Altyn';
-            state.profile.storePhone = (sampleOrd && sampleOrd.storePhone) || '';
-          }
-          saveJSON(K.PROF, state.profile);
-          openProfileSheet(!$('backProfBtn').classList.contains('hide'));
-          render(); return;
-        }
+        if (e.target.closest('[data-pwa-guide]')) { renderPwaUi(); openSheet('pwaSheet'); return; }
         if (e.target.closest('[data-pwa-dismiss]')) { state.pwaDismissed = true; renderPwaUi(); return; }
         const bk = e.target.closest('[data-back-sheet]');
         if (bk) {
           closeSheet(bk.getAttribute('data-back-sheet'));
           refreshToolsStatus();
-          $('toolsSheet')?.classList.add('open');
+          openSheet('toolsSheet');
           return;
         }
         const cl = e.target.closest('[data-close]');
@@ -3799,17 +3790,39 @@
       document.querySelectorAll('.sheet-ov').forEach(ov => {
         const card = ov.querySelector('.sheet-card');
         if (!card) return;
-        let sy = 0, dy = 0, tracking = false;
+        // Block any touchmove on blurred backdrop outside .sheet-card so background never scrolls
+        ov.addEventListener('touchmove', e => {
+          if (!e.target.closest('.sheet-card')) { e.preventDefault(); return; }
+        }, { passive: false });
+
+        let sy = 0, lastY = 0, dy = 0, tracking = false;
         card.addEventListener('touchstart', e => {
-          if (e.touches.length !== 1 || e.target.closest('input,textarea,select')) return;
-          if (card.scrollTop <= 2 || e.target.closest('.sheet-handle')) { sy = e.touches[0].clientY; dy = 0; tracking = true; }
+          if (e.touches.length !== 1) return;
+          lastY = e.touches[0].clientY;
+          if (e.target.closest('input,textarea,select')) { tracking = false; return; }
+          if (card.scrollTop <= 2 || e.target.closest('.sheet-top')) { sy = e.touches[0].clientY; dy = 0; tracking = true; }
         }, { passive: true });
         card.addEventListener('touchmove', e => {
+          if (e.touches.length !== 1) return;
+          const curY = e.touches[0].clientY;
+          const stepY = curY - lastY;
+          lastY = curY;
+
+          // Prevent iOS rubber-band scroll bleed-through at top/bottom bounds or non-scrollable sheets
+          const maxScroll = card.scrollHeight - card.clientHeight;
+          if (maxScroll <= 1) {
+            if (!e.target.closest('textarea')) e.preventDefault();
+          } else if (card.scrollTop <= 0 && stepY > 0) {
+            e.preventDefault();
+          } else if (card.scrollTop >= maxScroll - 1 && stepY < 0) {
+            e.preventDefault();
+          }
+
           if (!tracking) return;
-          dy = e.touches[0].clientY - sy;
+          dy = curY - sy;
           if (dy > 10 && card.scrollTop <= 2) { card.style.transition = 'none'; card.style.transform = 'translateY(' + Math.min(240, dy * 0.85) + 'px)'; }
           else if (dy < -10) { tracking = false; dy = 0; card.style.transition = ''; card.style.transform = ''; }
-        }, { passive: true });
+        }, { passive: false });
         const end = () => {
           if (!tracking) return;
           tracking = false; card.style.transition = '';
