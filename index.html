@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f3f5f8" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="sarga-portal" content="courier" />
-  <meta name="sarga-version" content="courier-5.1" />
+  <meta name="sarga-version" content="courier-5.2" />
   <title>Sarga Kurye</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -380,6 +380,177 @@
       box-shadow:var(--sh-lg);opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap;z-index:95
     }
     .toast.show{opacity:1}
+
+    /* ===== SARGA KURYE v5.2 — PROFESYONEL UI & KOMPAKT SİPARİŞ KARTI ===== */
+    body{background-image:radial-gradient(circle at 12% -6%,rgba(37,99,235,.06),transparent 42%),radial-gradient(circle at 88% 0%,rgba(5,150,105,.05),transparent 36%)}
+    body.dark{background-image:radial-gradient(circle at 12% -6%,rgba(96,165,250,.08),transparent 42%),radial-gradient(circle at 88% 0%,rgba(52,211,153,.06),transparent 36%)}
+    .summary-strip{border-radius:22px;padding:14px 8px;border:1px solid var(--border-hi);box-shadow:0 4px 20px rgba(15,23,42,.05)}
+    .order-card,.map-card{border-radius:22px;padding:13px;gap:9px;border:1px solid var(--border-hi);box-shadow:0 4px 20px rgba(15,23,42,.05)}
+    .field input:focus,.field textarea:focus,.field select:focus{border-color:var(--blue);background:var(--card);box-shadow:0 0 0 3px var(--blue-soft)}
+
+    /* Compact Stage Bar + Integrated Timer */
+    .stage-pill{
+      display:flex;align-items:center;justify-content:space-between;gap:8px;
+      border-radius:12px;padding:7px 11px;font-size:12px;font-weight:800
+    }
+    .stage-pill.s1{background:var(--blue-soft);color:var(--blue)}
+    .stage-pill.s2{background:var(--fresh-soft);color:var(--fresh)}
+    .stage-pill.late{background:var(--danger-soft);color:var(--danger)}
+    .stage-act-btn{
+      border:1px solid currentColor;background:var(--card);color:inherit;
+      border-radius:8px;padding:3px 9px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap
+    }
+
+    /* Unified Vertical Route Timeline */
+    .route-card{
+      background:var(--bg);border:1px solid var(--border);border-radius:15px;
+      padding:10px 11px;display:flex;flex-direction:column;gap:0
+    }
+    .rt-row{display:flex;align-items:center;gap:10px;padding:2px 0}
+    .rt-rail{display:flex;flex-direction:column;align-items:center;width:14px;flex-shrink:0;align-self:stretch;justify-content:center}
+    .rt-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+    .rt-dot.pick{background:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+    .rt-dot.drop{background:var(--fresh);box-shadow:0 0 0 3px var(--fresh-soft)}
+    .rt-sep{border:none;border-top:1px dashed var(--border-hi);margin:8px 0 8px 24px}
+    .rt-info{min-width:0;flex:1}
+    .rt-lbl{font-size:10.5px;font-weight:700;color:var(--sub);line-height:1.2}
+    .rt-addr{font-size:13px;font-weight:750;color:var(--ink);line-height:1.3;margin-top:1px}
+    .rt-addr.sub{font-size:12.5px;font-weight:650;color:var(--ink2)}
+    .rt-acts{display:flex;gap:5px;flex-shrink:0}
+    .rt-btn{
+      width:32px;height:32px;border-radius:10px;border:1px solid var(--border-hi);
+      background:var(--card);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;
+      text-decoration:none;cursor:pointer;font-size:11.5px;font-weight:800
+    }
+    .rt-btn.g{color:var(--blue)}.rt-btn.y{color:#dc2626}
+
+    /* Collapsible Compact Items */
+    .items-acc{background:var(--soft);border-radius:12px;overflow:hidden}
+    .items-acc summary{
+      list-style:none;cursor:pointer;padding:8px 11px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+      font-size:12px;font-weight:700;color:var(--ink)
+    }
+    .items-acc summary::-webkit-details-marker{display:none}
+    .items-acc-sub{font-size:11.5px;color:var(--sub);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+    .items-acc-body{padding:0 11px 9px;display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--border)}
+    .items-acc-hint{font-size:10.5px;color:var(--sub);font-weight:700;padding-top:6px}
+
+    /* Quick Utility Strip (Stage 2 Door GPS + Building Note + Photo Preview) */
+    .util-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+    .util-chip{
+      height:29px;padding:0 10px;border-radius:999px;border:1px solid var(--border-hi);
+      background:var(--card);color:var(--ink2);font-size:11px;font-weight:700;
+      display:inline-flex;align-items:center;gap:4px;cursor:pointer
+    }
+    .util-chip.ok{border-color:rgba(5,150,105,.35);background:var(--fresh-soft);color:var(--fresh)}
+
+    /* Clean Action Rows */
+    .actions-wrap{display:flex;flex-direction:column;gap:7px}
+    .act-mini-grid{display:grid;gap:6px}
+    .act-mini-grid.c2{grid-template-columns:1fr 1fr}
+    .act-mini-grid.c3{grid-template-columns:repeat(3,1fr)}
+    .act-mini-grid.c4{grid-template-columns:repeat(4,1fr)}
+    .act-mini-grid .btn{height:36px;font-size:11.5px;border-radius:11px}
+    .btn.main-cta{width:100%;height:44px;border-radius:13px;font-size:13.5px;font-weight:800}
+    .btn.main-cta.take{background:var(--grad-btn);color:#fff}
+    body.dark .btn.main-cta.take{background:#f8fafc;color:#11141c}
+    .btn.main-cta.pickup{background:var(--grad-blue);color:#fff}
+    .btn.main-cta.deliver{background:var(--grad-ok);color:#fff}
+    .btn.main-cta.done-tag{height:38px;background:var(--fresh-soft);color:var(--fresh);cursor:default}
+    body.glove-mode .act-mini-grid .btn{height:48px;font-size:13px}
+    body.glove-mode .btn.main-cta{height:56px;font-size:15px}
+
+    /* Bottom Sheets — Fixed Flexbox Shrink Bug + Polished Aesthetics */
+    @keyframes sheetSlideUp{from{opacity:.4;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
+    .sheet-ov.open .sheet-card{animation:sheetSlideUp .22s cubic-bezier(.22,1,.36,1) both}
+    .sheet-card{
+      border-radius:28px 28px 0 0;padding:10px 18px calc(24px + env(safe-area-inset-bottom));
+      gap:13px;scrollbar-width:none;-ms-overflow-style:none
+    }
+    .sheet-card::-webkit-scrollbar{display:none}
+    .sheet-card > *{flex-shrink:0}
+    .sheet-handle{width:38px;height:4.5px;border-radius:999px;background:var(--soft2);margin:0 auto 2px}
+
+    .sheet-head{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      padding:2px 0 10px;border-bottom:1px solid var(--border);margin-bottom:-2px
+    }
+    .sheet-head-l{display:flex;align-items:center;gap:9px;min-width:0;flex:1}
+    .sheet-title{font-size:16px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .sheet-back,.sheet-close-x{
+      width:34px;height:34px;border-radius:11px;border:1px solid var(--border-hi);
+      background:var(--soft);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;
+      font-size:16px;font-weight:800;cursor:pointer;flex-shrink:0
+    }
+    .sheet-back:hover,.sheet-close-x:hover{background:var(--soft2)}
+    .sheet-back.hide{display:none}
+
+    .set-sec-lbl{
+      font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;
+      color:var(--sub);padding:2px 4px 0;margin-bottom:-5px
+    }
+    .set-grid{gap:8px}
+    .set-tile{
+      border:1px solid var(--border-hi);background:var(--card);color:var(--ink);
+      border-radius:15px;padding:11px 12px;box-shadow:0 2px 8px rgba(15,23,42,.03);
+      font-size:12.5px;font-weight:750
+    }
+    .set-tile:hover{border-color:var(--ink2)}
+    .set-tile.on{border-color:rgba(5,150,105,.45);background:var(--fresh-soft);color:var(--fresh)}
+    .set-tile.blue{border-color:rgba(37,99,235,.45);background:var(--blue-soft);color:var(--blue)}
+
+    .menu-group{
+      background:var(--card);border:1px solid var(--border-hi);border-radius:18px;
+      overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.03)
+    }
+    .menu-row{
+      width:100%;border:none;border-bottom:1px solid var(--border);background:transparent;color:var(--ink);
+      padding:11px 13px;display:flex;align-items:center;justify-content:space-between;gap:11px;
+      font-size:13px;font-weight:700;cursor:pointer;text-align:left
+    }
+    .menu-row:last-child{border-bottom:none}
+    .menu-row:hover{background:var(--soft)}
+    .menu-row-l{display:flex;align-items:center;gap:11px;min-width:0;flex:1}
+    .m-ico{
+      width:34px;height:34px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;
+      flex-shrink:0;font-weight:800
+    }
+    .m-ico.red{background:var(--danger-soft);color:var(--danger)}
+    .m-ico.green{background:var(--fresh-soft);color:var(--fresh)}
+    .m-ico.blue{background:var(--blue-soft);color:var(--blue)}
+    .m-ico.amber{background:var(--amber-soft);color:var(--amber)}
+    .m-ico.ind{background:var(--indigo-soft);color:var(--indigo)}
+    .menu-row.is-danger{color:var(--danger)}
+    .m-chev{color:var(--muted);font-size:17px;font-weight:700;line-height:1}
+
+    /* Aesthetic Connection & Status List */
+    .status-list{
+      background:var(--card);border:1px solid var(--border-hi);border-radius:18px;
+      overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.03)
+    }
+    .st-item{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      padding:11px 13px;border-bottom:1px solid var(--border)
+    }
+    .st-item:last-child{border-bottom:none}
+    .st-item-l{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+    .st-item-txt{min-width:0}
+    .st-item-txt b{display:block;font-size:12.5px;font-weight:750;color:var(--ink)}
+    .st-item-txt span{display:block;font-size:11px;color:var(--sub);font-weight:600;margin-top:1px}
+    .st-item-r{display:inline-flex;align-items:center;gap:6px;flex-shrink:0}
+
+    .sum-box{background:var(--soft);border:1px solid var(--border);border-radius:16px;padding:13px 14px;gap:9px}
+    .prof-hero{
+      display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,var(--soft) 0%,var(--blue-soft) 100%);
+      border:1px solid var(--border-hi);border-radius:18px;padding:14px
+    }
+    .prof-av{
+      width:46px;height:46px;border-radius:14px;background:var(--grad-btn);color:#fff;
+      display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;flex-shrink:0
+    }
+    body.dark .prof-av{background:#f8fafc;color:#11141c}
+    .prof-name{font-size:15px;font-weight:800;color:var(--ink)}
+    .prof-meta{font-size:12px;color:var(--sub);font-weight:600;margin-top:2px}
   </style>
 </head>
 <body>
@@ -493,8 +664,12 @@
   <div class="sheet-ov" id="toolsSheet">
     <div class="sheet-card">
       <div class="sheet-handle"></div>
-      <h3 class="sheet-title" id="tlTitle"></h3>
+      <div class="sheet-head">
+        <div class="sheet-head-l"><h3 class="sheet-title" id="tlTitle"></h3></div>
+        <button type="button" class="sheet-close-x" data-close="toolsSheet" aria-label="Close">✕</button>
+      </div>
 
+      <div class="set-sec-lbl" id="lblSecQuick"></div>
       <div class="set-grid">
         <button type="button" class="set-tile" id="gpsBtn"><span id="gpsTxt"></span><span id="icGps"></span></button>
         <button type="button" class="set-tile" id="wakeBtn"><span id="wakeTxt"></span><span id="icWake"></span></button>
@@ -504,26 +679,77 @@
         <button type="button" class="set-tile" id="langBtn"><span id="lblLangTile"></span><b id="langVal">TR</b></button>
       </div>
 
-      <button type="button" class="opt-btn danger" id="openSosFromToolsBtn"><span id="lblSosMenu"></span><span>!</span></button>
-      <button type="button" class="opt-btn" id="openShiftFromToolsBtn"><span id="lblShiftMenu"></span><span>→</span></button>
-      <button type="button" class="opt-btn" id="openProfFromToolsBtn"><span id="lblProfMenu"></span><span>→</span></button>
-      <button type="button" class="opt-btn" id="openPwaBtn"><span id="lblPwaMenu"></span><span>→</span></button>
-
-      <div class="sum-box">
-        <div class="sum-row"><span id="lblNetQueue"></span><span style="display:inline-flex;align-items:center;gap:6px;"><b id="tlQueueCnt"></b><button type="button" class="pill-btn" id="flushQueueNowBtn" style="display:none;height:26px;font-size:10.5px;">↻</button></span></div>
-        <div class="sum-row"><span id="lblBreakTotal"></span><b id="tlBreakCnt">0 dk</b></div>
-        <div class="sum-row"><span id="lblLowData"></span><button type="button" class="pill-btn" id="toggleLowDataBtn"></button></div>
-        <div class="sum-row"><span id="lblOffMap"></span><span id="tlTileCnt" style="font-weight:700;color:var(--fresh);"></span></div>
+      <div class="set-sec-lbl" id="lblSecOps"></div>
+      <div class="menu-group">
+        <button type="button" class="menu-row is-danger" id="openSosFromToolsBtn"><span class="menu-row-l"><span class="m-ico red" id="icMenuSos"></span><span id="lblSosMenu"></span></span><span class="m-chev">›</span></button>
+        <button type="button" class="menu-row" id="openShiftFromToolsBtn"><span class="menu-row-l"><span class="m-ico green" id="icMenuShift"></span><span id="lblShiftMenu"></span></span><span class="m-chev">›</span></button>
+        <button type="button" class="menu-row" id="openProfFromToolsBtn"><span class="menu-row-l"><span class="m-ico blue" id="icMenuProf"></span><span id="lblProfMenu"></span></span><span class="m-chev">›</span></button>
+        <button type="button" class="menu-row" id="openFbFromToolsBtn"><span class="menu-row-l"><span class="m-ico amber" id="icMenuFb"></span><span id="lblFbMenu"></span></span><span class="m-chev">›</span></button>
+        <button type="button" class="menu-row" id="openPwaBtn"><span class="menu-row-l"><span class="m-ico ind" id="icMenuPwa"></span><span id="lblPwaMenu"></span></span><span class="m-chev">›</span></button>
       </div>
 
-      <div class="field">
-        <label id="lblFbBox"></label>
-        <textarea id="inpFeedback" rows="2"></textarea>
-        <button type="button" class="btn-pri" id="sendFeedbackBtn" style="flex:none;width:100%;height:42px;margin-top:4px;"></button>
+      <div class="set-sec-lbl" id="lblSecStatus"></div>
+      <div class="status-list">
+        <div class="st-item">
+          <div class="st-item-l">
+            <span class="m-ico green" id="icStNet"></span>
+            <div class="st-item-txt"><b id="lblNetQueue"></b><span id="tlNetSub"></span></div>
+          </div>
+          <div class="st-item-r">
+            <span class="badge cash" id="tlQueueCnt"></span>
+            <button type="button" class="pill-btn" id="flushQueueNowBtn" style="display:none;height:26px;font-size:10.5px;">↻</button>
+          </div>
+        </div>
+        <div class="st-item">
+          <div class="st-item-l">
+            <span class="m-ico amber" id="icStBreak"></span>
+            <div class="st-item-txt"><b id="lblBreakTotal"></b><span id="tlBreakSub"></span></div>
+          </div>
+          <div class="st-item-r"><span class="badge" id="tlBreakCnt">0 dk</span></div>
+        </div>
+        <div class="st-item">
+          <div class="st-item-l">
+            <span class="m-ico ind" id="icStData"></span>
+            <div class="st-item-txt"><b id="lblLowData"></b><span id="tlDataSub"></span></div>
+          </div>
+          <div class="st-item-r"><button type="button" class="pill-btn" id="toggleLowDataBtn"></button></div>
+        </div>
+        <div class="st-item">
+          <div class="st-item-l">
+            <span class="m-ico blue" id="icStMap"></span>
+            <div class="st-item-txt"><b id="lblOffMap"></b><span id="tlMapSub"></span></div>
+          </div>
+          <div class="st-item-r">
+            <span class="badge" id="tlTileCnt"></span>
+            <button type="button" class="pill-btn" id="dlMapFromToolsBtn" style="height:28px;font-size:11px;"></button>
+          </div>
+        </div>
       </div>
+
       <div class="sheet-foot">
         <button type="button" class="btn-sec" id="logoutBtn" style="color:var(--danger);border-color:rgba(220,38,38,.3);"></button>
         <button type="button" class="btn-pri" data-close="toolsSheet" id="btnCloseTools"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- KURYE GERİ BİLDİRİM (AYRI AÇILAN KART) -->
+  <div class="sheet-ov" id="feedbackSheet">
+    <div class="sheet-card">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <div class="sheet-head-l">
+          <button type="button" class="sheet-back" data-back-sheet="feedbackSheet" aria-label="Back">←</button>
+          <h3 class="sheet-title" id="lblFbBox"></h3>
+        </div>
+        <button type="button" class="sheet-close-x" data-close="feedbackSheet" aria-label="Close">✕</button>
+      </div>
+      <div class="field">
+        <textarea id="inpFeedback" rows="4"></textarea>
+      </div>
+      <div class="sheet-foot">
+        <button type="button" class="btn-sec" data-back-sheet="feedbackSheet" id="btnBackFb"></button>
+        <button type="button" class="btn-pri" id="sendFeedbackBtn"></button>
       </div>
     </div>
   </div>
@@ -532,8 +758,14 @@
   <div class="sheet-ov" id="profileSheet">
     <div class="sheet-card">
       <div class="sheet-handle"></div>
-      <h3 class="sheet-title" id="profTitle"></h3>
-      <div class="sum-box" id="profReadOnlyBox"></div>
+      <div class="sheet-head">
+        <div class="sheet-head-l">
+          <button type="button" class="sheet-back" id="backProfBtn" data-back-sheet="profileSheet" aria-label="Back">←</button>
+          <h3 class="sheet-title" id="profTitle"></h3>
+        </div>
+        <button type="button" class="sheet-close-x" data-close="profileSheet" aria-label="Close">✕</button>
+      </div>
+      <div id="profReadOnlyBox"></div>
       <div class="field"><label id="lblMgrPhone"></label><input id="inpMgrPhone" inputmode="tel" placeholder="+993 65 00 00 00" /></div>
       <div class="field"><label id="lblReturnHub"></label><select id="inpReturnHub"></select></div>
       <div class="field"><label id="lblDedicated"></label><input id="inpDedicatedStore" /></div>
@@ -637,7 +869,13 @@
   <div class="sheet-ov" id="sosSheet">
     <div class="sheet-card">
       <div class="sheet-handle"></div>
-      <h3 class="sheet-title" style="color:var(--danger);" id="sosTitle"></h3>
+      <div class="sheet-head">
+        <div class="sheet-head-l">
+          <button type="button" class="sheet-back" data-back-sheet="sosSheet" aria-label="Back">←</button>
+          <h3 class="sheet-title" style="color:var(--danger);" id="sosTitle"></h3>
+        </div>
+        <button type="button" class="sheet-close-x" data-close="sosSheet" aria-label="Close">✕</button>
+      </div>
       <div id="sosDesc" style="font-size:12px;color:var(--sub);font-weight:600;"></div>
       <div id="sosReasons" style="display:flex;flex-direction:column;gap:7px;"></div>
       <div class="field"><label id="lblSosNote"></label><textarea id="inpSosNote" rows="2"></textarea></div>
@@ -666,7 +904,13 @@
   <div class="sheet-ov" id="shiftSheet">
     <div class="sheet-card">
       <div class="sheet-handle"></div>
-      <h3 class="sheet-title" id="shiftTitle"></h3>
+      <div class="sheet-head">
+        <div class="sheet-head-l">
+          <button type="button" class="sheet-back" data-back-sheet="shiftSheet" aria-label="Back">←</button>
+          <h3 class="sheet-title" id="shiftTitle"></h3>
+        </div>
+        <button type="button" class="sheet-close-x" data-close="shiftSheet" aria-label="Close">✕</button>
+      </div>
       <div class="sum-box" id="shSummary"></div>
       <div class="field">
         <label id="lblMgrPin"></label>
@@ -686,7 +930,13 @@
   <div class="sheet-ov" id="pwaSheet">
     <div class="sheet-card">
       <div class="sheet-handle"></div>
-      <h3 class="sheet-title" id="pwaTitle"></h3>
+      <div class="sheet-head">
+        <div class="sheet-head-l">
+          <button type="button" class="sheet-back" data-back-sheet="pwaSheet" aria-label="Back">←</button>
+          <h3 class="sheet-title" id="pwaTitle"></h3>
+        </div>
+        <button type="button" class="sheet-close-x" data-close="pwaSheet" aria-label="Close">✕</button>
+      </div>
       <div class="sum-box" id="pwaIosBox"></div>
       <div class="sum-box" id="pwaAndBox"></div>
       <button type="button" class="btn-pri" id="installPwaNowBtn" style="display:none;"></button>
@@ -861,7 +1111,12 @@
           tNewReady:'Yeni hazır sipariş havuza düştü', tSynced:'Çevrimdışı işlemler eşitlendi', tSaved:'Kaydedildi',
           tPassed:'Sipariş pas geçildi', tPinFixed:'Kapı GPS pini kaydedildi ve Admin\'e iletildi', tBldgSaved:'Bina saha notu tüm kuryelerle paylaşıldı',
           tNeedId:'+18 Kimlik Kontrolü kutusunu onaylayın', tNeedDep:'Boş Damacana / Depozito onayını işaretleyin',
-          tBreakOn:'Mola başladı — sayaç çalışıyor', tBreakOff:'Tekrar işdesiniz'
+          tBreakOn:'Mola başladı — sayaç çalışıyor', tBreakOff:'Tekrar işdesiniz',
+          secQuick:'Hızlı Kontroller', secOps:'Operasyon & Hesap', secStatus:'Bağlantı & Durum', back:'Geri',
+          fbMenu:'Geri Bildirim & Öneri', photoBtn:'Foto', doorPinBtn:'Kapı GPS', etaFar:'Uzak (Test)',
+          netSubOk:'Tüm işlemler anında merkeze iletiliyor', netSubWait:'{n} işlem bağlantı gelince gönderilecek',
+          breakSub:'Bugünkü vardiya mola ve pas özeti', dataSub:'Yavaş ağda haritayı gizler, fotoyu küçültür',
+          mapSub:'İnternetsiz kullanım için bölge haritası', dlMini:'İndir'
         },
         tk: {
           appName:'Sarga Kurýer', authSub:'Admin tarapyndan bellige alnan giriş', authPhone:'Bellige alnan telefon belgiňiz', authPin:'Kurýer PIN kody',
@@ -938,7 +1193,12 @@
           tNewReady:'Täze taýýar sargyt geldi', tSynced:'Oflaýn amallar ugradyldy', tSaved:'Ýatda saklandy',
           tPassed:'Sargyt geçirildi', tPinFixed:'Gapy GPS nokady ýatda saklandy', tBldgSaved:'Bina belligi ähli kurýerlere paýlaşyldy',
           tNeedId:'+18 Şahsyýetnama barlagyny belläň', tNeedDep:'Boş Damajana / Depozit bellik goýuň',
-          tBreakOn:'Mola başlandy', tBreakOff:'Täzeden işde'
+          tBreakOn:'Mola başlandy', tBreakOff:'Täzeden işde',
+          secQuick:'Çalt Dolandyryş', secOps:'Operasiýa we Hasap', secStatus:'Baglanyşyk we Ýagdaý', back:'Yza',
+          fbMenu:'Teklip we Şikaýat', photoBtn:'Surat', doorPinBtn:'Gapy GPS', etaFar:'Uzak (Synag)',
+          netSubOk:'Ähli amallar dessine merkeze iberilýär', netSubWait:'{n} amal internet gelende iberiler',
+          breakSub:'Şu günki mola we geçirilen paketler', dataSub:'Pes torlarda kartany ýapýar, suraty kiçeldýär',
+          mapSub:'Internetsiz ulanmak üçin sebit kartasy', dlMini:'Ýükle'
         },
         ru: {
           appName:'Sarga Курьер', authSub:'Вход для зарегистрированных курьеров', authPhone:'Зарегистрированный телефон', authPin:'PIN-код курьера',
@@ -1015,7 +1275,12 @@
           tNewReady:'Новый готовый заказ в пуле', tSynced:'Офлайн-действия синхронизированы', tSaved:'Сохранено',
           tPassed:'Заказ пропущен', tPinFixed:'Точка двери сохранена и отправлена Админу', tBldgSaved:'Заметка по дому доступна всем курьерам',
           tNeedId:'Отметьте проверку возраста 18+', tNeedDep:'Отметьте получение пустой бутыли / депозита',
-          tBreakOn:'Пауза начата — таймер запущен', tBreakOff:'Вы снова на линии'
+          tBreakOn:'Пауза начата — таймер запущен', tBreakOff:'Вы снова на линии',
+          secQuick:'Быстрые настройки', secOps:'Операции и аккаунт', secStatus:'Связь и состояние', back:'Назад',
+          fbMenu:'Обратная связь и идеи', photoBtn:'Фото', doorPinBtn:'GPS двери', etaFar:'Далеко (Тест)',
+          netSubOk:'Все действия сразу отправляются в центр', netSubWait:'{n} действий ждут подключения',
+          breakSub:'Паузы и пропуски за сегодняшнюю смену', dataSub:'Скрывает карту и сжимает фото при слабой сети',
+          mapSub:'Карта района для работы без интернета', dlMini:'Скачать'
         }
       };
 
@@ -1305,6 +1570,7 @@
       function calcEtaMinutes(o) {
         const km = haversineKm(state.curLat, state.curLng, o.resolvedLat, o.resolvedLng);
         if (km === null) return 10;
+        if (km > 80) return null;
         const speedKmh = /bisiklet|tigir/i.test(state.profile?.vehicle || '') ? 15 : (isCarVehicle() ? 26 : 30);
         return Math.max(1, Math.round((km / speedKmh) * 60 + 2));
       }
@@ -1529,11 +1795,22 @@
         if (!rem.length) toast(tx('tSynced'));
       }
 
-      function publishBridgeKey(key, val) {
+      async function sbExec(queryBuilder) {
+        try {
+          const res = await queryBuilder;
+          return res || { error: null };
+        } catch (e) {
+          return { error: e || true };
+        }
+      }
+
+      async function publishBridgeKey(key, val) {
         if (window.SARGA_BRIDGE && typeof window.SARGA_BRIDGE.publishConfig === 'function') {
           return window.SARGA_BRIDGE.publishConfig(key, val);
         }
-        return ensureSupabase().then(c => c ? c.from('sarga_config').upsert([{ key, value: val, updated_at: new Date().toISOString() }]).catch(() => {}) : null);
+        const c = await ensureSupabase();
+        if (!c) return null;
+        return sbExec(c.from('sarga_config').upsert([{ key, value: val, updated_at: new Date().toISOString() }]));
       }
 
       function syncBreakToAdmin() {
@@ -1756,12 +2033,21 @@
         $('lblSosMenu').textContent = tx('sosMenu');
         $('lblShiftMenu').textContent = tx('shiftMenu');
         $('lblProfMenu').textContent = tx('profMenu');
+        $('lblSecQuick').textContent = tx('secQuick');
+        $('lblSecOps').textContent = tx('secOps');
+        $('lblSecStatus').textContent = tx('secStatus');
+        $('lblFbMenu').textContent = tx('fbMenu');
         $('lblPwaMenu').textContent = tx('pwaMenu');
         $('lblNetQueue').textContent = tx('netQueue');
         $('lblBreakTotal').textContent = tx('breakTotal');
+        $('tlBreakSub').textContent = tx('breakSub');
         $('lblLowData').textContent = tx('lowDataLbl');
+        $('tlDataSub').textContent = tx('dataSub');
         $('lblOffMap').textContent = tx('offMapLbl');
-        $('lblFbBox').textContent = tx('fbLbl');
+        $('tlMapSub').textContent = tx('mapSub');
+        $('dlMapFromToolsBtn').textContent = tx('dlMini');
+        $('lblFbBox').textContent = tx('fbMenu');
+        $('btnBackFb').textContent = tx('back');
         $('inpFeedback').placeholder = tx('fbPh');
         $('sendFeedbackBtn').textContent = tx('fbBtn');
         $('logoutBtn').textContent = tx('logout');
@@ -1879,6 +2165,15 @@
         $('themeTxt').textContent = state.dark ? tx('lightLbl') : tx('darkLbl');
         $('icTheme').innerHTML = ico(state.dark ? 'sun' : 'moon', 'ic-sm');
         $('langVal').textContent = state.lang.toUpperCase();
+        if ($('icMenuSos')) $('icMenuSos').innerHTML = ico('alert', 'ic-sm');
+        if ($('icMenuShift')) $('icMenuShift').innerHTML = ico('cash', 'ic-sm');
+        if ($('icMenuProf')) $('icMenuProf').innerHTML = ico('shield', 'ic-sm');
+        if ($('icMenuFb')) $('icMenuFb').innerHTML = ico('msg', 'ic-sm');
+        if ($('icMenuPwa')) $('icMenuPwa').innerHTML = ico('dl', 'ic-sm');
+        if ($('icStNet')) $('icStNet').innerHTML = ico('gps', 'ic-sm');
+        if ($('icStBreak')) $('icStBreak').innerHTML = ico('clock', 'ic-sm');
+        if ($('icStData')) $('icStData').innerHTML = ico('drop', 'ic-sm');
+        if ($('icStMap')) $('icStMap').innerHTML = ico('map', 'ic-sm');
       }
 
       function renderSmartBanners(ready, onway) {
@@ -1909,7 +2204,7 @@
 
         if (onway.length && ready.length && onway.length < cap) {
           const curEta = calcEtaMinutes(onway[0]);
-          if (curEta <= 3 && isOrderStage2(onway[0])) {
+          if (curEta !== null && curEta <= 3 && isOrderStage2(onway[0])) {
             const nextBest = ready[0];
             htmls.push(
               '<div class="smart-banner">' +
@@ -1950,31 +2245,24 @@
         const netTot = calcNetTotal(o);
         const earn = calcCourierEarning(o);
         const etaMin = calcEtaMinutes(o);
+        const etaLabel = etaMin !== null ? ('~' + etaMin + ' dk') : tx('etaFar');
         const custMapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(o.resolvedLat + ',' + o.resolvedLng);
         const yandexUrl = 'https://yandex.com/maps/?pt=' + o.resolvedLng + ',' + o.resolvedLat + '&z=16&l=map';
         const storeMapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(o.storeLat + ',' + o.storeLng);
 
+        // Clean single top stage bar (includes Store Wait timer inline in Stage 1 — no duplicate purple bar!)
         let stageHtml = '';
-        if (isStage1) stageHtml = '<div class="stage-pill s1"><span>' + ico('store','ic-sm') + ' ' + esc(tx('stage1')) + '</span><span>#' + esc(o.code) + '</span></div>';
-        else if (isStage2) stageHtml = '<div class="stage-pill s2"><span>' + ico('truck','ic-sm') + ' ' + esc(tx('stage2')) + '</span><span>ETA ~' + etaMin + ' dk</span></div>';
-
-        let waitHtml = '';
         if (isStage1) {
           const wStart = state.waitStartTs[o.code];
           if (wStart) {
             const sec = Math.max(0, Math.floor((Date.now() - wStart) / 1000));
             const mm = String(Math.floor(sec / 60)).padStart(2, '0'), ss = String(sec % 60).padStart(2, '0');
-            const isLate = sec >= 600;
-            waitHtml = '<div class="timer-bar' + (isLate ? ' late' : '') + '">' +
-              '<span>' + ico('clock','ic-sm') + ' ' + esc(tx('waitingStore')) + ': <b>' + mm + ':' + ss + '</b></span>' +
-              '<button type="button" class="timer-btn" data-pickup-code="' + esc(o.code) + '">' + esc(tx('pickedBtn')) + '</button>' +
-            '</div>';
+            stageHtml = '<div class="stage-pill ' + (sec >= 600 ? 'late' : 's1') + '"><span>' + ico('clock','ic-sm') + ' ' + esc(tx('waitingStore')) + ' • ' + mm + ':' + ss + '</span><span style="opacity:.8;">#' + esc(o.code) + '</span></div>';
           } else {
-            waitHtml = '<div class="timer-bar">' +
-              '<span>' + ico('clock','ic-sm') + ' ' + esc(o.storeName) + '</span>' +
-              '<button type="button" class="timer-btn" data-wait-start="' + esc(o.code) + '">' + esc(tx('arrivedStore')) + '</button>' +
-            '</div>';
+            stageHtml = '<div class="stage-pill s1"><span>' + ico('store','ic-sm') + ' ' + esc(tx('stage1')) + '</span><button type="button" class="stage-act-btn" data-wait-start="' + esc(o.code) + '">' + esc(tx('arrivedStore')) + '</button></div>';
           }
+        } else if (isStage2) {
+          stageHtml = '<div class="stage-pill s2"><span>' + ico('truck','ic-sm') + ' ' + esc(tx('stage2')) + '</span><span>ETA ' + esc(etaLabel) + '</span></div>';
         }
 
         // Shared Building Field Note
@@ -1990,30 +2278,45 @@
           ? '<div class="sanc-box">' + ico('alert','ic-sm') + ' ' + esc(tx('sancPref')) + ': ' + esc(sancMap[ins.sanction.kind] || ins.sanction.kind) + (ins.sanction.kind === 'cash_cap' ? (' (' + fmt(ins.sanction.cashCap) + ')') : '') + '</div>'
           : '';
 
-        const checkedList = state.checkedItems[o.code] || [];
+        // Collapsible Compact Items (Fixes Stage 2 unchecked bug: checked unless explicitly returned!)
         const retList = adj.returnedIds || [];
+        const totQty = o.items.reduce((a, i) => a + Number(i.qty || 1), 0);
+        const firstSum = o.items.map(i => Number(i.qty || 1) + '× ' + i.title).join(', ');
         const itemsHtml = o.items.length ? (
-          '<div class="items-box">' +
-            '<div class="items-head"><span>' + esc(tx('itemsTitle')) + ' (' + o.items.reduce((a,i)=>a+Number(i.qty||1),0) + ')</span><span>' + (isStage2 ? esc(tx('itemsRetHint')) : '') + '</span></div>' +
-            o.items.map((it, i) => {
-              const key = it.id || String(i);
-              const isRet = retList.includes(key);
-              const isChk = !isRet && checkedList.includes(i);
-              return '<label class="item-row' + (isRet ? ' ret' : '') + '">' +
-                '<span style="display:inline-flex;align-items:center;gap:6px;">' +
-                  '<input type="checkbox" class="item-chk" data-chk-order="' + esc(o.code) + '" data-chk-idx="' + i + '" data-chk-key="' + esc(key) + '"' + (!isRet && (isChk || !isStage2) ? ' checked' : '') + ' />' +
-                  '<b>' + Number(it.qty || 1) + '×</b> ' + esc(it.title) +
-                '</span>' +
-                '<span>' + fmt(Number(it.price || 0) * Number(it.qty || 1)) + '</span>' +
-              '</label>';
-            }).join('') +
-          '</div>'
+          '<details class="items-acc">' +
+            '<summary>' +
+              '<span style="flex-shrink:0;">' + ico('box','ic-sm') + ' ' + esc(tx('itemsTitle')) + ' (' + totQty + ')</span>' +
+              '<span class="items-acc-sub">' + esc(firstSum) + '</span>' +
+              '<span style="color:var(--sub);flex-shrink:0;">▾</span>' +
+            '</summary>' +
+            '<div class="items-acc-body">' +
+              (isStage2 ? '<div class="items-acc-hint">' + esc(tx('itemsRetHint')) + '</div>' : '') +
+              o.items.map((it, i) => {
+                const key = it.id || String(i);
+                const isRet = retList.includes(key);
+                return '<label class="item-row' + (isRet ? ' ret' : '') + '">' +
+                  '<span style="display:inline-flex;align-items:center;gap:6px;">' +
+                    '<input type="checkbox" class="item-chk" data-chk-order="' + esc(o.code) + '" data-chk-idx="' + i + '" data-chk-key="' + esc(key) + '"' + (!isRet ? ' checked' : '') + ' />' +
+                    '<b>' + Number(it.qty || 1) + '×</b> ' + esc(it.title) +
+                  '</span>' +
+                  '<span>' + fmt(Number(it.price || 0) * Number(it.qty || 1)) + '</span>' +
+                '</label>';
+              }).join('') +
+            '</div>' +
+          '</details>'
         ) : '';
 
-        const photoHtml = isStage2 ? (
-          o.deliveryPhoto
-            ? '<div class="photo-strip"><div style="display:flex;align-items:center;gap:9px;"><img class="photo-thumb" src="' + esc(o.deliveryPhoto) + '" alt="Photo" /><span style="font-size:12px;font-weight:700;color:var(--fresh);">' + ico('check','ic-sm') + ' ' + esc(tx('photoOk')) + '</span></div><button type="button" class="pill-btn" data-photo-code="' + esc(o.code) + '">' + esc(tx('photoRenew')) + '</button></div>'
-            : '<button type="button" class="photo-btn" data-photo-code="' + esc(o.code) + '">' + ico('cam','ic-sm') + ' ' + esc(tx('photoAdd')) + '</button>'
+        // Compact Photo Preview ONLY if photo is taken + clean Stage 2 Utility Row
+        const photoPrevHtml = (isStage2 && o.deliveryPhoto)
+          ? '<div class="photo-strip"><div style="display:flex;align-items:center;gap:9px;"><img class="photo-thumb" src="' + esc(o.deliveryPhoto) + '" alt="Photo" /><span style="font-size:12px;font-weight:700;color:var(--fresh);">' + ico('check','ic-sm') + ' ' + esc(tx('photoOk')) + '</span></div><button type="button" class="pill-btn" data-photo-code="' + esc(o.code) + '">' + esc(tx('photoRenew')) + '</button></div>'
+          : '';
+
+        const stage2UtilHtml = isStage2 ? (
+          '<div class="util-row">' +
+            '<button type="button" class="util-chip" data-fix-pin="' + esc(o.code) + '">' + ico('gps','ic-sm') + ' ' + esc(tx('doorPinBtn')) + '</button>' +
+            '<button type="button" class="util-chip" data-bldg-code="' + esc(o.code) + '">' + ico('note','ic-sm') + ' ' + esc(tx('bldgBtn')) + '</button>' +
+            (o.deliveryPhoto ? '<span class="util-chip ok">' + ico('check','ic-sm') + ' ' + esc(tx('photoOk')) + '</span>' : '') +
+          '</div>'
         ) : '';
 
         const idCheckHtml = (isStage2 && ins.needsId)
@@ -2021,27 +2324,39 @@
         const depCheckHtml = (isStage2 && ins.hasDeposit)
           ? '<label class="chk-row"><input type="checkbox" data-req-chk="depChecked" data-req-code="' + esc(o.code) + '"' + (adj.depChecked ? ' checked' : '') + ' /> ' + esc(tx('chkDep')) + '</label>' : '';
 
-        let actionRow = '';
+        let actionsHtml = '';
         if (isDone) {
-          actionRow = '<div class="btn done-tag">' + ico('check','ic-sm') + ' ' + esc(tx('doneTag')) + '</div>';
+          actionsHtml = '<div class="btn main-cta done-tag">' + ico('check','ic-sm') + ' ' + esc(tx('doneTag')) + '</div>';
         } else if (!isMine) {
-          actionRow =
-            '<button type="button" class="btn pass" data-pass-code="' + esc(o.code) + '">' + ico('x','ic-sm') + ' ' + esc(tx('passBtn')) + '</button>' +
-            '<button type="button" class="btn calc" data-bldg-code="' + esc(o.code) + '">' + ico('note','ic-sm') + ' ' + esc(tx('bldgBtn')) + '</button>' +
-            '<button type="button" class="btn issue" data-issue-code="' + esc(o.code) + '">' + ico('alert','ic-sm') + ' ' + esc(tx('issueBtn')) + '</button>' +
-            '<button type="button" class="btn take" data-claim-code="' + esc(o.code) + '">' + ico('truck','ic-sm') + ' ' + esc(tx('claimBtn')) + '</button>';
+          actionsHtml =
+            '<div class="actions-wrap">' +
+              '<div class="act-mini-grid c2">' +
+                '<button type="button" class="btn pass" data-pass-code="' + esc(o.code) + '">' + ico('x','ic-sm') + ' ' + esc(tx('passBtn')) + '</button>' +
+                '<button type="button" class="btn issue" data-issue-code="' + esc(o.code) + '">' + ico('alert','ic-sm') + ' ' + esc(tx('issueBtn')) + '</button>' +
+              '</div>' +
+              '<button type="button" class="btn main-cta take" data-claim-code="' + esc(o.code) + '">' + ico('truck','ic-sm') + ' ' + esc(tx('claimBtn')) + '</button>' +
+            '</div>';
         } else if (isStage1) {
-          actionRow =
-            '<button type="button" class="btn calc" data-bldg-code="' + esc(o.code) + '">' + ico('note','ic-sm') + ' ' + esc(tx('bldgBtn')) + '</button>' +
-            '<button type="button" class="btn sms" data-sms-phone="' + esc(o.customerPhone) + '">' + ico('msg','ic-sm') + ' ' + esc(tx('smsBtn')) + '</button>' +
-            '<button type="button" class="btn issue" data-issue-code="' + esc(o.code) + '">' + ico('alert','ic-sm') + ' ' + esc(tx('issueBtn')) + '</button>' +
-            '<button type="button" class="btn pickup" data-pickup-code="' + esc(o.code) + '">' + ico('box','ic-sm') + ' ' + esc(tx('pickupBtn')) + '</button>';
+          actionsHtml =
+            '<div class="actions-wrap">' +
+              '<div class="act-mini-grid c3">' +
+                '<button type="button" class="btn calc" data-bldg-code="' + esc(o.code) + '">' + ico('note','ic-sm') + ' ' + esc(tx('bldgBtn')) + '</button>' +
+                '<button type="button" class="btn sms" data-sms-phone="' + esc(o.customerPhone) + '">' + ico('msg','ic-sm') + ' ' + esc(tx('smsBtn')) + '</button>' +
+                '<button type="button" class="btn issue" data-issue-code="' + esc(o.code) + '">' + ico('alert','ic-sm') + ' ' + esc(tx('issueBtn')) + '</button>' +
+              '</div>' +
+              '<button type="button" class="btn main-cta pickup" data-pickup-code="' + esc(o.code) + '">' + ico('box','ic-sm') + ' ' + esc(tx('pickupBtn')) + '</button>' +
+            '</div>';
         } else {
-          actionRow =
-            '<button type="button" class="btn calc" data-calc-code="' + esc(o.code) + '">' + ico('calc','ic-sm') + ' ' + esc(tx('calcBtn')) + '</button>' +
-            '<button type="button" class="btn sms" data-sms-phone="' + esc(o.customerPhone) + '">' + ico('msg','ic-sm') + ' ' + esc(tx('smsBtn')) + '</button>' +
-            '<button type="button" class="btn issue" data-issue-code="' + esc(o.code) + '">' + ico('alert','ic-sm') + ' ' + esc(tx('issueBtn')) + '</button>' +
-            '<button type="button" class="btn deliver" data-deliver-code="' + esc(o.code) + '">' + ico(ins.needsDeliveryPin ? 'lock' : 'check','ic-sm') + ' ' + esc(tx('deliverBtn')) + ' (' + fmt(netTot) + ')</button>';
+          actionsHtml =
+            '<div class="actions-wrap">' +
+              '<div class="act-mini-grid c4">' +
+                '<button type="button" class="btn calc" data-photo-code="' + esc(o.code) + '">' + ico('cam','ic-sm') + ' ' + esc(tx('photoBtn')) + '</button>' +
+                '<button type="button" class="btn calc" data-calc-code="' + esc(o.code) + '">' + ico('calc','ic-sm') + ' ' + esc(tx('calcBtn')) + '</button>' +
+                '<button type="button" class="btn sms" data-sms-phone="' + esc(o.customerPhone) + '">' + ico('msg','ic-sm') + ' ' + esc(tx('smsBtn')) + '</button>' +
+                '<button type="button" class="btn issue" data-issue-code="' + esc(o.code) + '">' + ico('alert','ic-sm') + ' ' + esc(tx('issueBtn')) + '</button>' +
+              '</div>' +
+              '<button type="button" class="btn main-cta deliver" data-deliver-code="' + esc(o.code) + '">' + ico(ins.needsDeliveryPin ? 'lock' : 'check','ic-sm') + ' ' + esc(tx('deliverBtn')) + ' • ' + fmt(netTot) + '</button>' +
+            '</div>';
         }
 
         return '<article class="order-card' + (isStage1 ? ' is-to-store' : '') + (isStage2 ? ' is-onway' : '') + (isDone ? ' is-done' : '') + '">' +
@@ -2072,39 +2387,34 @@
             (o.contactless ? '<span class="badge">' + esc(tx('contactless')) + '</span>' : '') +
           '</div>' +
           sancHtml +
-          waitHtml +
-          bldgHtml +
-          '<div class="loc-grid">' +
-            '<div class="loc-box">' +
-              '<div class="loc-info">' +
-                '<div class="loc-tag">' + esc(tx('pickupTag')) + ' • ' + esc(o.storeName) + '</div>' +
-                '<div class="loc-sub">' + esc(o.storeAddress) + '</div>' +
-              '</div>' +
-              '<div class="mini-acts">' +
-                '<a class="mini-ic-btn map" href="' + storeMapUrl + '" target="_blank" rel="noopener">' + ico('pin','ic-sm') + '</a>' +
-                (o.storePhone ? '<a class="mini-ic-btn" href="tel:' + esc(cleanPhone(o.storePhone)) + '">' + ico('phone','ic-sm') + '</a>' : '') +
+          '<div class="route-card">' +
+            '<div class="rt-row">' +
+              '<div class="rt-rail"><span class="rt-dot pick"></span></div>' +
+              '<div class="rt-info"><div class="rt-lbl">' + esc(tx('pickupTag')) + '</div><div class="rt-addr sub">' + esc(o.storeAddress) + '</div></div>' +
+              '<div class="rt-acts">' +
+                '<a class="rt-btn g" href="' + storeMapUrl + '" target="_blank" rel="noopener">' + ico('pin','ic-sm') + '</a>' +
+                (o.storePhone ? '<a class="rt-btn" href="tel:' + esc(cleanPhone(o.storePhone)) + '">' + ico('phone','ic-sm') + '</a>' : '') +
               '</div>' +
             '</div>' +
-            '<div class="loc-box cust">' +
-              '<div class="loc-info">' +
-                '<div class="loc-tag">' + esc(tx('dropTag')) + ' • ' + esc(o.customerName) + '</div>' +
-                '<div class="loc-main">' + esc(o.address || '—') + '</div>' +
-              '</div>' +
-              '<div class="mini-acts">' +
-                '<a class="mini-ic-btn map" href="' + custMapUrl + '" target="_blank" rel="noopener">G</a>' +
-                '<a class="mini-ic-btn" href="' + yandexUrl + '" target="_blank" rel="noopener" style="font-weight:800;font-size:11px;color:#dc2626;">Y</a>' +
-                (o.customerPhone ? '<a class="mini-ic-btn" href="tel:' + esc(cleanPhone(o.customerPhone)) + '">' + ico('phone','ic-sm') + '</a>' : '') +
-                (isStage2 ? '<button type="button" class="mini-ic-btn" data-fix-pin="' + esc(o.code) + '" title="Fix Door GPS">' + ico('gps','ic-sm') + '</button>' : '') +
-                (isStage2 ? '<button type="button" class="mini-ic-btn" data-bldg-code="' + esc(o.code) + '" title="Building Note">' + ico('note','ic-sm') + '</button>' : '') +
+            '<hr class="rt-sep" />' +
+            '<div class="rt-row">' +
+              '<div class="rt-rail"><span class="rt-dot drop"></span></div>' +
+              '<div class="rt-info"><div class="rt-lbl">' + esc(tx('dropTag')) + ' • ' + esc(o.customerName) + '</div><div class="rt-addr">' + esc(o.address || '—') + '</div></div>' +
+              '<div class="rt-acts">' +
+                '<a class="rt-btn g" href="' + custMapUrl + '" target="_blank" rel="noopener">G</a>' +
+                '<a class="rt-btn y" href="' + yandexUrl + '" target="_blank" rel="noopener">Y</a>' +
+                (o.customerPhone ? '<a class="rt-btn" href="tel:' + esc(cleanPhone(o.customerPhone)) + '">' + ico('phone','ic-sm') + '</a>' : '') +
               '</div>' +
             '</div>' +
           '</div>' +
+          bldgHtml +
           (o.note ? '<div class="note-box">' + ico('note','ic-sm') + '<span>' + esc(o.note) + '</span></div>' : '') +
           itemsHtml +
+          stage2UtilHtml +
           idCheckHtml +
           depCheckHtml +
-          photoHtml +
-          '<div class="actions">' + actionRow + '</div>' +
+          photoPrevHtml +
+          actionsHtml +
         '</article>';
       }
 
@@ -2196,7 +2506,7 @@
           sorted.forEach((o, i) => {
             pts.push([o.resolvedLat, o.resolvedLng]);
             window.L.marker([o.resolvedLat, o.resolvedLng]).addTo(miniMap)
-              .bindPopup('<b>#' + (i + 1) + ' ' + esc(o.storeName) + '</b><br/>' + esc(o.address) + '<br/>ETA: ' + calcEtaMinutes(o) + ' dk');
+              .bindPopup('<b>#' + (i + 1) + ' ' + esc(o.storeName) + '</b><br/>' + esc(o.address) + '<br/>ETA: ' + (calcEtaMinutes(o) !== null ? (calcEtaMinutes(o) + ' dk') : esc(tx('etaFar'))));
           });
           if (pts.length > 1) {
             window.L.polyline(pts, { color: '#2563eb', weight: 4, opacity: 0.85 }).addTo(miniMap);
@@ -2284,10 +2594,16 @@
         if (navigator.onLine) {
           const client = await ensureSupabase();
           if (client) {
-            const res = await client.from('orders').update(payload).eq('code', code).catch(() => ({ error: true }));
-            if (res && res.error) {
-              const r2 = await client.from('orders').update(fallbackPayload).eq('code', code).catch(() => ({ error: true }));
-              if (r2 && r2.error) enqueueSync({ table: 'orders_update', code, payload, fallbackPayload });
+            const res = await sbExec(client.from('orders').update(payload).eq('code', code));
+            if (res && res.error && fallbackPayload) {
+              const r2 = await sbExec(client.from('orders').update(fallbackPayload).eq('code', code));
+              if (r2 && r2.error) {
+                const minimal = fallbackPayload.status ? { status: fallbackPayload.status } : null;
+                const r3 = minimal ? await sbExec(client.from('orders').update(minimal).eq('code', code)) : { error: true };
+                if (r3 && r3.error) enqueueSync({ table: 'orders_update', code, payload, fallbackPayload });
+              }
+            } else if (res && res.error) {
+              enqueueSync({ table: 'orders_update', code, payload, fallbackPayload });
             }
           } else {
             enqueueSync({ table: 'orders_update', code, payload, fallbackPayload });
@@ -2385,15 +2701,21 @@
         saveJSON(K.STAGES, state.stages);
         recordLifecycleStep(code, 'delivered');
 
-        await pushOrderPatch(code, payload, fallback);
         if (ord) {
           ord.status = 'delivered';
           if (photo) ord.deliveryPhoto = photo;
           saveJSON(K.CACHE, state.orders);
         }
-        try { syncBc && syncBc.postMessage({ ts: Date.now(), from: 'courier' }); } catch {}
         toast(tx('tDelivered'));
         render();
+
+        await pushOrderPatch(code, payload, fallback);
+        try {
+          const loc = JSON.parse(localStorage.getItem(K.ORDERS) || '[]');
+          const hit = loc.find(x => x.code === code);
+          if (hit) { hit.status = 'delivered'; if (photo) hit.deliveryPhoto = photo; if (netTot !== undefined) hit.total = netTot; localStorage.setItem(K.ORDERS, JSON.stringify(loc)); }
+        } catch {}
+        try { syncBc && syncBc.postMessage({ ts: Date.now(), from: 'courier' }); } catch {}
       }
 
       function toggleLiveGps() {
@@ -2415,19 +2737,26 @@
           state.lastGpsPush = now;
           const eta = calcEtaMinutes(onway[0]);
           const codes = onway.map(o => o.code);
-          client.from('orders').update({ courier_lat: state.curLat, courier_lng: state.curLng, courier_eta_min: eta }).in('code', codes)
-            .catch(() => client.from('orders').update({ courier_lat: state.curLat, courier_lng: state.curLng }).in('code', codes).catch(() => {}));
+          const r1 = await sbExec(client.from('orders').update(eta !== null ? { courier_lat: state.curLat, courier_lng: state.curLng, courier_eta_min: eta } : { courier_lat: state.curLat, courier_lng: state.curLng }).in('code', codes));
+          if (r1 && r1.error) await sbExec(client.from('orders').update({ courier_lat: state.curLat, courier_lng: state.curLng }).in('code', codes));
         }, () => {
           state.gpsLive = false; renderControls();
         }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 10000 });
       }
 
-      function openProfileSheet() {
+      function openProfileSheet(fromTools) {
         const dists = getDistricts();
+        const initials = String(state.profile.name || 'K').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+        if ($('backProfBtn')) $('backProfBtn').classList.toggle('hide', !fromTools);
         $('profReadOnlyBox').innerHTML =
-          '<div class="sum-row"><span>' + esc(tx('shCourier')) + '</span><b>' + esc(state.profile.name) + '</b></div>' +
-          '<div class="sum-row"><span>Tel</span><b>' + esc(state.profile.phone) + '</b></div>' +
-          '<div class="sum-row"><span>' + esc(getVehDisplay()) + '</span><b>' + esc(state.profile.city) + ' • ' + getVehCap() + ' ' + esc(tx('cap')) + '</b></div>';
+          '<div class="prof-hero">' +
+            '<div class="prof-av">' + esc(initials) + '</div>' +
+            '<div style="min-width:0;flex:1;">' +
+              '<div class="prof-name">' + esc(state.profile.name) + '</div>' +
+              '<div class="prof-meta">' + esc(state.profile.phone) + ' • ' + esc(state.profile.city || CONFIG.DEFAULT_CITY) + '</div>' +
+              '<div class="badges" style="margin-top:6px;"><span class="badge trust">' + esc(getVehDisplay()) + '</span><span class="badge cash">' + getVehCap() + ' ' + esc(tx('cap')) + '</span></div>' +
+            '</div>' +
+          '</div>';
         $('inpReturnHub').innerHTML = dists.map((d, i) => '<option value="' + i + '"' + (Number(state.profile.returnHubIdx || 0) === i ? ' selected' : '') + '>' + esc(d.city + ' — ' + d.name) + '</option>').join('');
         $('inpMgrPhone').value = state.profile.mgrPhone || '';
         $('inpDedicatedStore').value = state.profile.dedicatedStore || '';
@@ -2571,7 +2900,7 @@
         renderControls();
       });
 
-      $('openProfileBtn').addEventListener('click', openProfileSheet);
+      $('openProfileBtn').addEventListener('click', () => openProfileSheet(false));
       $('saveProfBtn').addEventListener('click', () => {
         state.profile.mgrPhone = $('inpMgrPhone').value.trim();
         state.profile.returnHubIdx = Number($('inpReturnHub').value || 0);
@@ -2605,21 +2934,36 @@
       $('openSosFromToolsBtn').addEventListener('click', () => { $('toolsSheet').classList.remove('open'); openSosSheet(); });
       $('refreshBtn').addEventListener('click', () => { refreshMyCourierStatus(); loadOrders(); });
 
-      $('toolsBtn').addEventListener('click', () => {
+      function refreshToolsStatus() {
+        const online = navigator.onLine;
+        const qLen = state.syncQueue.length;
         const liveMin = state.breakLog.startTs ? Math.floor((Date.now() - state.breakLog.startTs) / 60000) : 0;
-        $('tlQueueCnt').textContent = (navigator.onLine ? tx('onlineTxt') : tx('offTxt')) + ' • ' + state.syncQueue.length + ' ' + tx('pendingTxt');
-        $('flushQueueNowBtn').style.display = state.syncQueue.length > 0 ? 'inline-flex' : 'none';
-        $('tlBreakCnt').textContent = (Number(state.breakLog.totalMin || 0) + liveMin) + ' dk (' + Number(state.breakLog.rejects || 0) + ' ' + tx('passBtn') + ')';
-        $('tlTileCnt').textContent = localStorage.getItem(K.MAP_VER) || tx('notDlTxt');
+        const mapVer = localStorage.getItem(K.MAP_VER) || '';
+        $('tlQueueCnt').textContent = online ? tx('onlineTxt') : tx('offTxt');
+        $('tlQueueCnt').className = 'badge ' + (online ? (qLen ? 'warn' : 'cash') : 'pos');
+        $('icStNet').className = 'm-ico ' + (online ? 'green' : 'red');
+        $('tlNetSub').textContent = qLen > 0 ? tx('netSubWait').replace('{n}', String(qLen)) : tx('netSubOk');
+        $('flushQueueNowBtn').style.display = qLen > 0 ? 'inline-flex' : 'none';
+        $('tlBreakCnt').textContent = (Number(state.breakLog.totalMin || 0) + liveMin) + ' dk • ' + Number(state.breakLog.rejects || 0) + ' ' + tx('passBtn');
+        $('tlTileCnt').textContent = mapVer || tx('notDlTxt');
+        $('tlTileCnt').className = 'badge ' + (mapVer ? 'cash' : '');
         $('toggleLowDataBtn').textContent = state.lowDataPref === 'on' ? tx('onTxt') : (state.lowDataPref === 'off' ? tx('offStateTxt') : tx('autoTxt'));
+      }
+
+      $('toolsBtn').addEventListener('click', () => {
         renderControls();
+        refreshToolsStatus();
         $('toolsSheet').classList.add('open');
       });
 
       $('flushQueueNowBtn').addEventListener('click', async () => {
         await flushSyncQueue();
-        $('tlQueueCnt').textContent = (navigator.onLine ? tx('onlineTxt') : tx('offTxt')) + ' • ' + state.syncQueue.length + ' ' + tx('pendingTxt');
-        $('flushQueueNowBtn').style.display = state.syncQueue.length > 0 ? 'inline-flex' : 'none';
+        refreshToolsStatus();
+      });
+
+      $('dlMapFromToolsBtn').addEventListener('click', async () => {
+        await downloadOfflineMapTiles(false);
+        refreshToolsStatus();
       });
 
       $('gpsBtn').addEventListener('click', toggleLiveGps);
@@ -2629,7 +2973,8 @@
       $('themeBtn').addEventListener('click', () => { state.dark = !state.dark; document.body.classList.toggle('dark', state.dark); localStorage.setItem(K.DARK, state.dark ? '1' : '0'); render(); });
       $('langBtn').addEventListener('click', () => { const arr = ['tr', 'tk', 'ru']; state.lang = arr[(arr.indexOf(state.lang) + 1) % arr.length]; localStorage.setItem(K.LANG, state.lang); render(); });
       $('openShiftFromToolsBtn').addEventListener('click', () => { $('toolsSheet').classList.remove('open'); openShiftSheet(); });
-      $('openProfFromToolsBtn').addEventListener('click', () => { $('toolsSheet').classList.remove('open'); openProfileSheet(); });
+      $('openProfFromToolsBtn').addEventListener('click', () => { $('toolsSheet').classList.remove('open'); openProfileSheet(true); });
+      $('openFbFromToolsBtn').addEventListener('click', () => { $('toolsSheet').classList.remove('open'); $('feedbackSheet').classList.add('open'); setTimeout(() => $('inpFeedback')?.focus(), 100); });
 
       document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => {
         state.tab = b.getAttribute('data-tab'); render(); window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2759,7 +3104,7 @@
         const payload = { order_code: state.activeIssueCode, message: msg };
         if (navigator.onLine) {
           const client = await ensureSupabase();
-          if (client) await client.from('support_tickets').insert([payload]).catch(() => enqueueSync({ table: 'support_tickets', payload }));
+          if (client) { const r = await sbExec(client.from('support_tickets').insert([payload])); if (r && r.error) enqueueSync({ table: 'support_tickets', payload }); }
         } else enqueueSync({ table: 'support_tickets', payload });
         $('issueSheet').classList.remove('open');
         toast(tx('tSaved'));
@@ -2820,7 +3165,7 @@
         const payload = { order_code: 'ACIL-SOS', customer_phone: state.profile.phone, message: sosMsg };
         if (navigator.onLine) {
           const client = await ensureSupabase();
-          if (client) await client.from('support_tickets').insert([payload]).catch(() => enqueueSync({ table: 'support_tickets', payload }));
+          if (client) { const r = await sbExec(client.from('support_tickets').insert([payload])); if (r && r.error) enqueueSync({ table: 'support_tickets', payload }); }
         } else enqueueSync({ table: 'support_tickets', payload });
 
         state.avail = false;
@@ -2885,14 +3230,21 @@
         const payload = { order_code: 'KURYE-FB', message: '[Kurye FB • ' + state.profile.name + '] ' + txt };
         if (navigator.onLine) {
           const client = await ensureSupabase();
-          if (client) await client.from('support_tickets').insert([payload]).catch(() => enqueueSync({ table: 'support_tickets', payload }));
+          if (client) { const r = await sbExec(client.from('support_tickets').insert([payload])); if (r && r.error) enqueueSync({ table: 'support_tickets', payload }); }
         } else enqueueSync({ table: 'support_tickets', payload });
-        $('inpFeedback').value = ''; toast(tx('tSaved'));
+        $('inpFeedback').value = ''; $('feedbackSheet').classList.remove('open'); toast(tx('tSaved'));
       });
 
 
 
       document.addEventListener('click', e => {
+        const bk = e.target.closest('[data-back-sheet]');
+        if (bk) {
+          $(bk.getAttribute('data-back-sheet'))?.classList.remove('open');
+          refreshToolsStatus();
+          $('toolsSheet')?.classList.add('open');
+          return;
+        }
         const cl = e.target.closest('[data-close]');
         if (cl) { $(cl.getAttribute('data-close'))?.classList.remove('open'); return; }
         if (e.target.classList && e.target.classList.contains('sheet-ov')) e.target.classList.remove('open');
