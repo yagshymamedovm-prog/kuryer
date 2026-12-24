@@ -1,0 +1,2990 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f3f5f8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="sarga-portal" content="courier" />
+  <meta name="sarga-version" content="courier-5.1" />
+  <title>Sarga Kurye</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://zkypuqmwovjuuplirzig.supabase.co" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <style>
+    :root{
+      --bg:#f4f6f9;--card:#ffffff;--soft:#eef1f6;--soft2:#e2e7ef;
+      --ink:#11141c;--ink2:#374151;--sub:#6b7280;--muted:#9ca3af;
+      --border:rgba(15,23,42,.07);--border-hi:rgba(15,23,42,.14);
+      --accent:#11141c;--accent-soft:rgba(17,20,28,.06);
+      --fresh:#059669;--fresh-soft:rgba(5,150,105,.11);
+      --sms:#0284c7;--sms-soft:rgba(2,132,199,.11);
+      --amber:#d97706;--amber-soft:rgba(217,119,6,.12);
+      --blue:#2563eb;--blue-soft:rgba(37,99,235,.10);
+      --indigo:#4f46e5;--indigo-soft:rgba(79,70,229,.10);
+      --danger:#dc2626;--danger-soft:rgba(220,38,38,.10);
+      --grad-btn:linear-gradient(135deg,#11141c 0%,#262f42 100%);
+      --grad-ok:linear-gradient(135deg,#047857 0%,#10b981 100%);
+      --grad-blue:linear-gradient(135deg,#1d4ed8 0%,#2563eb 100%);
+      --grad-danger:linear-gradient(135deg,#b91c1c 0%,#dc2626 100%);
+      --sh:0 1px 4px rgba(15,23,42,.03),0 6px 18px rgba(15,23,42,.045);
+      --sh-lg:0 16px 38px rgba(15,23,42,.15)
+    }
+    body.dark{
+      --bg:#0b0d12;--card:#141821;--soft:#1c222e;--soft2:#262e3d;
+      --ink:#f8fafc;--ink2:#d6d3d1;--sub:#9ca3af;--muted:#6b7280;
+      --border:rgba(255,255,255,.07);--border-hi:rgba(255,255,255,.15);
+      --accent:#f8fafc;--accent-soft:rgba(255,255,255,.09);
+      --fresh:#34d399;--fresh-soft:rgba(52,211,153,.15);
+      --sms:#38bdf8;--sms-soft:rgba(56,189,248,.14);
+      --amber:#fbbf24;--amber-soft:rgba(251,191,36,.15);
+      --blue:#60a5fa;--blue-soft:rgba(96,165,250,.15);
+      --indigo:#818cf8;--indigo-soft:rgba(129,140,248,.15);
+      --danger:#f87171;--danger-soft:rgba(248,113,113,.15);
+      --sh:0 4px 20px rgba(0,0,0,.38);
+      --sh-lg:0 20px 48px rgba(0,0,0,.62)
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+    html,body{min-height:100%;font-family:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px;line-height:1.45;color:var(--ink);background-color:var(--bg);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+    button,a,input,textarea,select{font-family:inherit;color:inherit;transition:background-color .15s,border-color .15s,transform .12s,box-shadow .15s,color .15s}
+    button:active,a:active{transform:scale(.97)}
+
+    body.glove-mode .btn{height:54px;font-size:14px;border-radius:15px}
+    body.glove-mode .btn.take,body.glove-mode .btn.pickup,body.glove-mode .btn.deliver{height:58px;font-size:15px}
+    body.glove-mode .actions{gap:11px}
+    body.glove-mode .bottom-tabs{height:70px}
+    body.glove-mode .tab-btn{font-size:12px}
+    body.glove-mode .chk-row{padding:11px 12px;font-size:13.5px}
+
+    .ic{width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;display:inline-block;vertical-align:-2.5px}
+    .ic-sm{width:13.5px;height:13.5px;stroke-width:2.1}
+    .ic-lg{width:19px;height:19px;stroke-width:1.9}
+
+    @keyframes pulseDot{0%,100%{box-shadow:0 0 0 0 rgba(16,185,129,.45)}50%{box-shadow:0 0 0 5px rgba(16,185,129,0)}}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+    .top-strip{display:none;background:#dc2626;color:#fff;font-size:12px;font-weight:700;text-align:center;padding:7px 14px}
+    .top-strip.show{display:block}
+    .upd-strip{display:none;background:#2563eb;color:#fff;font-size:12px;font-weight:700;padding:8px 14px;align-items:center;justify-content:space-between;gap:10px}
+    .upd-strip.show{display:flex}
+    .upd-btn{border:none;background:#fff;color:#1d4ed8;padding:4px 11px;border-radius:999px;font-weight:800;font-size:11.5px;cursor:pointer}
+
+    /* Login Gate */
+    .auth-wrap{min-height:100vh;display:none;align-items:center;justify-content:center;padding:18px}
+    .auth-wrap.show{display:flex}
+    .auth-card{width:100%;max-width:410px;background:var(--card);border:1px solid var(--border);border-radius:24px;padding:24px 20px;box-shadow:var(--sh-lg);display:flex;flex-direction:column;gap:13px;animation:fadeUp .2s ease both}
+    .auth-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .auth-err{display:none;background:var(--danger-soft);color:var(--danger);border-radius:11px;padding:9px 11px;font-size:12px;font-weight:700}
+    .auth-err.show{display:block}
+
+    .shell{max-width:560px;margin:0 auto;padding:12px 14px calc(94px + env(safe-area-inset-bottom))}
+    .shell.hidden{display:none}
+
+    .clean-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 2px 12px}
+    .brand{display:flex;align-items:center;gap:10px;min-width:0;cursor:pointer;flex:1}
+    .brand-logo{width:38px;height:38px;border-radius:12px;overflow:hidden;flex-shrink:0;box-shadow:0 4px 12px rgba(230,57,23,.18)}
+    .brand-logo svg{display:block;width:100%;height:100%}
+    .brand-title{font-size:16px;font-weight:800;letter-spacing:-.025em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .brand-sub{font-size:11.5px;color:var(--sub);font-weight:600;display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .net-dot{width:7px;height:7px;border-radius:50%;background:#10b981;flex-shrink:0}
+    .net-dot.slow{background:#f59e0b}
+    .net-dot.off{background:#ef4444}
+
+    .hdr-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+    .status-pill{
+      height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--border);
+      background:var(--card);color:var(--ink);font-size:12px;font-weight:800;
+      display:inline-flex;align-items:center;gap:6px;cursor:pointer;box-shadow:var(--sh);white-space:nowrap
+    }
+    .status-pill.on{background:#10b981;color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(16,185,129,.26)}
+    .status-pill.warn{background:var(--amber-soft);color:var(--amber);border-color:rgba(217,119,6,.25)}
+    .s-dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+    .status-pill.on .s-dot{animation:pulseDot 2s infinite}
+    .gear-btn{
+      width:36px;height:36px;border-radius:12px;border:1px solid var(--border);
+      background:var(--card);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;
+      cursor:pointer;position:relative;box-shadow:var(--sh)
+    }
+    .gear-btn:hover{border-color:var(--border-hi)}
+    .q-dot{position:absolute;top:-2px;right:-2px;width:9px;height:9px;border-radius:50%;background:#f59e0b;border:2px solid var(--bg);display:none}
+    .q-dot.show{display:block}
+
+    .summary-strip{
+      background:var(--card);border:1px solid var(--border);border-radius:20px;
+      padding:12px 6px;margin-bottom:14px;box-shadow:var(--sh);
+      display:grid;grid-template-columns:repeat(3,1fr)
+    }
+    .sum-cell{
+      display:flex;flex-direction:column;align-items:center;text-align:center;
+      padding:2px 6px;border-right:1px solid var(--border);gap:2px
+    }
+    .sum-cell:last-child{border-right:none}
+    .sum-lbl{font-size:11px;font-weight:700;color:var(--sub)}
+    .sum-val{font-size:17px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+    .sum-val.cash{color:var(--fresh)}
+    .sum-val.tip{color:var(--amber)}
+    .sum-sub{font-size:10px;color:var(--muted);font-weight:600}
+
+    .smart-banner{
+      background:var(--card);border:1.5px solid var(--blue);border-radius:16px;padding:11px 13px;
+      margin-bottom:12px;box-shadow:var(--sh);display:flex;align-items:center;justify-content:space-between;gap:8px;
+      animation:fadeUp .2s ease both
+    }
+    .smart-banner.offer{border-color:var(--fresh);background:linear-gradient(135deg,var(--card) 0%,var(--fresh-soft) 100%)}
+    .smart-banner.batch{border-color:var(--indigo);background:linear-gradient(135deg,var(--card) 0%,var(--indigo-soft) 100%)}
+    .smart-banner.susp{border-color:var(--danger);background:var(--danger-soft);color:var(--danger)}
+    .sb-acts{display:flex;gap:5px;flex-shrink:0}
+    .sb-btn{
+      border:none;border-radius:10px;padding:8px 11px;font-size:11.5px;font-weight:800;
+      background:var(--grad-ok);color:#fff;cursor:pointer;white-space:nowrap
+    }
+    .sb-btn.ind{background:var(--indigo)}
+    .sb-btn.ghost{background:var(--soft);color:var(--ink2);border:1px solid var(--border-hi)}
+
+    .sec-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 2px 10px}
+    .sec-title{font-size:15.5px;font-weight:800;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+    .sec-acts{display:flex;align-items:center;gap:6px}
+    .pill-btn{
+      height:32px;border:1px solid var(--border);background:var(--card);color:var(--ink2);
+      border-radius:999px;padding:0 11px;font-size:11.5px;font-weight:700;
+      display:inline-flex;align-items:center;gap:5px;cursor:pointer
+    }
+    .pill-btn.pri{background:var(--ink);color:var(--bg);border-color:transparent}
+    body.dark .pill-btn.pri{background:#f8fafc;color:#11141c}
+
+    .order-card{
+      background:var(--card);border:1px solid var(--border);border-radius:20px;padding:14px;
+      margin-bottom:12px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:10px;
+      animation:fadeUp .22s ease both
+    }
+    .order-card.is-to-store{border-color:rgba(37,99,235,.42)}
+    .order-card.is-onway{border-color:rgba(5,150,105,.45)}
+    .order-card.is-done{opacity:.86}
+    .oc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+    .oc-store{font-size:15px;font-weight:800;color:var(--ink);line-height:1.25}
+    .oc-meta{font-size:11.5px;color:var(--sub);font-weight:600;margin-top:2px}
+    .oc-price{font-size:16px;font-weight:800;color:var(--ink);text-align:right;white-space:nowrap}
+    .oc-earn{font-size:10.5px;font-weight:700;color:var(--fresh);text-align:right}
+
+    .stage-pill{
+      display:flex;align-items:center;justify-content:space-between;gap:8px;
+      border-radius:11px;padding:7px 11px;font-size:12px;font-weight:800
+    }
+    .stage-pill.s1{background:var(--blue-soft);color:var(--blue)}
+    .stage-pill.s2{background:var(--fresh-soft);color:var(--fresh)}
+
+    .badges{display:flex;gap:5px;flex-wrap:wrap}
+    .badge{
+      font-size:11px;font-weight:700;padding:3.5px 9px;border-radius:999px;
+      display:inline-flex;align-items:center;gap:4px;background:var(--soft);color:var(--ink2)
+    }
+    .badge.cash{background:var(--fresh-soft);color:var(--fresh)}
+    .badge.pos{background:var(--danger-soft);color:var(--danger)}
+    .badge.car{background:var(--danger-soft);color:var(--danger)}
+    .badge.warn{background:var(--amber-soft);color:var(--amber)}
+    .badge.ind{background:var(--indigo-soft);color:var(--indigo)}
+    .badge.trust{background:var(--blue-soft);color:var(--blue)}
+
+    .loc-grid{display:flex;flex-direction:column;gap:7px}
+    .loc-box{
+      background:var(--soft);border-radius:13px;padding:9px 11px;
+      display:flex;align-items:center;justify-content:space-between;gap:8px
+    }
+    .loc-box.cust{background:var(--bg);border:1px solid var(--border)}
+    .loc-info{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
+    .loc-tag{font-size:10.5px;font-weight:700;color:var(--sub)}
+    .loc-main{font-size:13px;font-weight:700;color:var(--ink);line-height:1.3}
+    .loc-sub{font-size:12px;color:var(--ink2);font-weight:600}
+    .mini-acts{display:flex;gap:5px;flex-shrink:0}
+    .mini-ic-btn{
+      width:34px;height:34px;border-radius:10px;border:1px solid var(--border-hi);
+      background:var(--card);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;
+      text-decoration:none;cursor:pointer
+    }
+    .mini-ic-btn.map{color:var(--blue)}
+
+    .timer-bar{
+      display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+      background:var(--indigo-soft);color:var(--indigo);border-radius:11px;padding:7px 10px;
+      font-size:11.5px;font-weight:800
+    }
+    .timer-bar.late{background:var(--danger-soft);color:var(--danger)}
+    .timer-btn{
+      border:1px solid currentColor;background:transparent;color:inherit;
+      border-radius:8px;padding:4px 9px;font-size:11px;font-weight:800;cursor:pointer
+    }
+
+    .note-box{
+      background:var(--amber-soft);color:var(--amber);border-radius:10px;padding:7px 10px;
+      font-size:12px;font-weight:700;display:flex;align-items:flex-start;gap:6px
+    }
+    .bldg-note-box{
+      background:var(--blue-soft);color:var(--blue);border-radius:10px;padding:7px 10px;
+      font-size:12px;font-weight:700;display:flex;align-items:flex-start;justify-content:space-between;gap:6px
+    }
+    .sanc-box{
+      background:var(--danger-soft);color:var(--danger);border-radius:10px;padding:7px 10px;
+      font-size:12px;font-weight:800;display:flex;align-items:center;gap:6px
+    }
+
+    .items-box{
+      background:var(--bg);border-radius:12px;padding:9px 11px;
+      font-size:12px;color:var(--ink2);display:flex;flex-direction:column;gap:5px
+    }
+    .items-head{font-size:10.5px;font-weight:800;color:var(--sub);display:flex;justify-content:space-between;align-items:center}
+    .item-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:600;cursor:pointer}
+    .item-row.ret{text-decoration:line-through;color:var(--danger);opacity:.72}
+    .item-chk{width:16px;height:16px;accent-color:var(--fresh);flex-shrink:0}
+
+    .chk-row{
+      display:flex;align-items:center;gap:8px;background:var(--amber-soft);color:var(--amber);
+      border-radius:11px;padding:8px 11px;font-size:12px;font-weight:700;cursor:pointer
+    }
+    .chk-row input{width:17px;height:17px;accent-color:var(--amber)}
+
+    .photo-strip{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      background:var(--soft);border-radius:12px;padding:8px 10px
+    }
+    .photo-thumb{width:46px;height:46px;border-radius:9px;object-fit:cover;flex-shrink:0}
+    .photo-btn{
+      border:1px dashed var(--blue);background:var(--blue-soft);color:var(--blue);
+      border-radius:11px;padding:8px 12px;font-size:12px;font-weight:700;
+      display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;width:100%
+    }
+
+    .actions{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+    .actions.two{grid-template-columns:1fr 1fr}
+    .btn{
+      height:40px;border:none;border-radius:12px;font-size:11.5px;font-weight:800;
+      display:inline-flex;align-items:center;justify-content:center;gap:5px;
+      cursor:pointer;text-decoration:none;padding:0 6px
+    }
+    .btn.calc{background:var(--soft);color:var(--ink)}
+    .btn.sms{background:var(--sms-soft);color:var(--sms)}
+    .btn.issue{background:var(--danger-soft);color:var(--danger)}
+    .btn.pass{background:var(--amber-soft);color:var(--amber)}
+    .btn.take{grid-column:span 3;height:44px;background:var(--grad-btn);color:#fff;font-size:13px}
+    body.dark .btn.take{background:#f8fafc;color:#11141c}
+    .btn.pickup{grid-column:span 3;height:44px;background:var(--grad-blue);color:#fff;font-size:13px}
+    .btn.deliver{grid-column:span 3;height:44px;background:var(--grad-ok);color:#fff;font-size:13px}
+    .btn.done-tag{grid-column:span 3;height:38px;background:var(--fresh-soft);color:var(--fresh);cursor:default}
+
+    .map-card{
+      background:var(--card);border:1px solid var(--border);border-radius:20px;padding:12px;
+      box-shadow:var(--sh);display:flex;flex-direction:column;gap:10px;margin-bottom:12px
+    }
+    .live-map-box{
+      width:100%;height:310px;border-radius:15px;overflow:hidden;border:1px solid var(--border-hi);
+      background:var(--soft);position:relative;z-index:1
+    }
+    .map-ctrl-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+
+    .empty-box{
+      background:var(--card);border:1px solid var(--border);border-radius:22px;
+      padding:44px 18px;text-align:center;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:10px;
+      box-shadow:var(--sh)
+    }
+    .empty-ic{width:48px;height:48px;border-radius:15px;background:var(--soft);color:var(--sub);display:flex;align-items:center;justify-content:center}
+
+    .bottom-tabs{
+      position:fixed;bottom:max(8px,calc(env(safe-area-inset-bottom) - 10px));
+      left:12px;right:12px;margin:0 auto;max-width:440px;height:60px;padding:5px;
+      border-radius:999px;z-index:40;
+      background:rgba(255,255,255,.88);
+      backdrop-filter:blur(24px) saturate(190%);-webkit-backdrop-filter:blur(24px) saturate(190%);
+      border:1px solid rgba(15,23,42,.08);
+      box-shadow:0 10px 30px rgba(15,23,42,.10);
+      display:grid;grid-template-columns:repeat(4,1fr);gap:3px
+    }
+    .bottom-tabs.hidden{display:none}
+    body.dark .bottom-tabs{background:rgba(20,24,33,.92);border-color:var(--border);box-shadow:0 14px 36px rgba(0,0,0,.6)}
+    .tab-btn{
+      border:none;background:transparent;border-radius:999px;cursor:pointer;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+      font-size:10px;font-weight:700;color:var(--sub);position:relative
+    }
+    .tab-btn.active{background:#11141c;color:#ffffff}
+    body.dark .tab-btn.active{background:#ffffff;color:#11141c}
+    .tab-badge{
+      position:absolute;top:4px;right:10%;min-width:16px;height:16px;padding:0 4px;border-radius:999px;
+      background:#ef4444;color:#fff;font-size:9.5px;font-weight:800;display:none;align-items:center;justify-content:center
+    }
+    .tab-badge.show{display:flex}
+
+    .sheet-ov{
+      position:fixed;inset:0;background:rgba(10,12,18,.56);backdrop-filter:blur(6px);
+      display:none;align-items:flex-end;justify-content:center;z-index:75
+    }
+    .sheet-ov.open{display:flex}
+    .sheet-card{
+      width:100%;max-width:520px;background:var(--card);color:var(--ink);
+      border-radius:24px 24px 0 0;padding:12px 18px calc(22px + env(safe-area-inset-bottom));
+      display:flex;flex-direction:column;gap:12px;max-height:88vh;overflow:auto;
+      border-top:1px solid var(--border);box-shadow:var(--sh-lg);
+      transition:transform .2s cubic-bezier(.22,1,.36,1)
+    }
+    .sheet-handle{width:40px;height:4px;border-radius:999px;background:var(--soft2);margin:0 auto 2px;cursor:grab;touch-action:none}
+    .sheet-title{font-size:16px;font-weight:800;display:flex;align-items:center;gap:7px}
+    .set-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .set-tile{
+      border:1px solid var(--border-hi);background:var(--soft);color:var(--ink);
+      border-radius:14px;padding:11px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+      font-size:12.5px;font-weight:700;cursor:pointer;text-align:left
+    }
+    .set-tile.on{border-color:var(--fresh);background:var(--fresh-soft);color:var(--fresh)}
+    .set-tile.blue{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+    .field{display:flex;flex-direction:column;gap:5px}
+    .field label{font-size:12px;font-weight:700;color:var(--ink2)}
+    .field input,.field textarea,.field select{
+      width:100%;border:1px solid var(--border-hi);border-radius:12px;background:var(--soft);
+      color:var(--ink);padding:10px 12px;font-size:13.5px;font-weight:600;outline:none
+    }
+    .pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .bank-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+    .bank-btn{
+      height:38px;border:1px solid var(--border-hi);background:var(--soft);color:var(--ink);
+      border-radius:10px;font-size:12.5px;font-weight:800;cursor:pointer
+    }
+    .opt-btn{
+      width:100%;text-align:left;border:1px solid var(--border-hi);background:var(--soft);color:var(--ink);
+      border-radius:12px;padding:10px 12px;font-size:12.5px;font-weight:700;cursor:pointer;
+      display:flex;align-items:center;justify-content:space-between;gap:8px
+    }
+    .opt-btn:hover,.opt-btn.on{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+    .opt-btn.danger{border-color:rgba(220,38,38,.35);background:var(--danger-soft);color:var(--danger)}
+    .sheet-foot{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-top:4px}
+    .btn-sec{
+      height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--border-hi);
+      background:var(--soft);color:var(--ink2);font-size:12.5px;font-weight:700;cursor:pointer
+    }
+    .btn-pri{
+      flex:1;min-height:42px;height:42px;padding:0 15px;border-radius:12px;border:none;
+      background:var(--grad-btn);color:#fff;font-size:13px;font-weight:800;cursor:pointer;
+      display:inline-flex;align-items:center;justify-content:center;gap:6px
+    }
+    .field .btn-pri{flex:none;width:100%}
+    body.dark .btn-pri{background:#f8fafc;color:#11141c}
+    .btn-sms-full{background:var(--grad-blue);color:#fff}
+    .btn-danger-full{background:var(--grad-danger);color:#fff}
+    .sum-box{background:var(--soft);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:7px;font-size:13px}
+    .sum-row{display:flex;justify-content:space-between;align-items:center}
+    .sum-row.tot{padding-top:7px;border-top:1px solid var(--border-hi);font-size:15px;font-weight:800}
+    .pin-inp{text-align:center;font-size:24px!important;font-weight:800!important;letter-spacing:.35em}
+
+    .toast{
+      position:fixed;bottom:calc(78px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+      background:#11141c;color:#fff;padding:10px 18px;border-radius:999px;font-size:12.5px;font-weight:700;
+      box-shadow:var(--sh-lg);opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap;z-index:95
+    }
+    .toast.show{opacity:1}
+  </style>
+</head>
+<body>
+  <div id="netStrip" class="top-strip"></div>
+  <div id="updStrip" class="upd-strip">
+    <span id="updText"></span>
+    <button type="button" class="upd-btn" id="applyUpdBtn"></button>
+  </div>
+  <input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none;" />
+
+  <!-- KURYE KİMLİK DOĞRULAMA (ADMİN KAYITLI GİRİŞ) -->
+  <section class="auth-wrap" id="authWrap">
+    <form class="auth-card" id="loginForm">
+      <div class="auth-head">
+        <div class="brand" style="cursor:default;">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 48 48"><defs><linearGradient id="sgKL" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e63917"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs><rect x="0" y="0" width="48" height="48" rx="14" fill="url(#sgKL)"/><path d="M13.5 19.5h21l-1.8 17H15.3l-1.8-17Z" fill="#fffbf5"/><path d="M18.5 20v-2.2a5.5 5.5 0 0 1 11 0V20" fill="none" stroke="#fffbf5" stroke-width="2.6" stroke-linecap="round"/><path d="M21.5 29.7c3.1-5.1 7.9-5.4 10.7-4.7-1.2 4.9-5.3 8.2-10.7 7.6" fill="#16a34a"/><path d="M22.2 32.1c2-2.5 4.2-4.2 7-5.4" fill="none" stroke="#fffbf5" stroke-width="1.2" stroke-linecap="round"/></svg>
+          </div>
+          <div>
+            <div class="brand-title" id="authTitle">Sarga Kurye</div>
+            <div class="brand-sub" id="authSub">Admin kayıtlı kurye girişi</div>
+          </div>
+        </div>
+        <button type="button" class="pill-btn" id="authLangBtn">TR</button>
+      </div>
+      <div class="auth-err" id="authErr"></div>
+      <div class="field">
+        <label id="lblAuthPhone">Kayıtlı Telefon Numarası</label>
+        <input id="inpAuthPhone" inputmode="tel" autocomplete="tel" placeholder="+993 65 12 34 56" required />
+      </div>
+      <div class="field">
+        <label id="lblAuthPin">Kurye PIN Kodu</label>
+        <input id="inpAuthPin" type="password" inputmode="numeric" maxlength="6" placeholder="****" required />
+      </div>
+      <div style="font-size:11.5px;color:var(--sub);" id="authHint"></div>
+      <button type="submit" class="btn-pri" id="btnAuthSubmit" style="height:44px;"></button>
+    </form>
+  </section>
+
+  <!-- ANA KURYE PANELİ -->
+  <div class="shell hidden" id="appShell">
+    <header class="clean-header">
+      <div class="brand" id="openProfileBtn">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 48 48"><defs><linearGradient id="sgK" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e63917"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs><rect x="0" y="0" width="48" height="48" rx="14" fill="url(#sgK)"/><path d="M13.5 19.5h21l-1.8 17H15.3l-1.8-17Z" fill="#fffbf5"/><path d="M18.5 20v-2.2a5.5 5.5 0 0 1 11 0V20" fill="none" stroke="#fffbf5" stroke-width="2.6" stroke-linecap="round"/><path d="M21.5 29.7c3.1-5.1 7.9-5.4 10.7-4.7-1.2 4.9-5.3 8.2-10.7 7.6" fill="#16a34a"/><path d="M22.2 32.1c2-2.5 4.2-4.2 7-5.4" fill="none" stroke="#fffbf5" stroke-width="1.2" stroke-linecap="round"/></svg>
+        </div>
+        <div style="min-width:0;">
+          <div class="brand-title" id="hdrName">Sarga Kurye</div>
+          <div class="brand-sub"><span class="net-dot" id="netDot"></span><span id="hdrSub"></span></div>
+        </div>
+      </div>
+      <div class="hdr-actions">
+        <button type="button" class="status-pill on" id="statusBtn"><span class="s-dot"></span><span id="statusTxt"></span></button>
+        <button type="button" class="gear-btn" id="toolsBtn" aria-label="Settings"><span id="icGear"></span><span class="q-dot" id="queueDot"></span></button>
+      </div>
+    </header>
+
+    <section class="summary-strip">
+      <div class="sum-cell">
+        <span class="sum-lbl" id="lblActive"></span>
+        <strong class="sum-val" id="stActive">0/3</strong>
+        <span class="sum-sub" id="stDoneSub">0</span>
+      </div>
+      <div class="sum-cell">
+        <span class="sum-lbl" id="lblCash"></span>
+        <strong class="sum-val cash" id="stCash">0 m.</strong>
+        <span class="sum-sub" id="stCashSub"></span>
+      </div>
+      <div class="sum-cell">
+        <span class="sum-lbl" id="lblTip"></span>
+        <strong class="sum-val tip" id="stTip">0 m.</strong>
+        <span class="sum-sub" id="stTipSub"></span>
+      </div>
+    </section>
+
+    <div id="smartBanners"></div>
+
+    <div class="sec-head">
+      <h2 class="sec-title" id="listTitle"></h2>
+      <div class="sec-acts">
+        <button type="button" class="pill-btn" id="refreshBtn" aria-label="Refresh"></button>
+      </div>
+    </div>
+
+    <main id="mainView"></main>
+  </div>
+
+  <nav class="bottom-tabs hidden" id="bottomTabs">
+    <button type="button" class="tab-btn active" data-tab="ready">
+      <span id="icTabReady"></span>
+      <span id="txtTabReady"></span>
+      <span class="tab-badge" id="bdgReady">0</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="onway">
+      <span id="icTabWay"></span>
+      <span id="txtTabWay"></span>
+      <span class="tab-badge" id="bdgWay">0</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="map">
+      <span id="icTabMap"></span>
+      <span id="txtTabMap"></span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="done">
+      <span id="icTabDone"></span>
+      <span id="txtTabDone"></span>
+      <span class="tab-badge" id="bdgDone">0</span>
+    </button>
+  </nav>
+
+  <!-- AYARLAR & SAHA ARAÇLARI -->
+  <div class="sheet-ov" id="toolsSheet">
+    <div class="sheet-card">
+      <div class="sheet-handle"></div>
+      <h3 class="sheet-title" id="tlTitle"></h3>
+
+      <div class="set-grid">
+        <button type="button" class="set-tile" id="gpsBtn"><span id="gpsTxt"></span><span id="icGps"></span></button>
+        <button type="button" class="set-tile" id="wakeBtn"><span id="wakeTxt"></span><span id="icWake"></span></button>
+        <button type="button" class="set-tile" id="soundBtn"><span id="soundTxt"></span><span id="icSound"></span></button>
+        <button type="button" class="set-tile" id="gloveBtn"><span id="gloveTxt"></span><span id="icGlove"></span></button>
+        <button type="button" class="set-tile" id="themeBtn"><span id="themeTxt"></span><span id="icTheme"></span></button>
+        <button type="button" class="set-tile" id="langBtn"><span id="lblLangTile"></span><b id="langVal">TR</b></button>
+      </div>
+
+      <button type="button" class="opt-btn danger" id="openSosFromToolsBtn"><span id="lblSosMenu"></span><span>!</span></button>
+      <button type="button" class="opt-btn" id="openShiftFromToolsBtn"><span id="lblShiftMenu"></span><span>→</span></button>
+      <button type="button" class="opt-btn" id="openProfFromToolsBtn"><span id="lblProfMenu"></span><span>→</span></button>
+      <button type="button" class="opt-btn" id="openPwaBtn"><span id="lblPwaMenu"></span><span>→</span></button>
+
+      <div class="sum-box">
+        <div class="sum-row"><span id="lblNetQueue"></span><span style="display:inline-flex;align-items:center;gap:6px;"><b id="tlQueueCnt"></b><button type="button" class="pill-btn" id="flushQueueNowBtn" style="display:none;height:26px;font-size:10.5px;">↻</button></span></div>
+        <div class="sum-row"><span id="lblBreakTotal"></span><b id="tlBreakCnt">0 dk</b></div>
+        <div class="sum-row"><span id="lblLowData"></span><button type="button" class="pill-btn" id="toggleLowDataBtn"></button></div>
+        <div class="sum-row"><span id="lblOffMap"></span><span id="tlTileCnt" style="font-weight:700;color:var(--fresh);"></span></div>
+      </div>
+
+      <div class="field">
+        <label id="lblFbBox"></label>
+        <textarea id="inpFeedback" rows="2"></textarea>
+        <button type="button" class="btn-pri" id="sendFeedbackBtn" style="flex:none;width:100%;height:42px;margin-top:4px;"></button>
+      </div>
+      <div class="sheet-foot">
+        <button type="button" class="btn-sec" id="logoutBtn" style="color:var(--danger);border-color:rgba(220,38,38,.3);"></button>
+        <button type="button" class="btn-pri" data-close="toolsSheet" id="btnCloseTools"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- KURYE PROFİLİ (ADMIN SENKRONLU) -->
+  <div class="sheet-ov" id="profileSheet">
+    <div class="sheet-card">
+      <div class="sheet-handle"></div>
+      <h3 class="sheet-title" id="profTitle"></h3>
+      <div class="sum-box" id="profReadOnlyBox"></div>
+      <div class="field"><label id="lblMgrPhone"></label><input id="inpMgrPhone" inputmode="tel" placeholder="+993 65 00 00 00" /></div>
+      <div class="field"><label id="lblReturnHub"></label><select id="inpReturnHub"></select></div>
+      <div class="field"><label id="lblDedicated"></label><input id="inpDedicatedStore" /></div>
+      <div class="sheet-foot">
+        <button type="button" class="btn-sec" data-close="profileSheet" id="btnCloseProf"></button>
+        <button type="button" class="btn-pri" id="saveProfBtn"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PARA ÜSTÜ & KASA HESAPLAYICI -->
+  <div class="sheet-ov" id="calcSheet">
+    <div class="sheet-card">
+      <div class="sheet-handle"></div>
+      <h3 class="sheet-title" id="calcTitle"></h3>
+      <div id="calcOrderInfo" style="font-size:12.5px;color:var(--sub);font-weight:700;"></div>
+      <div class="field">
+        <label id="lblBanknote"></label>
+        <div class="bank-row">
+          <button type="button" class="bank-btn" data-bank="20">20 m.</button>
+          <button type="button" class="bank-btn" data-bank="50">50 m.</button>
+          <button type="button" class="bank-btn" data-bank="100">100 m.</button>
+          <button type="button" class="bank-btn" data-bank="200">200 m.</button>
+        </div>
+        <input id="inpCashGiven" type="number" inputmode="decimal" style="margin-top:6px;" />
+      </div>
+      <div class="sum-box">
+        <div class="sum-row"><span id="lblCalcTot"></span><b id="calcTotTxt">0 m.</b></div>
+        <div class="sum-row tot"><span id="lblCalcChg"></span><span id="calcChangeTxt" style="color:var(--fresh);">0 m.</span></div>
+      </div>
+      <div class="pay-grid">
+        <div class="field"><label id="lblSplitCash"></label><input id="inpSplitCash" type="number" inputmode="decimal" /></div>
+        <div class="field"><label id="lblSplitCard"></label><input id="inpSplitCard" type="number" inputmode="decimal" /></div>
+      </div>
+      <div class="pay-grid">
+        <div class="field"><label id="lblCashTip"></label><input id="inpCashTip" type="number" inputmode="decimal" placeholder="0" /></div>
+        <div class="field"><label id="lblStorePaid"></label><input id="inpStorePaid" type="number" inputmode="decimal" placeholder="0" /></div>
+      </div>
+      <div class="sheet-foot">
+        <button type="button" class="btn-sec" data-close="calcSheet" id="btnCloseCalc"></button>
+        <button type="button" class="btn-pri" id="saveCalcBtn"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HIZLI SMS MESAJLARI -->
+  <div class="sheet-ov" id="smsSheet">
+    <div class="sheet-card">
+      <div class="sheet-handle"></div>
+      <h3 class="sheet-title" id="smsTitle"></h3>
+      <div id="smsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <div class="sheet-foot"><button type="button" class="btn-sec" style="width:100%;" data-close="smsSheet" id="btnCloseSms"></button></div>
+    </div>
+  </div>
+
+  <!-- SORUN BİLDİR -->
+  <div class="sheet-ov" id="issueSheet">
+    <div class="sheet-card">
+      <div class="sheet-handle"></div>
+      <h3 class="sheet-title" id="issTitle"></h3>
+      <div id="issReasons" style="display:flex;flex-direction:column;gap:7px;"></div>
+      <div class="field"><label id="lblIssNote"></label><textarea id="inpIssNote" rows="2"></textarea></div>
+      <div class="sheet-foot">
+        <button type="button" class="btn-sec" data-close="issueSheet" id="btnCloseIss"></button>
+        <button type="button" class="btn-pri" id="sendIssBtn"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SİPARİŞ PAS GEÇ / REDDET -->
+  <div class="sheet-ov" id="passSheet">
+    <div class="sheet-card">
+      <div class="sheet-handle"></div>
+      <h3 class="sheet-title" id="passTitle"></h3>
+      <div id="passReasons" style="display:flex;flex-direction:column;gap:7px;"></div>
+      <div class="sheet-foot">
+        <button type="button" class="btn-sec" data-close="passSheet" id="btnClosePass"></button>
+        <button type="button" class="btn-pri" id="confirmPassBtn"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4 HANELİ TESLİMAT PIN DOĞRULAMA -->
+  <div class="sheet-ov" id="pinSheet">
+    <div class="sheet-card">
+      <div class="sheet-handle"></div>
+      <h3 class="sheet-title" id="pinTitle"></h3>
+      <div id="pinDesc" style="font-size:12.5px;color:var(--sub);font-weight:600;"></div>
+      <div class="field">
+        <label id="lblDelivPin"></label>
+        <input id="inpDelivPin" class="pin-inp" inputmode="numeric" maxlength="4" placeholder="••••" />
+      </div>
+      <div class="sheet-foot">
+        <button type="button" class="btn-sec" data-close="pinSheet" id="btnClosePin"></button>
+        <button type="button" class="btn-pri" id="confirmDelivPinBtn"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACİL DURUM / SOS & PAKETİ DEVRET -->
+  <div class="sheet-ov" id="sosSheet">
+    <div class="sheet-card">
+      <div class="sheet-handle"></div>
+      <h3 class="sheet-title" style="color:var(--danger);" id="sosTitle"></h3>
+      <div id="sosDesc" style="font-size:12px;color:var(--sub);font-weight:600;"></div>
+      <div id="sosReasons" style="display:flex;flex-direction:column;gap:7px;"></div>
+      <div class="field"><label id="lblSosNote"></label><textarea id="inpSosNote" rows="2"></textarea></div>
+      <div class="sheet-foot">
+        <button type="button" class="btn-sec" data-close="sosSheet" id="btnCloseSos"></button>
+        <button type="button" class="btn-pri btn-danger-full" id="confirmSosBtn"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BİNA / APARTMAN SAHA NOTU (ORTAK HAFIZA) -->
+  <div class="sheet-ov" id="bldgSheet">
+    <div class="sheet-card">
+      <div class="sheet-handle"></div>
+      <h3 class="sheet-title" id="bldgTitle"></h3>
+      <div id="bldgAddrLbl" style="font-size:12px;color:var(--sub);font-weight:700;"></div>
+      <div class="field"><label id="lblBldgNote"></label><textarea id="inpBldgNote" rows="3"></textarea></div>
+      <div class="sheet-foot">
+        <button type="button" class="btn-sec" data-close="bldgSheet" id="btnCloseBldg"></button>
+        <button type="button" class="btn-pri" id="saveBldgNoteBtn"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VARDİYA SONU KASA ÖZETİ (SMS & KOPYALA) -->
+  <div class="sheet-ov" id="shiftSheet">
+    <div class="sheet-card">
+      <div class="sheet-handle"></div>
+      <h3 class="sheet-title" id="shiftTitle"></h3>
+      <div class="sum-box" id="shSummary"></div>
+      <div class="field">
+        <label id="lblMgrPin"></label>
+        <div style="display:flex;gap:7px;">
+          <input id="inpMgrPin" type="password" maxlength="6" inputmode="numeric" placeholder="****" />
+          <button type="button" class="btn-pri" style="flex:0 0 auto;" id="confirmResetShiftBtn"></button>
+        </div>
+      </div>
+      <div class="sheet-foot">
+        <button type="button" class="btn-sec" id="copyShiftBtn"></button>
+        <button type="button" class="btn-pri btn-sms-full" id="smsShiftBtn"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PWA KURULUM REHBERİ -->
+  <div class="sheet-ov" id="pwaSheet">
+    <div class="sheet-card">
+      <div class="sheet-handle"></div>
+      <h3 class="sheet-title" id="pwaTitle"></h3>
+      <div class="sum-box" id="pwaIosBox"></div>
+      <div class="sum-box" id="pwaAndBox"></div>
+      <button type="button" class="btn-pri" id="installPwaNowBtn" style="display:none;"></button>
+      <div class="sheet-foot"><button type="button" class="btn-sec" style="width:100%;" data-close="pwaSheet" id="btnClosePwa"></button></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const CONFIG = {
+        SUPABASE_URL: 'https://zkypuqmwovjuuplirzig.supabase.co',
+        SUPABASE_ANON_KEY: 'sb_publishable_Rhlt7E7dYumty3PpE6Sp6Q_AzkHOp-l',
+        DEFAULT_CITY: 'Balkanabat',
+        HIGH_VALUE_PIN_LIMIT: 200,
+        currency: 'm.'
+      };
+
+      const K = {
+        ORDERS: 'sm_db_orders_v1',
+        BLACKLIST: 'sm_db_blacklist_v5',
+        HQ_COURIERS: 'sarga_hq_couriers_v4',
+        LANG: 'sm_kurye_lang_v4',
+        DARK: 'sm_kurye_dark_v4',
+        GLOVE: 'sm_kurye_glove_v4',
+        SOUND: 'sm_kurye_sound_v4',
+        PROF: 'sm_kurye_prof_v4',
+        CLAIMED: 'sm_kurye_claimed_v4',
+        PHOTOS: 'sm_kurye_photos_v4',
+        CACHE: 'sm_kurye_cached_orders_v4',
+        QUEUE: 'sm_kurye_sync_queue_v4',
+        ADJUST: 'sm_kurye_adjust_v4',
+        WAIT_TS: 'sm_kurye_waits_v4',
+        STAGES: 'sm_kurye_stages_v5',
+        PASSED: 'sm_kurye_passed_v5',
+        BREAK_LOG: 'sm_kurye_break_v5',
+        BLDG_NOTES: 'sm_kurye_bldg_notes_v5',
+        CHECKED: 'sm_kurye_checked_v4',
+        PINS_FIX: 'sm_kurye_fixed_pins_v4',
+        ERRLOG: 'sm_kurye_errlog_v4',
+        LOWDATA: 'sm_kurye_lowdata_v4',
+        MAP_VER: 'sm_kurye_map_ver_v4',
+        SHIFT_ZERO_AT: 'sm_kurye_shift_zero_v4'
+      };
+
+      const BASE_DISTRICTS = [
+        { city:'Balkanabat', name:'Merkez (1–6. Kvartal)', lat:39.5108, lng:54.3671 },
+        { city:'Balkanabat', name:'7–14. Kvartal',         lat:39.5180, lng:54.3790 },
+        { city:'Balkanabat', name:'Nebitçi',               lat:39.5015, lng:54.3540 },
+        { city:'Balkanabat', name:'Jebel Yolu',            lat:39.5320, lng:54.3910 },
+        { city:'Balkanabat', name:'Gumdag Yolu',           lat:39.4890, lng:54.3480 },
+        { city:'Aşgabat',    name:'Aşgabat Merkez',        lat:37.9601, lng:58.3261 },
+        { city:'Aşgabat',    name:'Mir 7',                 lat:37.9185, lng:58.3942 },
+        { city:'Aşgabat',    name:'Parahat',               lat:37.9240, lng:58.3780 },
+        { city:'Mary',       name:'Mary Merkez',           lat:37.5938, lng:61.8303 },
+        { city:'Türkmenabat',name:'Türkmenabat Merkez',    lat:39.0733, lng:63.5786 },
+        { city:'Daşoguz',    name:'Daşoguz Merkez',        lat:41.8363, lng:59.9666 }
+      ];
+
+      const ICONS = {
+        sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+        moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+        eye: '<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/>',
+        hand: '<path d="M18 11V6a2 2 0 0 0-4 0v4M14 10V4a2 2 0 0 0-4 0v6M10 10V6a2 2 0 0 0-4 0v8a6 6 0 0 0 12 0v-3a2 2 0 0 0-4 0"/>',
+        bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/>',
+        bellOff: '<path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.7 4.7 0 0 1 .3-1.7"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/><path d="M2 2l20 20"/>',
+        route: '<circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H14a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h5.5"/>',
+        box: '<path d="M12 2 3 7v10l9 5 9-5V7l-9-5z"/><path d="M3 7l9 5 9-5M12 12v10"/>',
+        truck: '<rect x="2" y="6" width="13" height="10" rx="1.5"/><path d="M15 9h4l3 3v4h-7V9z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>',
+        map: '<polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><path d="M9 3v15M15 6v15"/>',
+        check: '<path d="m5 12 4.5 4.5L19 7"/>',
+        cash: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/>',
+        card: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
+        pin: '<path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/>',
+        phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3.1 5.2 2 2 0 0 1 5.1 3h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.6a2 2 0 0 1-.5 2.1L8.9 10.7a16 16 0 0 0 4.4 4.4l1.3-1.3a2 2 0 0 1 2.1-.5c.8.3 1.7.5 2.6.6a2 2 0 0 1 1.7 2z"/>',
+        msg: '<path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 20l1.2-5.4A8.4 8.4 0 1 1 21 11.5z"/>',
+        car: '<path d="M5 17H3v-5l2.5-5h13L21 12v5h-2M5 17a2 2 0 1 0 4 0M15 17a2 2 0 1 0 4 0M9 17h6M3 12h18"/>',
+        note: '<path d="M4 4h16v12l-4 4H4V4z"/><path d="M8 9h8M8 13h5"/>',
+        refresh: '<path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/>',
+        gps: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/>',
+        cam: '<path d="M4 8h3l2-2.5h6L17 8h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/><circle cx="12" cy="13.5" r="3.2"/>',
+        alert: '<path d="M12 3 2.5 19.5h19L12 3z"/><path d="M12 9v4.5M12 17h.01"/>',
+        screen: '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/>',
+        calc: '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 12h2M14 12h2M8 16h2M14 16h2"/>',
+        clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+        shield: '<path d="M12 3 4 6v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6l-8-3z"/><path d="m9 12 2 2 4-4"/>',
+        drop: '<path d="M12 3.5C12 3.5 6 10.2 6 14.5a6 6 0 0 0 12 0C18 10.2 12 3.5 12 3.5z"/>',
+        dl: '<path d="M12 3v12M7 10l5 5 5-5M5 20h14"/>',
+        store: '<path d="M3 9l1.5-5h15L21 9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8"/>',
+        lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+        x: '<path d="M18 6 6 18M6 6l12 12"/>',
+        sliders: '<line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2" fill="var(--card)"/><circle cx="15" cy="12" r="2" fill="var(--card)"/><circle cx="11" cy="18" r="2" fill="var(--card)"/>'
+      };
+      const ico = (n, cls) => '<svg class="ic' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24">' + (ICONS[n] || ICONS.box) + '</svg>';
+
+      const L10N = {
+        tr: {
+          appName:'Sarga Kurye', authSub:'Admin kayıtlı kurye girişi', authPhone:'Kayıtlı Telefon Numarası', authPin:'Kurye PIN Kodu',
+          authHint:'Admin panelinde tanımlı telefonunuz ve size verilen PIN (tanımsızsa telefonun son 4 hanesi) ile giriş yapın.',
+          authBtn:'Giriş Yap', authNotFound:'Bu telefon numarası Admin kurye listesinde bulunamadı.', authSuspended:'Hesabınız Admin tarafından askıya alınmış. Paket alamazsınız.',
+          authBadPin:'PIN kodu hatalı.', authWait:'Doğrulanıyor...', logout:'Çıkış Yap',
+          online:'İşde', pause:'Mola', vehNames:{ Motor:'Motor', Araba:'Araba', Bisiklet:'Bisiklet' },
+          cap:'Kapasite', delivSub:'teslim', netCash:'Net Zimmet', earn:'Kazanç', tipSub:'Bahşiş', cashPaidPref:'Peşin',
+          route:'Rota', tabReady:'Hazır', tabWay:'Aktif', tabMap:'Harita', tabDone:'Teslim',
+          tReady:'Hazır Siparişler', tWay:'Aktif Görevlerim', tDone:'Bugün Teslim Edilenler',
+          empty:'Bu sekmede sipariş yok.',
+          claimBtn:'Siparişi Üstlen — Dükkana Git', pickupBtn:'Paketi Aldım — Müşteriye Çık', deliverBtn:'Teslim Edildi', doneTag:'Teslimat Tamamlandı',
+          stage1:'1. Aşama: Dükkana Gidiyor', stage2:'2. Aşama: Müşteriye Yolda',
+          arrivedStore:'Dükkana Vardım', waitingStore:'Dükkanda Bekleme', pickedBtn:'Paketi Aldım',
+          passBtn:'Pas Geç', calcBtn:'Para Üstü', smsBtn:'SMS', issueBtn:'Sorun', bldgBtn:'Bina Notu',
+          photoAdd:'Temassız Teslimat Fotoğrafı', photoOk:'Fotoğraf eklendi', photoRenew:'Yenile',
+          pickupTag:'Alış', dropTag:'Teslim', itemsTitle:'Paket İçeriği', itemsRetHint:'İade için işareti kaldır',
+          posReq:'POS Gerekli', cashLbl:'Nakit', trusted:'Doğrulanmış', caution:'Dikkat', carReq:'Araba Gerekli',
+          fragile:'Dökülebilir', bakery:'Yatay Taşı', noBell:'Zili Çalma', contactless:'Kapıya Bırak', recipient:'Alıcı',
+          pinReqBadge:'4 Haneli PIN Gerekli', sancPref:'Kademeli Yaptırım',
+          sancKinds:{ phone_confirm:'Telefon Teyidi Zorunlu', cash_cap:'Maks. Nakit Limiti', temp_pause:'Geçici Duraklatma', wallet_only:'Sadece Cüzdan' },
+          bldgMemLbl:'Saha Notu',
+          carBlockMsg:'Bu sipariş hacim/ağırlık kuralı gereği yalnızca Araba kuryesi içindir.',
+          capFullMsg:'Araç kapasitesi dolu', suspBanner:'HESABINIZ ASKIDA — Yeni paket üstlenemezsiniz. Yöneticiyle iletişime geçin.',
+          offerNearest:'En Yakın Paket', offerAccept:'Üstlen', nextTask:'Sıradaki Görev', nextEta:'Teslimata ~',
+          batchSame:'Yol Üstü +1 Paket', batchChain:'Zincirleme Toplama',
+          toolsTitle:'Kurye Ayarları ve Araçlar', gpsOn:'GPS Açık', gpsOff:'Canlı GPS', wakeLbl:'Ekranı Açık Tut',
+          soundLbl:'Sesli Uyarı', gloveLbl:'Eldiven Modu', nightLbl:'Gece Sürüşü', darkLbl:'Koyu Tema', lightLbl:'Açık Tema',
+          langTile:'Dil / Language', sosMenu:'Acil Durum / SOS & Paketi Devret', shiftMenu:'Vardiya Sonu Kasa Özeti & Teslim',
+          profMenu:'Kurye Profili & Bölge Tercihi', pwaMenu:'Ana Ekrana Ekle (iOS / Android)',
+          netQueue:'Ağ Durumu & Kuyruk', onlineTxt:'Çevrimiçi', offTxt:'Çevrimdışı', pendingTxt:'bekliyor',
+          breakTotal:'Bugünkü Toplam Mola', lowDataLbl:'Veri Tasarrufu (Low-Data)', offMapLbl:'Çevrimdışı Harita',
+          autoTxt:'Otomatik', onTxt:'Açık', offStateTxt:'Kapalı', notDlTxt:'İndirilmedi', readyTxt:'Hazır',
+          fbLbl:'Kurye Geri Bildirim & İyileştirme Kutusu', fbPh:'Uygulama önerisi veya dükkan bekleme sorunu yazın...', fbBtn:'Geri Bildirimi Gönder',
+          errLbl:'Teknik Hata Günlüğü', errEmpty:'Kayıtlı hata yok.', diagBtn:'Destek Paketini Gönder', close:'Kapat', save:'Kaydet',
+          profTitle:'Kurye Profili (Admin Kayıtlı)', mgrPhoneLbl:'Yönetici Telefonu (SMS Vardiya Özeti)',
+          returnHubLbl:'Favori Dönüş / Bekleme Noktası (Semt)', dedicatedLbl:'Dükkan Özel Kuryesi (Opsiyonel)', dedicatedPh:'Boş = tüm şehir havuzu',
+          calcTitle:'Para Üstü & Kasa Hesaplayıcı', banknoteLbl:'Müşterinin Verdiği Banknot', givenPh:'Verilen tutar (m.)',
+          calcTot:'Sipariş Tutarı', calcChg:'Verilecek Para Üstü', splitCash:'Alınan Nakit (m.)', splitCard:'Kart / Cüzdan (m.)',
+          cashTip:'Kapıda Nakit Bahşiş (m.)', storePaid:'Dükkana Peşin Ödenen (m.)',
+          smsTitle:'Hızlı SMS Mesajı',
+          smsTpls:[
+            'Merhaba, Sarga kuryenizim. Siparişinizle yoldayım, yaklaşık 5 dakikaya kapıdayım.',
+            'Merhaba, Sarga kuryeniz kapıdayım. Müsaitseniz teslim alabilirsiniz.',
+            'Merhaba, siparişinizi istediğiniz gibi kapıya bıraktım. Afiyet olsun!'
+          ],
+          issTitle:'Sipariş Sorunu Bildir', issNoteLbl:'Ek Açıklama', issNotePh:'Detay yazın...', issSend:'Bildirimi Gönder',
+          issReasons:['Müşteri telefona cevap vermiyor','Adres eksik veya bulunamadı','Dükkan siparişi henüz hazırlamadı','Ödeme / POS cihazı sorunu'],
+          passTitle:'Siparişi Pas Geç', passConfirm:'Pas Geç & Gizle',
+          passReasons:['Çok uzak / ters yön','Araç kapasitesi veya hacmi yetersiz','Mola / yoğunluk','Dükkan çok bekletiyor'],
+          pinTitle:'4 Haneli Teslimat Kodu (PIN)', pinDesc:'Yüksek tutarlı veya riskli sipariş! Teslimatı kapatmak için müşterideki 4 haneli kodu girin.',
+          pinLbl:'Müşteri Teslimat PIN Kodu', pinBtn:'Doğrula & Teslim Et', pinErr:'Teslimat PIN kodu hatalı!',
+          sosTitle:'Acil Durum (SOS) & Paketi Devret',
+          sosDesc:'Onayladığınızda aktif paketleriniz acil olarak havuza geri bırakılır, konumunuz ve durumunuz anında Admin\'e iletilir, hattınız Mola\'ya alınır.',
+          sosReasons:['Motor / Araç Arızası','Kaza veya Sağlık Sorunu','Lastik Patladı','Yakıt / Şarj Bitti'],
+          sosNoteLbl:'Kısa Bilgi (Opsiyonel)', sosNotePh:'Bulunduğunuz cadde veya durum...', sosBtn:'ACİL DEVRET & SOS GÖNDER',
+          sosDone:'Acil devir yapıldı ve Admin\'e SOS iletildi!',
+          bldgTitle:'Bina / Apartman Saha Notu', bldgLbl:'Diğer kuryelerin de göreceği yol / giriş tarifi', bldgPh:'Örn: 6. Kvartal 14. bina arka demir kapı, kod 24*',
+          shiftTitle:'Vardiya Sonu Kasa Özeti', mgrPinLbl:'Yönetici Onay Kodu (Kasaya teslim edince zimmeti sıfırlar)',
+          resetBtn:'Sıfırla', copyBtn:'Kopyala', smsShiftBtn:'Yöneticiye SMS',
+          shCourier:'Kurye', shDone:'Teslim Edilen Paket', shCash:'Müşteriden Alınan Nakit', shStorePaid:'Dükkana Peşin Ödenen',
+          shTipEarn:'Bahşiş / Hakediş', shNet:'Net Zimmet', shBadPin:'Yönetici onay kodu hatalı!',
+          pwaTitle:'Ana Ekrana Ekle',
+          pwaIos:'<b>iPhone (Safari)</b><div style="font-size:12px;color:var(--ink2);">1. Alt çubuktaki <b>Paylaş</b> simgesine dokunun.<br/>2. <b>Ana Ekrana Ekle</b> seçeneğini onaylayın.</div>',
+          pwaAnd:'<b>Android (Chrome)</b><div style="font-size:12px;color:var(--ink2);">1. Sağ üstteki <b>üç nokta (⋮)</b> menüsüne dokunun.<br/>2. <b>Uygulamayı Yükle / Ana Ekrana Ekle</b> seçin.</div>',
+          pwaNow:'Şimdi Yükle',
+          mapTitle:'Canlı Harita', mapPack:'Çevrimdışı Paket', rtOn:'Dönüşlü: Açık', rtOff:'Düz Rota',
+          dlMap:'Haritayı İndir', centerMe:'Konumum', lowMapTitle:'Veri Tasarrufu Açık',
+          lowMapSub:'Düşük internette Google/Yandex veya semt düğmelerini kullanın.',
+          netStrip:'İnternet kesildi — {n} işlem kuyrukta, bağlantı gelince gönderilecek.',
+          updReady:'Yeni sürüm hazır', updBtn:'Güncelle',
+          chkId:'+18 Yaş / Kimlik Kontrolü Yapıldı', chkDep:'Boş Damacana / Depozito Alındı',
+          tClaimed:'Sipariş üstlenildi — Dükkana gidin', tPicked:'Paket alındı — Müşteriye yola çıkıldı', tDelivered:'Teslimat tamamlandı',
+          tNewReady:'Yeni hazır sipariş havuza düştü', tSynced:'Çevrimdışı işlemler eşitlendi', tSaved:'Kaydedildi',
+          tPassed:'Sipariş pas geçildi', tPinFixed:'Kapı GPS pini kaydedildi ve Admin\'e iletildi', tBldgSaved:'Bina saha notu tüm kuryelerle paylaşıldı',
+          tNeedId:'+18 Kimlik Kontrolü kutusunu onaylayın', tNeedDep:'Boş Damacana / Depozito onayını işaretleyin',
+          tBreakOn:'Mola başladı — sayaç çalışıyor', tBreakOff:'Tekrar işdesiniz'
+        },
+        tk: {
+          appName:'Sarga Kurýer', authSub:'Admin tarapyndan bellige alnan giriş', authPhone:'Bellige alnan telefon belgiňiz', authPin:'Kurýer PIN kody',
+          authHint:'Admin panelinde ýazylan belgiňiz we PIN koduňyz (bellenmedik bolsa belginiň soňky 4 sany) bilen giriň.',
+          authBtn:'Giriş', authNotFound:'Bu telefon belgisi Admin kurýer sanawynda tapylmady.', authSuspended:'Hasabyňyz Admin tarapyndan wagtlaýyn saklandy.',
+          authBadPin:'PIN kody nädogry.', authWait:'Barlanýar...', logout:'Çykyş',
+          online:'Işde', pause:'Mola', vehNames:{ Motor:'Motor', Araba:'Awtoulag', Bisiklet:'Tigir' },
+          cap:'Paket', delivSub:'eltildi', netCash:'Nagt Zimmet', earn:'Gazanç', tipSub:'Çaýpuly', cashPaidPref:'Öňünden',
+          route:'Rota', tabReady:'Taýýar', tabWay:'Işjeň', tabMap:'Karta', tabDone:'Eltilen',
+          tReady:'Taýýar Sargytlar', tWay:'Işjeň Ýumuşlarym', tDone:'Şu Gün Eltilenler',
+          empty:'Bu bölümde sargyt ýok.',
+          claimBtn:'Sargydy Al — Dükana Git', pickupBtn:'Sargydy Aldym — Müşderä Çyk', deliverBtn:'Gowşuryldy', doneTag:'Eltip berme tamamlandy',
+          stage1:'1-nji tapgyr: Dükana barýar', stage2:'2-nji tapgyr: Müşderä ýolda',
+          arrivedStore:'Dükana Bardym', waitingStore:'Dükanda Garaşmak', pickedBtn:'Paketi Aldym',
+          passBtn:'Geçir', calcBtn:'Gaýtargy', smsBtn:'SMS', issueBtn:'Mesele', bldgBtn:'Bina Belligi',
+          photoAdd:'Gapyda Surat Almak', photoOk:'Surat goşuldy', photoRenew:'Täzele',
+          pickupTag:'Almak', dropTag:'Eltmek', itemsTitle:'Paket Düzümi', itemsRetHint:'Gaýtarmak üçin bellik aýyryň',
+          posReq:'POS Gerek', cashLbl:'Nagt', trusted:'Tassyklanan', caution:'Üns beriň', carReq:'Awtoulag Gerek',
+          fragile:'Dökülip biler', bakery:'Göni saklaň', noBell:'Jaňy basmaň', contactless:'Gapyda goý', recipient:'Alyjy',
+          pinReqBadge:'4 sanly PIN gerek', sancPref:'Çäklendirme',
+          sancKinds:{ phone_confirm:'Telefon Tassygy Hökman', cash_cap:'Iň köp nagt çägi', temp_pause:'Wagtlaýyn saklandy', wallet_only:'Diňe gapjyk' },
+          bldgMemLbl:'Bina Belligi',
+          carBlockMsg:'Bu sargyt agram/göwrüm sebäpli diňe Awtoulag kurýerleri üçin.',
+          capFullMsg:'Ulagyň paket çägi doldy', suspBanner:'HASABYŇYZ SAKLANDY — Täze sargyt alyp bilmersiňiz.',
+          offerNearest:'Iň Ýakyn Paket', offerAccept:'Kabul Et', nextTask:'Indiki Ýumuş', nextEta:'Eltmäge ~',
+          batchSame:'Ýol Ugrunda +1 Paket', batchChain:'Ýakyn Dükandan +1',
+          toolsTitle:'Kurýer Sazlamalary', gpsOn:'GPS Açyk', gpsOff:'Janly GPS', wakeLbl:'Ekrany Açyk Sakla',
+          soundLbl:'Sesli Duýduryş', gloveLbl:'Ellik Tertibi', nightLbl:'Gije Sürüşi', darkLbl:'Gara Tema', lightLbl:'Ýagty Tema',
+          langTile:'Dil / Language', sosMenu:'Gyssagly Ýagdaý (SOS) & Tabşyr', shiftMenu:'Smena Soňy Kassa Hasabaty',
+          profMenu:'Kurýer Profili & Sebit', pwaMenu:'Baş Ekrana Goş (iOS / Android)',
+          netQueue:'Tor we Nobat', onlineTxt:'Onlaýn', offTxt:'Oflaýn', pendingTxt:'garaşýar',
+          breakTotal:'Şu Günki Jemi Mola', lowDataLbl:'Trafik Tygşytlama', offMapLbl:'Oflaýn Karta',
+          autoTxt:'Awto', onTxt:'Açyk', offStateTxt:'Ýapyk', notDlTxt:'Ýüklenmedi', readyTxt:'Taýýar',
+          fbLbl:'Kurýer Teklip we Şikaýat', fbPh:'Teklibiňizi ýa-da dükanda garaşma meselesini ýazyň...', fbBtn:'Iber',
+          errLbl:'Tehniki Ýalňyşlyk Ýazgysy', errEmpty:'Ýalňyşlyk ýok.', diagBtn:'Goldaw Paketini Iber', close:'Ýap', save:'Ýatda sakla',
+          profTitle:'Kurýer Profili (Admin)', mgrPhoneLbl:'Ýolbaşçy Telefony (SMS Hasabat)',
+          returnHubLbl:'Esasy Garaşma Nokady (Sebit)', dedicatedLbl:'Ýörite Dükan Kurýeri (Islege görä)', dedicatedPh:'Boş = bütin şäher',
+          calcTitle:'Gaýtargy we Kassa Hasaplaýjy', banknoteLbl:'Müşderiniň beren puly', givenPh:'Beren möçberi (m.)',
+          calcTot:'Sargyt Bahasy', calcChg:'Beriljek Gaýtargy', splitCash:'Alnan Nagt (m.)', splitCard:'Kart / Gapjyk (m.)',
+          cashTip:'Gapyda Çaýpuly (m.)', storePaid:'Dükana Öňünden Tölendi (m.)',
+          smsTitle:'Çalt SMS Habary',
+          smsTpls:[
+            'Salam, men Sarga kurýeri. Sargydyňyz bilen ýoldadyryn, takmynan 5 minutdan gapyda bolaryn.',
+            'Salam, Sarga kurýeri gapyda garaşýaryn. Mümkün bolsa kabul edip bilersiňiz.',
+            'Salam, sargydyňyzy islegiňiz boýunça gapyda goýdum. Işdäňiz açyk bolsun!'
+          ],
+          issTitle:'Mesele Habar Ber', issNoteLbl:'Goşmaça Düşündiriş', issNotePh:'Jikme-jik ýazyň...', issSend:'Habary Iber',
+          issReasons:['Müşderi telefona jogap bermeýär','Salgy nädogry ýa-da tapylmady','Dükan sargydy entek taýýarlamady','Töleg / POS meselesi'],
+          passTitle:'Sargydy Geçir', passConfirm:'Geçir we Gizle',
+          passReasons:['Örän uzak / ters ugur','Ulaga sygmaýar','Mola / başagaý','Dükan köp garaşdyrýar'],
+          pinTitle:'4 Sanly Gowşuryş Kody (PIN)', pinDesc:'Ýokary bahaly ýa-da töwekgelçilikli sargyt! Müşderidäki 4 sanly kody giriziň.',
+          pinLbl:'Müşderiniň PIN Kody', pinBtn:'Tassykla we Gowşur', pinErr:'PIN kody nädogry!',
+          sosTitle:'Gyssagly Ýagdaý (SOS) & Paketi Tabşyr',
+          sosDesc:'Tassyklasaňyz işjeň paketleriňiz gyssagly umumy nobata gaýtarylar, ýeriňiz Admin-e iberiler we Mola açylar.',
+          sosReasons:['Motor / Ulag Döwüldi','Heläkçilik ýa-da Saglyk','Teker Ýaryldy','Ýangyç / Zarýad Gutardy'],
+          sosNoteLbl:'Gysgaça Bellik', sosNotePh:'Ýerleşýän köçäňiz...', sosBtn:'GYSSAGLY TABŞYR & SOS',
+          sosDone:'SOS iberildi we paketler Admin-e tabşyryldy!',
+          bldgTitle:'Bina / Jaý Belligi', bldgLbl:'Beýleki kurýerler üçin giriş we ýol belligi', bldgPh:'Mysal: 6-njy kwartal 14-nji jaý yzky gapy',
+          shiftTitle:'Smena Soňy Kassa Hasabaty', mgrPinLbl:'Ýolbaşçy Tassyk Kody (Zimmeti nol edýär)',
+          resetBtn:'Nol Et', copyBtn:'Göçür', smsShiftBtn:'Ýolbaşça SMS',
+          shCourier:'Kurýer', shDone:'Eltilen Paket', shCash:'Müşderiden Alnan Nagt', shStorePaid:'Dükana Öňünden Tölendi',
+          shTipEarn:'Çaýpuly / Gazanç', shNet:'Jemi Zimmet', shBadPin:'Ýolbaşçy kody nädogry!',
+          pwaTitle:'Baş Ekrana Goş',
+          pwaIos:'<b>iPhone (Safari)</b><div style="font-size:12px;color:var(--ink2);">1. Aşakdaky <b>Paýlaş</b> nyşanyna basyň.<br/>2. <b>Baş Ekrana Goş</b> saýlaň.</div>',
+          pwaAnd:'<b>Android (Chrome)</b><div style="font-size:12px;color:var(--ink2);">1. Ýokarky <b>üç nokat (⋮)</b> menýusyna basyň.<br/>2. <b>Programmany Gurna</b> saýlaň.</div>',
+          pwaNow:'Häzir Gurna',
+          mapTitle:'Janly Karta', mapPack:'Oflaýn Paket', rtOn:'Gaýdyşly: Açyk', rtOff:'Göni Rota',
+          dlMap:'Kartany Ýükle', centerMe:'Ýerim', lowMapTitle:'Trafik Tygşytlama Açyk',
+          lowMapSub:'Pes internetde Google/Yandex ýa-da sebit düwmelerini ulanyň.',
+          netStrip:'Internet kesildi — {n} amal nobatda, baglanyşanda iberiler.',
+          updReady:'Täze wersiýa taýýar', updBtn:'Täzele',
+          chkId:'+18 Ýaş / Şahsyýetnamasy Barlandy', chkDep:'Boş Damajana / Depozit Alyndy',
+          tClaimed:'Sargyt kabul edildi — Dükana gidiň', tPicked:'Paket alyndy — Müşderä ýola çykyldy', tDelivered:'Sargyt gowşuryldy',
+          tNewReady:'Täze taýýar sargyt geldi', tSynced:'Oflaýn amallar ugradyldy', tSaved:'Ýatda saklandy',
+          tPassed:'Sargyt geçirildi', tPinFixed:'Gapy GPS nokady ýatda saklandy', tBldgSaved:'Bina belligi ähli kurýerlere paýlaşyldy',
+          tNeedId:'+18 Şahsyýetnama barlagyny belläň', tNeedDep:'Boş Damajana / Depozit bellik goýuň',
+          tBreakOn:'Mola başlandy', tBreakOff:'Täzeden işde'
+        },
+        ru: {
+          appName:'Sarga Курьер', authSub:'Вход для зарегистрированных курьеров', authPhone:'Зарегистрированный телефон', authPin:'PIN-код курьера',
+          authHint:'Войдите по телефону из Админ-панели и вашему PIN (если не задан — последние 4 цифры телефона).',
+          authBtn:'Войти', authNotFound:'Этот номер не найден в списке курьеров Админ-панели.', authSuspended:'Ваш аккаунт приостановлен Администратором.',
+          authBadPin:'Неверный PIN-код.', authWait:'Проверка...', logout:'Выйти',
+          online:'На линии', pause:'Пауза', vehNames:{ Motor:'Мото', Araba:'Авто', Bisiklet:'Вело' },
+          cap:'Заказы', delivSub:'дост.', netCash:'Касса', earn:'Доход', tipSub:'Чаевые', cashPaidPref:'Аванс',
+          route:'Маршрут', tabReady:'Готовы', tabWay:'Активные', tabMap:'Карта', tabDone:'Доставлено',
+          tReady:'Готовые заказы', tWay:'Мои активные заказы', tDone:'Доставлено сегодня',
+          empty:'В этом разделе заказов нет.',
+          claimBtn:'Взять заказ — Еду в магазин', pickupBtn:'Забрал пакет — Еду к клиенту', deliverBtn:'Доставлено', doneTag:'Доставка завершена',
+          stage1:'Этап 1: Еду в магазин', stage2:'Этап 2: Еду к клиенту',
+          arrivedStore:'Прибыл в магазин', waitingStore:'Ожидание в магазине', pickedBtn:'Забрал заказ',
+          passBtn:'Пропустить', calcBtn:'Сдача', smsBtn:'SMS', issueBtn:'Проблема', bldgBtn:'Заметка дома',
+          photoAdd:'Фото бесконтактной доставки', photoOk:'Фото добавлено', photoRenew:'Заменить',
+          pickupTag:'Забор', dropTag:'Доставка', itemsTitle:'Состав заказа', itemsRetHint:'Снимите галку для возврата',
+          posReq:'Нужен POS', cashLbl:'Наличные', trusted:'Проверен', caution:'Внимание', carReq:'Нужно Авто',
+          fragile:'Хрупкое/жидкость', bakery:'Не переворачивать', noBell:'Не звонить в дверь', contactless:'Оставить у двери', recipient:'Получатель',
+          pinReqBadge:'Нужен PIN (4 цифры)', sancPref:'Ограничение',
+          sancKinds:{ phone_confirm:'Подтверждение по звонку', cash_cap:'Лимит наличных', temp_pause:'Временная пауза', wallet_only:'Только кошелёк' },
+          bldgMemLbl:'Заметка по дому',
+          carBlockMsg:'По правилам веса/объёма этот заказ только для Авто-курьера.',
+          capFullMsg:'Лимит заказов для транспорта заполнен', suspBanner:'АККАУНТ ПРИОСТАНОВЛЕН — Вы не можете брать новые заказы.',
+          offerNearest:'Ближайший заказ', offerAccept:'Принять', nextTask:'Следующий заказ', nextEta:'До доставки ~',
+          batchSame:'По пути +1 заказ', batchChain:'Рядом +1 магазин',
+          toolsTitle:'Настройки и инструменты', gpsOn:'GPS Вкл', gpsOff:'Живой GPS', wakeLbl:'Не гасить экран',
+          soundLbl:'Звук уведомлений', gloveLbl:'Режим перчаток', nightLbl:'Ночное вождение', darkLbl:'Тёмная тема', lightLbl:'Светлая тема',
+          langTile:'Язык / Language', sosMenu:'SOS — Авария / Передать заказы', shiftMenu:'Итоги смены и сдача кассы',
+          profMenu:'Профиль курьера и район', pwaMenu:'На экран Домой (iOS / Android)',
+          netQueue:'Сеть и очередь', onlineTxt:'Онлайн', offTxt:'Офлайн', pendingTxt:'в очереди',
+          breakTotal:'Пауза за сегодня', lowDataLbl:'Экономия трафика', offMapLbl:'Офлайн карта',
+          autoTxt:'Авто', onTxt:'Вкл', offStateTxt:'Выкл', notDlTxt:'Не скачана', readyTxt:'Готова',
+          fbLbl:'Обратная связь курьера', fbPh:'Напишите предложение или проблему с ожиданием...', fbBtn:'Отправить отзыв',
+          errLbl:'Журнал ошибок', errEmpty:'Ошибок нет.', diagBtn:'Отправить диагностику', close:'Закрыть', save:'Сохранить',
+          profTitle:'Профиль курьера (из Админ)', mgrPhoneLbl:'Телефон менеджера (SMS итог смены)',
+          returnHubLbl:'Базовая точка возврата (район)', dedicatedLbl:'Курьер конкретного магазина (опц.)', dedicatedPh:'Пусто = весь город',
+          calcTitle:'Калькулятор сдачи и кассы', banknoteLbl:'Купюра клиента', givenPh:'Получено (m.)',
+          calcTot:'Сумма заказа', calcChg:'Сдача клиенту', splitCash:'Наличными (m.)', splitCard:'Карта / Кошелёк (m.)',
+          cashTip:'Чаевые наличными (m.)', storePaid:'Оплачено магазину (m.)',
+          smsTitle:'Быстрое SMS клиенту',
+          smsTpls:[
+            'Здравствуйте, я курьер Sarga. Везу ваш заказ, буду у двери примерно через 5 минут.',
+            'Здравствуйте, курьер Sarga у двери. Можете забрать заказ.',
+            'Здравствуйте, оставил ваш заказ у двери как просили. Приятного аппетита!'
+          ],
+          issTitle:'Сообщить о проблеме', issNoteLbl:'Комментарий', issNotePh:'Опишите детали...', issSend:'Отправить',
+          issReasons:['Клиент не отвечает на звонок','Адрес неполный или не найден','Магазин ещё не приготовил заказ','Проблема с оплатой / POS'],
+          passTitle:'Пропустить заказ', passConfirm:'Пропустить и скрыть',
+          passReasons:['Слишком далеко / не по пути','Не помещается в транспорт','Пауза / занят','Магазин долго задерживает'],
+          pinTitle:'Код доставки (4 цифры PIN)', pinDesc:'Крупная сумма или риск-заказ! Введите 4-значный код клиента для закрытия доставки.',
+          pinLbl:'PIN-код клиента', pinBtn:'Подтвердить и доставить', pinErr:'Неверный PIN-код доставки!',
+          sosTitle:'SOS — Экстренная передача заказов',
+          sosDesc:'Активные заказы будут немедленно возвращены в общий пул, ваши координаты и причина отправятся Админу, линия перейдёт в Паузу.',
+          sosReasons:['Поломка мото / авто','ДТП или самочувствие','Прокол колеса','Закончилось топливо / заряд'],
+          sosNoteLbl:'Кратко (опционально)', sosNotePh:'Улица или детали...', sosBtn:'ПЕРЕДАТЬ ЗАКАЗЫ И SOS',
+          sosDone:'SOS отправлен Админу, заказы возвращены в пул!',
+          bldgTitle:'Заметка по дому / подъезду', bldgLbl:'Подсказка входа для всех курьеров', bldgPh:'Напр.: 6-й квартал, дом 14, вход со двора, код 24*',
+          shiftTitle:'Итоги смены и касса', mgrPinLbl:'PIN менеджера (обнуляет кассу после сдачи)',
+          resetBtn:'Сбросить', copyBtn:'Копировать', smsShiftBtn:'SMS менеджеру',
+          shCourier:'Курьер', shDone:'Доставлено заказов', shCash:'Получено наличными', shStorePaid:'Оплачено магазину',
+          shTipEarn:'Чаевые / Доход', shNet:'Итого к сдаче', shBadPin:'Неверный код менеджера!',
+          pwaTitle:'Добавить на главный экран',
+          pwaIos:'<b>iPhone (Safari)</b><div style="font-size:12px;color:var(--ink2);">1. Нажмите <b>Поделиться</b> внизу.<br/>2. Выберите <b>На экран «Домой»</b>.</div>',
+          pwaAnd:'<b>Android (Chrome)</b><div style="font-size:12px;color:var(--ink2);">1. Нажмите <b>три точки (⋮)</b> сверху.<br/>2. Выберите <b>Установить приложение</b>.</div>',
+          pwaNow:'Установить сейчас',
+          mapTitle:'Живая карта', mapPack:'Офлайн пакет', rtOn:'С возвратом: Вкл', rtOff:'Прямой маршрут',
+          dlMap:'Скачать карту', centerMe:'Где я', lowMapTitle:'Экономия трафика включена',
+          lowMapSub:'При медленной сети используйте Google/Yandex или кнопки районов.',
+          netStrip:'Нет интернета — {n} действий в очереди, отправятся при подключении.',
+          updReady:'Доступна новая версия', updBtn:'Обновить',
+          chkId:'Проверка возраста 18+ выполнена', chkDep:'Пустая бутыль / депозит получены',
+          tClaimed:'Заказ принят — направляйтесь в магазин', tPicked:'Заказ забран — едем к клиенту', tDelivered:'Доставка завершена',
+          tNewReady:'Новый готовый заказ в пуле', tSynced:'Офлайн-действия синхронизированы', tSaved:'Сохранено',
+          tPassed:'Заказ пропущен', tPinFixed:'Точка двери сохранена и отправлена Админу', tBldgSaved:'Заметка по дому доступна всем курьерам',
+          tNeedId:'Отметьте проверку возраста 18+', tNeedDep:'Отметьте получение пустой бутыли / депозита',
+          tBreakOn:'Пауза начата — таймер запущен', tBreakOff:'Вы снова на линии'
+        }
+      };
+
+      const loadJSON = (k, f) => { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : f; } catch { return f; } };
+      const saveJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+      const state = {
+        lang: localStorage.getItem(K.LANG) || 'tr',
+        dark: localStorage.getItem(K.DARK) === '1',
+        gloveMode: localStorage.getItem(K.GLOVE) === '1',
+        sound: localStorage.getItem(K.SOUND) !== '0',
+        avail: true,
+        profile: loadJSON(K.PROF, null), // { id, name, phone, vehicle, city, zone, maxCap, active, mgrPhone, returnHubIdx, dedicatedStore, authOk }
+        claimedCodes: loadJSON(K.CLAIMED, []),
+        stages: loadJSON(K.STAGES, {}),        // code -> { stage:'to_store'|'to_cust', claimedAt, arrivedAt, pickedUpAt }
+        passedCodes: loadJSON(K.PASSED, {}),   // code -> { reason, ts }
+        breakLog: loadJSON(K.BREAK_LOG, { day: new Date().toISOString().slice(0,10), totalMin: 0, startTs: 0, rejects: 0 }),
+        bldgNotes: loadJSON(K.BLDG_NOTES, {}), // normAddr -> { text, by, ts }
+        photos: loadJSON(K.PHOTOS, {}),
+        adjustments: loadJSON(K.ADJUST, {}),
+        waitStartTs: loadJSON(K.WAIT_TS, {}),
+        checkedItems: loadJSON(K.CHECKED, {}),
+        fixedPins: loadJSON(K.PINS_FIX, {}),
+        syncQueue: loadJSON(K.QUEUE, []),
+        errLog: loadJSON(K.ERRLOG, []),
+        lowDataPref: localStorage.getItem(K.LOWDATA) || 'auto',
+        shiftZeroAt: Number(localStorage.getItem(K.SHIFT_ZERO_AT) || 0),
+        gpsLive: false, gpsWatchId: null, lastGpsPush: 0,
+        curLat: 39.5108, curLng: 54.3671,
+        wakeLock: null, wakeWanted: false,
+        tab: 'ready',
+        orders: loadJSON(K.CACHE, []),
+        blacklist: loadJSON(K.BLACKLIST, []),
+        seenReady: new Set(),
+        initialLoaded: false,
+        offerCode: '', offerExpiresAt: 0,
+        latencyMs: null,
+        swWaiting: null,
+        deferredPwa: null,
+        activeCalcCode: '',
+        activeSmsPhone: '',
+        activeIssueCode: '', selectedIssueReason: '',
+        activePassCode: '', selectedPassReason: '',
+        activePinCode: '',
+        activeBldgCode: '',
+        selectedSosReason: '',
+        activePhotoCode: ''
+      };
+
+      // Reset daily break counter on new day
+      const todayKey = new Date().toISOString().slice(0, 10);
+      if (!state.breakLog || state.breakLog.day !== todayKey) {
+        state.breakLog = { day: todayKey, totalMin: 0, startTs: 0, rejects: 0 };
+        saveJSON(K.BREAK_LOG, state.breakLog);
+      }
+
+      if (state.dark) document.body.classList.add('dark');
+      if (state.gloveMode) document.body.classList.add('glove-mode');
+
+      const $ = id => document.getElementById(id);
+      const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+      const cleanPhone = p => String(p || '').replace(/[^\d]/g, '');
+      const tx = k => (L10N[state.lang] && L10N[state.lang][k] !== undefined) ? L10N[state.lang][k] : L10N.tr[k];
+      const fmt = v => Number(v || 0).toLocaleString(state.lang === 'ru' ? 'ru-RU' : 'tr-TR', { maximumFractionDigits: 2 }) + ' ' + CONFIG.currency;
+
+      function getBridgeCfg(key, fallback) {
+        if (window.SARGA_BRIDGE && typeof window.SARGA_BRIDGE.getConfig === 'function') {
+          const v = window.SARGA_BRIDGE.getConfig(key);
+          if (v !== undefined && v !== null) return v;
+        }
+        return fallback;
+      }
+
+      function getDistricts(cityOnly) {
+        const merged = [], seen = new Set();
+        const adminCities = getBridgeCfg('districts_cfg', null);
+        const myCity = (state.profile && state.profile.city) || CONFIG.DEFAULT_CITY;
+        const myLow = String(myCity).toLowerCase();
+        if (adminCities && typeof adminCities === 'object') {
+          Object.keys(adminCities).forEach(cn => {
+            if (cityOnly !== false && cn.toLowerCase() !== myLow) return;
+            if (!Array.isArray(adminCities[cn])) return;
+            adminCities[cn].forEach(d => {
+              const k = (cn + '|' + d.name).toLowerCase();
+              if (!seen.has(k)) { seen.add(k); merged.push({ city: cn, name: d.name, lat: Number(d.lat || 39.5108), lng: Number(d.lng || 54.3671) }); }
+            });
+          });
+        }
+        BASE_DISTRICTS.forEach(d => {
+          if (cityOnly !== false && d.city.toLowerCase() !== myLow) return;
+          const k = (d.city + '|' + d.name).toLowerCase();
+          if (!seen.has(k)) { seen.add(k); merged.push(d); }
+        });
+        if (!merged.length && cityOnly !== false) return getDistricts(false);
+        return merged;
+      }
+
+      function getVehCap() {
+        if (state.profile && Number(state.profile.maxCap) > 0) return Number(state.profile.maxCap);
+        const v = String(state.profile?.vehicle || 'Motor').toLowerCase();
+        if (/araba|car|oto|awto|авто/.test(v)) return 6;
+        if (/bisiklet|tigir|вело/.test(v)) return 2;
+        return 3;
+      }
+      function isCarVehicle() {
+        return /araba|car|oto|awto|авто/i.test(String(state.profile?.vehicle || ''));
+      }
+      function getVehDisplay() {
+        const v = String(state.profile?.vehicle || 'Motor');
+        const map = tx('vehNames') || {};
+        if (/araba|car|oto|awto|авто/i.test(v)) return map.Araba || 'Araba';
+        if (/bisiklet|tigir|вело/i.test(v)) return map.Bisiklet || 'Bisiklet';
+        return map.Motor || 'Motor';
+      }
+
+      const DEV_SKIP_LOGIN = true; // Canlıya geçerken false yapın
+      const DEFAULT_DEV_COURIER = { id:'cr_dev', name:'Test Kurye', phone:'+993 65 12 34 56', vehicle:'Motor', city:'Balkanabat', zone:'Merkez (1–6. Kvartal)', maxCap:3, active:true, mgrPhone:'', returnHubIdx:0, dedicatedStore:'', authOk:true };
+
+      function isAuthenticated() {
+        if (DEV_SKIP_LOGIN) {
+          if (!state.profile || !state.profile.authOk || !state.profile.name || !state.profile.phone) {
+            state.profile = { ...DEFAULT_DEV_COURIER, ...(state.profile || {}), authOk: true };
+            if (!state.profile.name) state.profile.name = DEFAULT_DEV_COURIER.name;
+            if (!state.profile.phone) state.profile.phone = DEFAULT_DEV_COURIER.phone;
+          }
+          return true;
+        }
+        return !!(state.profile && state.profile.authOk && state.profile.phone && state.profile.name);
+      }
+      function isCourierSuspended() {
+        return !!(state.profile && state.profile.active === false);
+      }
+
+      function logError(ctx, err) {
+        const msg = '[' + new Date().toLocaleTimeString() + '] ' + ctx + ': ' + (err?.message || String(err));
+        state.errLog = [msg, ...state.errLog].slice(0, 25);
+        saveJSON(K.ERRLOG, state.errLog);
+      }
+      window.addEventListener('error', e => logError('JS', e.message));
+
+      function isLowData() {
+        if (state.lowDataPref === 'on') return true;
+        if (state.lowDataPref === 'off') return false;
+        return !!(navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType || '')));
+      }
+
+      let toastTimer;
+      function toast(m) {
+        const el = $('toast'); el.textContent = m; el.classList.add('show');
+        clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      function openNativeSms(phone, bodyText) {
+        const ph = String(phone || '').replace(/[^\d+]/g, '');
+        const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent);
+        const sep = isIos ? '&' : '?';
+        window.location.href = 'sms:' + ph + sep + 'body=' + encodeURIComponent(bodyText || '');
+      }
+
+      function normAddressKey(addr) {
+        return String(addr || '').toLowerCase().replace(/[^a-z0-9çğıöşüýňžäа-яё]+/gi, ' ').trim().slice(0, 42);
+      }
+
+      function computeOrderDeliveryPin(code) {
+        const s = String(code || '0000');
+        let h = 5381;
+        for (let i = 0; i < s.length; i++) h = ((h << 5) + h) ^ s.charCodeAt(i);
+        return String(1000 + (Math.abs(h) % 9000));
+      }
+
+      function haversineKm(lat1, lng1, lat2, lng2) {
+        if (!lat1 || !lng1 || !lat2 || !lng2) return null;
+        const R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLng = (lng2 - lng1) * Math.PI / 180;
+        const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
+        return +(2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))).toFixed(2);
+      }
+
+      function matchDistrictText(addr, distName) {
+        const low = String(addr || '').toLowerCase(), dn = String(distName || '').toLowerCase();
+        if (!low || !dn) return false;
+        if (low.includes(dn)) return true;
+        const rng = dn.match(/(\d+)\s*[–\-]\s*(\d+)/);
+        if (rng) {
+          const lo = Number(rng[1]), hi = Number(rng[2]);
+          const nums = low.match(/\d+/g) || [];
+          if (nums.some(n => { const v = Number(n); return v >= lo && v <= hi; })) return true;
+        }
+        const words = dn.replace(/[^a-zçğıöşüýňžä0-9\s]/gi, ' ').split(/\s+/).filter(w => w.length >= 4 && w !== 'kvartal' && w !== 'yolu' && w !== 'merkez');
+        return words.some(w => low.includes(w));
+      }
+
+      function resolveCoordsOffline(address, lat, lng, code) {
+        if (code && state.fixedPins[code]) return state.fixedPins[code];
+        const low = String(address || '').toLowerCase();
+        // 1. Check Admin Kara Nokta (pin_blacklist) shared fixed pins
+        const adminPins = getBridgeCfg('pin_blacklist', []);
+        if (Array.isArray(adminPins) && low) {
+          const hit = adminPins.find(p => p && p.label && p.lat && p.lng && (low.includes(String(p.label).toLowerCase().slice(0, 14)) || String(p.label).toLowerCase().includes(low.slice(0, 14))));
+          if (hit) return { lat: Number(hit.lat), lng: Number(hit.lng), fromBlackspot: true };
+        }
+        if (lat && lng && (Number(lat) !== 0 || Number(lng) !== 0)) return { lat: Number(lat), lng: Number(lng) };
+        const dists = getDistricts();
+        for (const d of dists) {
+          if (matchDistrictText(address, d.name)) return { lat: d.lat, lng: d.lng, approx: true };
+        }
+        return { lat: dists[0].lat, lng: dists[0].lng, approx: true };
+      }
+
+      function getSanctionForOrder(o) {
+        if (window.SARGA_BRIDGE && typeof window.SARGA_BRIDGE.getCustomerSanction === 'function') {
+          return window.SARGA_BRIDGE.getCustomerSanction(o.customerPhone);
+        }
+        return null;
+      }
+
+      function inspectOrderItems(o) {
+        const items = o.items || [];
+        let isFragile = false, isBakery = false, isHeavy = false, hasDeposit = Number(o.depositFee || 0) > 0, needsId = false;
+        let jugCount = 0, totalKg = 0;
+        const reFrag = /çorba|sulu|cam|şişe|barda|içecek|kola|ayran|su\b|suw\b/;
+        const reBake = /pasta|tort|tandyr|tandır|somsa|börek|çörek|baklava/;
+        const reJug  = /19\s*l|damacana/;
+        const reKg   = /(\d+(?:[.,]\d+)?)\s*kg/;
+        const reHvy  = /boya|çimento|alçı|nalbur/;
+        const reAge  = /\+18|kimlik|enerji|tütün|alkol/;
+
+        items.forEach(it => {
+          const txt = ((it.title || '') + ' ' + (it.unit || '')).toLowerCase();
+          const q = Number(it.qty || 1);
+          if (reFrag.test(txt)) isFragile = true;
+          if (reBake.test(txt)) isBakery = true;
+          if (reJug.test(txt)) { jugCount += q; totalKg += q * 19; hasDeposit = true; isHeavy = true; }
+          const mKg = txt.match(reKg);
+          if (mKg) { const kg = parseFloat(mKg[1].replace(',', '.')) * q; totalKg += kg; if (kg >= 15) isHeavy = true; }
+          if (reHvy.test(txt)) isHeavy = true;
+          if (reAge.test(txt)) needsId = true;
+        });
+
+        // Admin vehicle rule integration via sarga-bridge
+        let ruleVeh = null;
+        if (window.SARGA_BRIDGE && typeof window.SARGA_BRIDGE.getVehicleRuleForCart === 'function') {
+          ruleVeh = window.SARGA_BRIDGE.getVehicleRuleForCart(items);
+        }
+        const requiresCar = !!(o.requiresCar || isHeavy || (ruleVeh && /araba|car/i.test(ruleVeh)));
+        const diffRecipient = !!(o.recipientName && o.customerName && o.recipientName.trim().toLowerCase() !== o.customerName.trim().toLowerCase());
+        const isBlacklisted = state.blacklist.some(b => cleanPhone(b.phone) && cleanPhone(b.phone) === cleanPhone(o.customerPhone));
+        const sanction = getSanctionForOrder(o);
+        const isTrusted = !isBlacklisted && !sanction && (Number(o.customerOrdersCount || 0) >= 2 || /doğrulanmış|vip/i.test(o.note || ''));
+        const netTot = calcNetTotal(o);
+        const needsDeliveryPin = !!((o.payMethod !== 'card' && netTot >= CONFIG.HIGH_VALUE_PIN_LIMIT) || sanction || isBlacklisted);
+        return { isFragile, isBakery, isHeavy, requiresCar, jugCount, totalKg: Math.round(totalKg), hasDeposit, needsId, diffRecipient, isBlacklisted, sanction, isTrusted, needsDeliveryPin };
+      }
+
+      function calcNetTotal(o) {
+        const adj = state.adjustments[o.code] || {};
+        const retIds = adj.returnedIds || [];
+        let deducted = 0;
+        (o.items || []).forEach((it, i) => {
+          const key = it.id || String(i);
+          if (retIds.includes(key)) deducted += Number(it.price || 0) * Number(it.qty || 1);
+        });
+        return Math.max(0, Number(o.total || 0) - deducted);
+      }
+
+      function calcOrderCash(o) {
+        const net = calcNetTotal(o);
+        const adj = state.adjustments[o.code] || {};
+        if (adj.splitCash !== undefined && adj.splitCash !== '') return Math.max(0, Number(adj.splitCash));
+        return o.payMethod === 'card' ? 0 : net;
+      }
+
+      function calcCourierEarning(o) {
+        const pr = getBridgeCfg('pricing', {}) || {};
+        const base = Number(pr.courierBaseFee || 0) > 0 ? Number(pr.courierBaseFee) : (Number(o.deliveryFee || 0) > 0 ? Number(o.deliveryFee) : 8);
+        const cmsPro = getBridgeCfg('cms_pro', {}) || {};
+        const isRain = !!(cmsPro.weatherPromo && cmsPro.weatherPromo.enabled && cmsPro.weatherPromo.mode === 'rain');
+        const rainBonus = isRain ? Number(pr.courierRainBonus || 0) : 0;
+        return base + rainBonus;
+      }
+
+      function getShiftResetPin() {
+        const pr = getBridgeCfg('pricing', {}) || {};
+        const sc = getBridgeCfg('sec_cfg', {}) || {};
+        return String(pr.shiftResetPin || sc.shiftResetPin || '1453');
+      }
+
+      function calcEtaMinutes(o) {
+        const km = haversineKm(state.curLat, state.curLng, o.resolvedLat, o.resolvedLng);
+        if (km === null) return 10;
+        const speedKmh = /bisiklet|tigir/i.test(state.profile?.vehicle || '') ? 15 : (isCarVehicle() ? 26 : 30);
+        return Math.max(1, Math.round((km / speedKmh) * 60 + 2));
+      }
+
+      let audioCtx = null;
+      function unlockAudio() {
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+        } catch {}
+      }
+      document.addEventListener('pointerdown', unlockAudio, { once: true, passive: true });
+
+      function playAlertChime() {
+        if (!state.sound) return;
+        try { if (navigator.vibrate) navigator.vibrate([180, 90, 180]); } catch {}
+        try {
+          unlockAudio();
+          if (!audioCtx) return;
+          const now = audioCtx.currentTime;
+          [880, 1174.66].forEach((freq, i) => {
+            const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.14);
+            gain.gain.setValueAtTime(0.001, now + i * 0.14);
+            gain.gain.exponentialRampToValueAtTime(0.18, now + i * 0.14 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.24);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(now + i * 0.14); osc.stop(now + i * 0.14 + 0.26);
+          });
+        } catch {}
+      }
+
+      async function requestWakeLock() {
+        if (!('wakeLock' in navigator)) { state.wakeWanted = false; renderControls(); return; }
+        try {
+          state.wakeLock = await navigator.wakeLock.request('screen');
+          state.wakeLock.addEventListener('release', () => { state.wakeLock = null; if (!state.wakeWanted) renderControls(); });
+          renderControls();
+        } catch { state.wakeWanted = false; renderControls(); }
+      }
+      async function toggleWakeLock() {
+        if (state.wakeWanted) {
+          state.wakeWanted = false;
+          try { if (state.wakeLock) await state.wakeLock.release(); } catch {}
+          state.wakeLock = null; renderControls();
+        } else {
+          state.wakeWanted = true; await requestWakeLock();
+        }
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && state.wakeWanted && !state.wakeLock) requestWakeLock();
+      });
+
+      function compressPhoto(file) {
+        return new Promise(res => {
+          const img = new Image(), url = URL.createObjectURL(file);
+          img.onload = () => {
+            URL.revokeObjectURL(url);
+            const maxDim = isLowData() ? 640 : 900;
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              const r = Math.min(maxDim / w, maxDim / h);
+              w = Math.round(w * r); h = Math.round(h * r);
+            }
+            const c = document.createElement('canvas'); c.width = w; c.height = h;
+            c.getContext('2d').drawImage(img, 0, 0, w, h);
+            res(c.toDataURL('image/webp', isLowData() ? 0.62 : 0.74));
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(url);
+            const r = new FileReader(); r.onload = e => res(e.target.result); r.readAsDataURL(file);
+          };
+          img.src = url;
+        });
+      }
+
+      const syncBc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('sahermarket_studio_sync') : null;
+      let sb = null, sbPromise = null;
+      function ensureSupabase() {
+        if (sb) return Promise.resolve(sb);
+        if (!navigator.onLine) return Promise.resolve(null);
+        if (window.supabase) {
+          sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+          startRealtime();
+          return Promise.resolve(sb);
+        }
+        if (sbPromise) return sbPromise;
+        sbPromise = new Promise(resolve => {
+          const s = document.createElement('script');
+          s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js';
+          s.crossOrigin = 'anonymous'; s.async = true;
+          s.onload = () => {
+            if (window.supabase && !sb) {
+              sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+              startRealtime();
+            }
+            resolve(sb);
+          };
+          s.onerror = e => { logError('SupabaseCDN', e); resolve(null); };
+          document.head.appendChild(s);
+          setTimeout(() => resolve(sb), 7000);
+        });
+        return sbPromise;
+      }
+
+      function startRealtime() {
+        if (!sb || window.__kuryeRt || isLowData()) return;
+        window.__kuryeRt = true;
+        try {
+          sb.channel('sarga_courier_live_v5')
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, () => { if (isAuthenticated()) loadOrders(); })
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'couriers' }, () => { if (isAuthenticated()) refreshMyCourierStatus(); })
+            .subscribe();
+        } catch (e) { logError('Realtime', e); }
+      }
+
+      // ===== ADMIN-REGISTERED COURIER AUTH =====
+      async function fetchRegisteredCouriers() {
+        let list = [];
+        const client = await ensureSupabase();
+        if (client && navigator.onLine) {
+          try {
+            const { data } = await client.from('couriers').select('*').limit(200);
+            if (Array.isArray(data) && data.length) list = data;
+          } catch {}
+        }
+        const cfgCrs = getBridgeCfg('couriers_cfg', null);
+        if (Array.isArray(cfgCrs) && cfgCrs.length) {
+          const seen = new Set(list.map(x => cleanPhone(x.phone)));
+          cfgCrs.forEach(c => { if (cleanPhone(c.phone) && !seen.has(cleanPhone(c.phone))) list.push(c); });
+        }
+        const locCrs = loadJSON(K.HQ_COURIERS, []);
+        if (Array.isArray(locCrs) && locCrs.length) {
+          const seen = new Set(list.map(x => cleanPhone(x.phone)));
+          locCrs.forEach(c => { if (cleanPhone(c.phone) && !seen.has(cleanPhone(c.phone))) list.push(c); });
+        }
+        return list;
+      }
+
+      async function verifyCourierLogin(phoneRaw, pinRaw) {
+        const ph = cleanPhone(phoneRaw), pin = String(pinRaw || '').trim();
+        if (ph.length < 6) return { ok: false, err: tx('authNotFound') };
+        const list = await fetchRegisteredCouriers();
+        const match = list.find(c => {
+          const cp = cleanPhone(c.phone);
+          return cp && (cp === ph || cp.endsWith(ph.slice(-8)) || ph.endsWith(cp.slice(-8)));
+        });
+        if (!match) return { ok: false, err: tx('authNotFound') };
+        if (match.active === false) return { ok: false, err: tx('authSuspended') };
+        const expectedPin = String(match.pin || match.pass || match.password || cleanPhone(match.phone).slice(-4));
+        if (pin !== expectedPin) return { ok: false, err: tx('authBadPin') };
+        return {
+          ok: true,
+          courier: {
+            id: match.id || ('cr_' + ph),
+            name: match.name || 'Kurye',
+            phone: match.phone || phoneRaw.trim(),
+            vehicle: match.vehicle || 'Motor',
+            city: match.city || CONFIG.DEFAULT_CITY,
+            zone: match.zone || 'Merkez (1–6. Kvartal)',
+            maxCap: Number(match.max_packages || match.maxCap || 3),
+            active: match.active !== false,
+            mgrPhone: (state.profile && state.profile.mgrPhone) || '',
+            returnHubIdx: (state.profile && state.profile.returnHubIdx) || 0,
+            dedicatedStore: (state.profile && state.profile.dedicatedStore) || '',
+            authOk: true
+          }
+        };
+      }
+
+      async function refreshMyCourierStatus() {
+        if (!isAuthenticated()) return;
+        const list = await fetchRegisteredCouriers();
+        const myPh = cleanPhone(state.profile.phone);
+        const hit = list.find(c => cleanPhone(c.phone) === myPh || String(c.id) === String(state.profile.id));
+        if (!hit) return;
+        const wasActive = state.profile.active !== false;
+        state.profile.active = hit.active !== false;
+        if (hit.name) state.profile.name = hit.name;
+        if (hit.vehicle) state.profile.vehicle = hit.vehicle;
+        if (hit.city) state.profile.city = hit.city;
+        if (hit.zone) state.profile.zone = hit.zone;
+        if (hit.max_packages || hit.maxCap) state.profile.maxCap = Number(hit.max_packages || hit.maxCap);
+        saveJSON(K.PROF, state.profile);
+        if (wasActive && state.profile.active === false) {
+          state.avail = false;
+          toast(tx('authSuspended'));
+        }
+        render();
+      }
+
+      function enqueueSync(op) {
+        state.syncQueue.push({ id: Date.now() + Math.random(), ts: Date.now(), ...op });
+        saveJSON(K.QUEUE, state.syncQueue);
+        updateNetworkUi();
+      }
+
+      async function flushSyncQueue() {
+        if (!state.syncQueue.length || !navigator.onLine) return;
+        const client = await ensureSupabase();
+        if (!client) return;
+        const rem = [];
+        for (const item of state.syncQueue) {
+          try {
+            if (item.table === 'orders_update') {
+              const r = await client.from('orders').update(item.payload).eq('code', item.code);
+              if (r && r.error && item.fallbackPayload) {
+                await client.from('orders').update(item.fallbackPayload).eq('code', item.code);
+              }
+            } else if (item.table === 'support_tickets') {
+              await client.from('support_tickets').insert([item.payload]);
+            }
+          } catch (e) {
+            logError('QueueFlush', e);
+            rem.push(item);
+          }
+        }
+        state.syncQueue = rem;
+        saveJSON(K.QUEUE, state.syncQueue);
+        updateNetworkUi();
+        if (!rem.length) toast(tx('tSynced'));
+      }
+
+      function publishBridgeKey(key, val) {
+        if (window.SARGA_BRIDGE && typeof window.SARGA_BRIDGE.publishConfig === 'function') {
+          return window.SARGA_BRIDGE.publishConfig(key, val);
+        }
+        return ensureSupabase().then(c => c ? c.from('sarga_config').upsert([{ key, value: val, updated_at: new Date().toISOString() }]).catch(() => {}) : null);
+      }
+
+      function syncBreakToAdmin() {
+        if (!isAuthenticated()) return;
+        const cid = state.profile.id;
+        const curLiveMin = state.breakLog.startTs ? Math.floor((Date.now() - state.breakLog.startTs) / 60000) : 0;
+        const totalOff = Number(state.breakLog.totalMin || 0) + curLiveMin;
+        ensureSupabase().then(async client => {
+          if (!client || !navigator.onLine) return;
+          try {
+            const { data } = await client.from('sarga_config').select('value').eq('key', 'courier_breaks').maybeSingle();
+            const map = (data && data.value && typeof data.value === 'object') ? data.value : {};
+            map[cid] = { offMin: totalOff, rejects: Number(state.breakLog.rejects || 0), name: state.profile.name, ts: Date.now() };
+            await client.from('sarga_config').upsert([{ key: 'courier_breaks', value: map, updated_at: new Date().toISOString() }]);
+          } catch {}
+        });
+      }
+
+      function recordLifecycleStep(code, step) {
+        const lc = loadJSON('sarga_hq_lifecycle_v4', {});
+        lc[code] = { ...(lc[code] || {}), [step]: Date.now() };
+        saveJSON('sarga_hq_lifecycle_v4', lc);
+      }
+
+      function isToday(ts) {
+        if (!ts) return false;
+        const d = new Date(ts), now = new Date();
+        return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+      }
+
+      function normalizeOrder(r) {
+        const code = r.code;
+        const coords = resolveCoordsOffline(r.address, r.lat, r.lng, code);
+        const sCoords = resolveCoordsOffline(r.store_address || r.storeAddress || r.city || CONFIG.DEFAULT_CITY, r.store_lat || r.storeLat, r.store_lng || r.storeLng, '');
+        return {
+          code,
+          storeId: r.store_id || r.storeId || '',
+          storeName: r.store_name || r.storeName || r.store_id || 'Dükkan',
+          storeAddress: r.store_address || r.storeAddress || (r.city ? (r.city + ' Merkez') : (CONFIG.DEFAULT_CITY + ' Merkez')),
+          storePhone: r.store_phone || r.storePhone || '',
+          storeLat: sCoords.lat,
+          storeLng: sCoords.lng,
+          status: r.status || 'new',
+          orderType: r.order_type || r.orderType || 'delivery',
+          tableNo: r.table_no || r.tableNo || '',
+          createdAt: r.created_at ? new Date(r.created_at).getTime() : Number(r.createdAt || Date.now()),
+          prepReadyAt: r.prep_ready_at || r.prepReadyAt || '',
+          customerName: r.customer_name || r.customerName || 'Müşteri',
+          customerPhone: r.customer_phone || r.customerPhone || '',
+          recipientName: r.recipient_name || r.recipientName || '',
+          address: r.address || '',
+          note: r.note || '',
+          payMethod: r.pay_method || r.pay || 'cash',
+          deliveryFee: Number(r.delivery_fee ?? r.deliveryFee ?? 8),
+          depositFee: Number(r.deposit_fee ?? r.depositFee ?? 0),
+          courierTip: Number(r.courier_tip ?? r.courierTip ?? 0),
+          courierName: r.courier_name || r.courierName || '',
+          courierPhone: r.courier_phone || r.courierPhone || '',
+          deliveryPhoto: r.delivery_photo || r.deliveryPhoto || state.photos[code] || '',
+          deliveryPin: r.delivery_pin || r.deliveryPin || '',
+          contactless: !!(r.contactless),
+          noBell: !!(r.no_bell ?? r.noBell),
+          requiresCar: !!(r.requires_car ?? r.requiresCar),
+          items: Array.isArray(r.items) ? r.items : [],
+          total: Number(r.total || 0),
+          resolvedLat: coords.lat,
+          resolvedLng: coords.lng
+        };
+      }
+
+      function isMyOrder(o) {
+        if (!isAuthenticated()) return false;
+        if (state.claimedCodes.includes(o.code)) return true;
+        const myPh = cleanPhone(state.profile.phone), ordPh = cleanPhone(o.courierPhone);
+        if (ordPh && myPh) return ordPh === myPh;
+        if (o.courierName && state.profile.name) return o.courierName.toLowerCase() === state.profile.name.toLowerCase();
+        return false;
+      }
+
+      function isAssignedToOther(o) {
+        const ordPh = cleanPhone(o.courierPhone), myPh = cleanPhone(state.profile?.phone || '');
+        if (ordPh && myPh && ordPh !== myPh) return true;
+        if (o.courierName && state.profile?.name && o.courierName.toLowerCase() !== state.profile.name.toLowerCase()) return true;
+        return false;
+      }
+
+      function passesDedicatedFilter(o) {
+        const ded = (state.profile?.dedicatedStore || '').trim().toLowerCase();
+        if (!ded) return true;
+        return o.storeId.toLowerCase().includes(ded) || o.storeName.toLowerCase().includes(ded);
+      }
+
+      function loadLocalFallback() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(K.ORDERS) || '[]');
+          const norm = raw.map(normalizeOrder).filter(o => !o.tableNo && o.orderType !== 'dinein' && ['accepted','preparing','onway','delivered'].includes(o.status));
+          return norm.length ? norm : state.orders;
+        } catch { return state.orders; }
+      }
+
+      async function loadOrders() {
+        if (!isAuthenticated()) return;
+        await flushSyncQueue();
+        const client = await ensureSupabase();
+        let nextList = null;
+        if (client && navigator.onLine) {
+          const t0 = performance.now();
+          try {
+            const since = new Date(); since.setHours(0, 0, 0, 0);
+            const [actRes, doneRes, bnRes] = await Promise.all([
+              client.from('orders').select('*').in('status', ['accepted','preparing','onway']).order('created_at', { ascending: true }),
+              client.from('orders').select('*').eq('status', 'delivered').gte('created_at', since.toISOString()).order('created_at', { ascending: false }).limit(80),
+              client.from('sarga_config').select('value').eq('key', 'building_notes').maybeSingle()
+            ]);
+            state.latencyMs = Math.round(performance.now() - t0);
+            if (bnRes && bnRes.data && bnRes.data.value && typeof bnRes.data.value === 'object') {
+              state.bldgNotes = { ...state.bldgNotes, ...bnRes.data.value };
+              saveJSON(K.BLDG_NOTES, state.bldgNotes);
+            }
+            if (actRes.data || doneRes.data) {
+              nextList = [...(actRes.data || []), ...(doneRes.data || [])]
+                .map(normalizeOrder)
+                .filter(o => !o.tableNo && o.orderType !== 'dinein');
+              saveJSON(K.CACHE, nextList);
+            }
+          } catch (e) {
+            state.latencyMs = null;
+            logError('LoadOrders', e);
+          }
+        }
+        state.orders = nextList !== null ? nextList : loadLocalFallback();
+
+        const { ready } = getBuckets();
+        let hasNew = false;
+        ready.forEach(o => {
+          if (state.initialLoaded && !state.seenReady.has(o.code)) hasNew = true;
+          state.seenReady.add(o.code);
+        });
+        state.initialLoaded = true;
+        if (hasNew && state.avail && !isCourierSuspended()) {
+          playAlertChime();
+          toast(tx('tNewReady'));
+        }
+        if (ready.length && state.avail && !isCourierSuspended() && (!state.offerCode || Date.now() > state.offerExpiresAt || !ready.some(x => x.code === state.offerCode))) {
+          const sortedByDist = [...ready].sort((a, b) => (haversineKm(state.curLat, state.curLng, a.storeLat, a.storeLng) || 9) - (haversineKm(state.curLat, state.curLng, b.storeLat, b.storeLng) || 9));
+          state.offerCode = sortedByDist[0].code;
+          state.offerExpiresAt = Date.now() + 30000;
+        }
+        updateNetworkUi();
+        render();
+      }
+
+      function getBuckets() {
+        const ready = state.orders.filter(o =>
+          (o.status === 'preparing' || o.status === 'accepted') &&
+          !isMyOrder(o) && !isAssignedToOther(o) &&
+          !state.passedCodes[o.code] &&
+          passesDedicatedFilter(o)
+        );
+        // Active includes BOTH Stage 1 (claimed & heading to store, status preparing/accepted) AND Stage 2 (picked up, status onway)
+        const onway = state.orders.filter(o =>
+          (o.status === 'onway' || ((o.status === 'preparing' || o.status === 'accepted') && isMyOrder(o))) &&
+          isMyOrder(o)
+        );
+        const done = state.orders.filter(o => o.status === 'delivered' && isToday(o.createdAt) && isMyOrder(o) && o.createdAt >= state.shiftZeroAt);
+        return { ready, onway, done };
+      }
+
+      function isOrderStage2(o) {
+        if (o.status === 'onway') return true;
+        return !!(state.stages[o.code] && state.stages[o.code].stage === 'to_cust');
+      }
+
+      function detectBatchOpportunities(ready, onway) {
+        const batches = [];
+        const activeRef = onway[0] || ready[0];
+        if (!activeRef) return batches;
+        ready.forEach(cand => {
+          if (cand.code === activeRef.code) return;
+          if (cand.storeId && cand.storeId === activeRef.storeId) {
+            batches.push({ order: cand, label: tx('batchSame') + ' • ' + cand.storeName });
+          } else {
+            const distKm = haversineKm(activeRef.storeLat, activeRef.storeLng, cand.storeLat, cand.storeLng);
+            if (distKm !== null && distKm <= 0.3) {
+              batches.push({ order: cand, label: tx('batchChain') + ' (' + Math.round(distKm * 1000) + 'm) • ' + cand.storeName });
+            }
+          }
+        });
+        return batches.slice(0, 2);
+      }
+
+      function updateNetworkUi() {
+        const online = navigator.onLine;
+        $('netStrip').textContent = tx('netStrip').replace('{n}', String(state.syncQueue.length));
+        $('netStrip').classList.toggle('show', !online);
+        $('updText').textContent = tx('updReady');
+        $('applyUpdBtn').textContent = tx('updBtn');
+        const dot = $('netDot');
+        if (dot) {
+          if (!online) dot.className = 'net-dot off';
+          else if (isLowData() || (state.latencyMs && state.latencyMs > 1500)) dot.className = 'net-dot slow';
+          else dot.className = 'net-dot';
+        }
+        if ($('queueDot')) $('queueDot').classList.toggle('show', state.syncQueue.length > 0);
+      }
+
+      function applyStaticI18n() {
+        document.documentElement.lang = state.lang;
+        // Auth screen
+        $('authTitle').textContent = tx('appName');
+        $('authSub').textContent = tx('authSub');
+        $('authLangBtn').textContent = state.lang.toUpperCase();
+        $('lblAuthPhone').textContent = tx('authPhone');
+        $('lblAuthPin').textContent = tx('authPin');
+        $('authHint').textContent = tx('authHint');
+        $('btnAuthSubmit').textContent = tx('authBtn');
+        // Tools & modals
+        $('tlTitle').textContent = tx('toolsTitle');
+        $('lblLangTile').textContent = tx('langTile');
+        $('lblSosMenu').textContent = tx('sosMenu');
+        $('lblShiftMenu').textContent = tx('shiftMenu');
+        $('lblProfMenu').textContent = tx('profMenu');
+        $('lblPwaMenu').textContent = tx('pwaMenu');
+        $('lblNetQueue').textContent = tx('netQueue');
+        $('lblBreakTotal').textContent = tx('breakTotal');
+        $('lblLowData').textContent = tx('lowDataLbl');
+        $('lblOffMap').textContent = tx('offMapLbl');
+        $('lblFbBox').textContent = tx('fbLbl');
+        $('inpFeedback').placeholder = tx('fbPh');
+        $('sendFeedbackBtn').textContent = tx('fbBtn');
+        $('logoutBtn').textContent = tx('logout');
+        $('btnCloseTools').textContent = tx('close');
+        // Profile
+        $('profTitle').textContent = tx('profTitle');
+        $('lblMgrPhone').textContent = tx('mgrPhoneLbl');
+        $('lblReturnHub').textContent = tx('returnHubLbl');
+        $('lblDedicated').textContent = tx('dedicatedLbl');
+        $('inpDedicatedStore').placeholder = tx('dedicatedPh');
+        $('btnCloseProf').textContent = tx('close');
+        $('saveProfBtn').textContent = tx('save');
+        // Calc
+        $('calcTitle').textContent = tx('calcTitle');
+        $('lblBanknote').textContent = tx('banknoteLbl');
+        $('inpCashGiven').placeholder = tx('givenPh');
+        $('lblCalcTot').textContent = tx('calcTot');
+        $('lblCalcChg').textContent = tx('calcChg');
+        $('lblSplitCash').textContent = tx('splitCash');
+        $('lblSplitCard').textContent = tx('splitCard');
+        $('lblCashTip').textContent = tx('cashTip');
+        $('lblStorePaid').textContent = tx('storePaid');
+        $('btnCloseCalc').textContent = tx('close');
+        $('saveCalcBtn').textContent = tx('save');
+        // SMS, Issue, Pass, PIN, SOS, Bldg, Shift, PWA
+        $('smsTitle').textContent = tx('smsTitle');
+        $('btnCloseSms').textContent = tx('close');
+        $('issTitle').textContent = tx('issTitle');
+        $('lblIssNote').textContent = tx('issNoteLbl');
+        $('inpIssNote').placeholder = tx('issNotePh');
+        $('btnCloseIss').textContent = tx('close');
+        $('sendIssBtn').textContent = tx('issSend');
+        $('passTitle').textContent = tx('passTitle');
+        $('btnClosePass').textContent = tx('close');
+        $('confirmPassBtn').textContent = tx('passConfirm');
+        $('pinTitle').textContent = tx('pinTitle');
+        $('pinDesc').textContent = tx('pinDesc');
+        $('lblDelivPin').textContent = tx('pinLbl');
+        $('btnClosePin').textContent = tx('close');
+        $('confirmDelivPinBtn').textContent = tx('pinBtn');
+        $('sosTitle').textContent = tx('sosTitle');
+        $('sosDesc').textContent = tx('sosDesc');
+        $('lblSosNote').textContent = tx('sosNoteLbl');
+        $('inpSosNote').placeholder = tx('sosNotePh');
+        $('btnCloseSos').textContent = tx('close');
+        $('confirmSosBtn').textContent = tx('sosBtn');
+        $('bldgTitle').textContent = tx('bldgTitle');
+        $('lblBldgNote').textContent = tx('bldgLbl');
+        $('inpBldgNote').placeholder = tx('bldgPh');
+        $('btnCloseBldg').textContent = tx('close');
+        $('saveBldgNoteBtn').textContent = tx('save');
+        $('shiftTitle').textContent = tx('shiftTitle');
+        $('lblMgrPin').textContent = tx('mgrPinLbl');
+        $('confirmResetShiftBtn').textContent = tx('resetBtn');
+        $('copyShiftBtn').textContent = tx('copyBtn');
+        $('smsShiftBtn').textContent = tx('smsShiftBtn');
+        $('pwaTitle').textContent = tx('pwaTitle');
+        $('pwaIosBox').innerHTML = tx('pwaIos');
+        $('pwaAndBox').innerHTML = tx('pwaAnd');
+        $('installPwaNowBtn').textContent = tx('pwaNow');
+        $('btnClosePwa').textContent = tx('close');
+      }
+
+      function formatBreakTimer() {
+        if (state.avail || !state.breakLog.startTs) return tx('pause');
+        const sec = Math.max(0, Math.floor((Date.now() - state.breakLog.startTs) / 1000));
+        const mm = String(Math.floor(sec / 60)).padStart(2, '0'), ss = String(sec % 60).padStart(2, '0');
+        return tx('pause') + ' • ' + mm + ':' + ss;
+      }
+
+      function renderControls() {
+        applyStaticI18n();
+        const authed = isAuthenticated();
+        $('authWrap').classList.toggle('show', !authed);
+        $('appShell').classList.toggle('hidden', !authed);
+        $('bottomTabs').classList.toggle('hidden', !authed);
+        if (!authed) return;
+
+        $('hdrName').textContent = state.profile.name;
+        $('hdrSub').textContent = getVehDisplay() + ' • ' + (state.profile.city || CONFIG.DEFAULT_CITY) + (state.gpsLive ? (' • ' + tx('gpsOn')) : '');
+
+        const sBtn = $('statusBtn');
+        sBtn.className = 'status-pill ' + (state.avail ? 'on' : 'warn');
+        $('statusTxt').textContent = state.avail ? tx('online') : formatBreakTimer();
+        $('icGear').innerHTML = ico('sliders', 'ic-sm');
+
+        $('lblActive').textContent = tx('cap');
+        $('lblCash').textContent   = tx('netCash');
+        $('lblTip').textContent    = tx('earn');
+
+        $('refreshBtn').innerHTML = ico('refresh', 'ic-sm');
+
+        $('icTabReady').innerHTML = ico('box', 'ic-lg');
+        $('icTabWay').innerHTML   = ico('truck', 'ic-lg');
+        $('icTabMap').innerHTML   = ico('map', 'ic-lg');
+        $('icTabDone').innerHTML  = ico('check', 'ic-lg');
+        $('txtTabReady').textContent = tx('tabReady');
+        $('txtTabWay').textContent   = tx('tabWay');
+        $('txtTabMap').textContent   = tx('tabMap');
+        $('txtTabDone').textContent  = tx('tabDone');
+
+        $('gpsBtn').classList.toggle('blue', state.gpsLive);
+        $('gpsTxt').textContent = state.gpsLive ? tx('gpsOn') : tx('gpsOff');
+        $('icGps').innerHTML = ico('gps', 'ic-sm');
+        $('wakeBtn').classList.toggle('on', state.wakeWanted);
+        $('wakeTxt').textContent = tx('wakeLbl');
+        $('icWake').innerHTML = ico('screen', 'ic-sm');
+        $('soundBtn').classList.toggle('on', state.sound);
+        $('soundTxt').textContent = tx('soundLbl');
+        $('icSound').innerHTML = ico(state.sound ? 'bell' : 'bellOff', 'ic-sm');
+        $('gloveBtn').classList.toggle('blue', state.gloveMode);
+        $('gloveTxt').textContent = tx('gloveLbl');
+        $('icGlove').innerHTML = ico('hand', 'ic-sm');
+        $('themeBtn').classList.toggle('on', state.dark);
+        $('themeTxt').textContent = state.dark ? tx('lightLbl') : tx('darkLbl');
+        $('icTheme').innerHTML = ico(state.dark ? 'sun' : 'moon', 'ic-sm');
+        $('langVal').textContent = state.lang.toUpperCase();
+      }
+
+      function renderSmartBanners(ready, onway) {
+        const htmls = [];
+        if (isCourierSuspended()) {
+          htmls.push('<div class="smart-banner susp"><b>' + esc(tx('suspBanner')) + '</b></div>');
+          $('smartBanners').innerHTML = htmls.join('');
+          return;
+        }
+        const cap = getVehCap();
+        const offerOrd = ready.find(o => o.code === state.offerCode);
+        const offerSec = Math.max(0, Math.ceil((state.offerExpiresAt - Date.now()) / 1000));
+        if (offerOrd && offerSec > 0 && state.avail && onway.length < cap) {
+          const km = haversineKm(state.curLat, state.curLng, offerOrd.storeLat, offerOrd.storeLng);
+          htmls.push(
+            '<div class="smart-banner offer">' +
+              '<div style="min-width:0;">' +
+                '<div style="font-size:11px;font-weight:800;color:var(--fresh);">' + esc(tx('offerNearest')) + ' • ' + offerSec + 's</div>' +
+                '<div style="font-size:13px;font-weight:800;">' + esc(offerOrd.storeName) + (km !== null ? (' (' + km + ' km)') : '') + ' • ' + fmt(calcNetTotal(offerOrd)) + '</div>' +
+              '</div>' +
+              '<div class="sb-acts">' +
+                '<button type="button" class="sb-btn ghost" data-pass-code="' + esc(offerOrd.code) + '">' + esc(tx('passBtn')) + '</button>' +
+                '<button type="button" class="sb-btn" data-claim-code="' + esc(offerOrd.code) + '">' + esc(tx('offerAccept')) + '</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }
+
+        if (onway.length && ready.length && onway.length < cap) {
+          const curEta = calcEtaMinutes(onway[0]);
+          if (curEta <= 3 && isOrderStage2(onway[0])) {
+            const nextBest = ready[0];
+            htmls.push(
+              '<div class="smart-banner">' +
+                '<div style="min-width:0;">' +
+                  '<div style="font-size:11px;font-weight:800;color:var(--blue);">' + esc(tx('nextEta')) + curEta + ' dk • ' + esc(tx('nextTask')) + '</div>' +
+                  '<div style="font-size:12.5px;font-weight:700;">' + esc(nextBest.storeName) + ' → ' + esc(nextBest.address) + '</div>' +
+                '</div>' +
+                '<button type="button" class="sb-btn" data-claim-code="' + esc(nextBest.code) + '">' + esc(tx('offerAccept')) + '</button>' +
+              '</div>'
+            );
+          }
+        }
+
+        const batches = detectBatchOpportunities(ready, onway);
+        batches.forEach(b => {
+          if (b.order.code === state.offerCode && offerSec > 0) return;
+          htmls.push(
+            '<div class="smart-banner batch">' +
+              '<div style="min-width:0;">' +
+                '<div style="font-size:11px;font-weight:800;color:var(--indigo);">' + esc(b.label) + '</div>' +
+                '<div style="font-size:12.5px;font-weight:700;">' + esc(b.order.address) + ' • ' + fmt(calcNetTotal(b.order)) + '</div>' +
+              '</div>' +
+              '<button type="button" class="sb-btn ind" data-claim-code="' + esc(b.order.code) + '">' + esc(tx('offerAccept')) + '</button>' +
+            '</div>'
+          );
+        });
+
+        $('smartBanners').innerHTML = htmls.join('');
+      }
+
+      function orderCardHtml(o, idx) {
+        const isDone = o.status === 'delivered';
+        const isMine = isMyOrder(o);
+        const isStage2 = !isDone && isMine && isOrderStage2(o);
+        const isStage1 = !isDone && isMine && !isStage2;
+        const ins = inspectOrderItems(o);
+        const adj = state.adjustments[o.code] || {};
+        const netTot = calcNetTotal(o);
+        const earn = calcCourierEarning(o);
+        const etaMin = calcEtaMinutes(o);
+        const custMapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(o.resolvedLat + ',' + o.resolvedLng);
+        const yandexUrl = 'https://yandex.com/maps/?pt=' + o.resolvedLng + ',' + o.resolvedLat + '&z=16&l=map';
+        const storeMapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(o.storeLat + ',' + o.storeLng);
+
+        let stageHtml = '';
+        if (isStage1) stageHtml = '<div class="stage-pill s1"><span>' + ico('store','ic-sm') + ' ' + esc(tx('stage1')) + '</span><span>#' + esc(o.code) + '</span></div>';
+        else if (isStage2) stageHtml = '<div class="stage-pill s2"><span>' + ico('truck','ic-sm') + ' ' + esc(tx('stage2')) + '</span><span>ETA ~' + etaMin + ' dk</span></div>';
+
+        let waitHtml = '';
+        if (isStage1) {
+          const wStart = state.waitStartTs[o.code];
+          if (wStart) {
+            const sec = Math.max(0, Math.floor((Date.now() - wStart) / 1000));
+            const mm = String(Math.floor(sec / 60)).padStart(2, '0'), ss = String(sec % 60).padStart(2, '0');
+            const isLate = sec >= 600;
+            waitHtml = '<div class="timer-bar' + (isLate ? ' late' : '') + '">' +
+              '<span>' + ico('clock','ic-sm') + ' ' + esc(tx('waitingStore')) + ': <b>' + mm + ':' + ss + '</b></span>' +
+              '<button type="button" class="timer-btn" data-pickup-code="' + esc(o.code) + '">' + esc(tx('pickedBtn')) + '</button>' +
+            '</div>';
+          } else {
+            waitHtml = '<div class="timer-bar">' +
+              '<span>' + ico('clock','ic-sm') + ' ' + esc(o.storeName) + '</span>' +
+              '<button type="button" class="timer-btn" data-wait-start="' + esc(o.code) + '">' + esc(tx('arrivedStore')) + '</button>' +
+            '</div>';
+          }
+        }
+
+        // Shared Building Field Note
+        const bKey = normAddressKey(o.address);
+        const bNote = bKey ? state.bldgNotes[bKey] : null;
+        const bldgHtml = bNote && bNote.text
+          ? '<div class="bldg-note-box"><span>' + ico('pin','ic-sm') + ' <b>' + esc(tx('bldgMemLbl')) + ':</b> ' + esc(bNote.text) + (bNote.by ? (' <small>(' + esc(bNote.by) + ')</small>') : '') + '</span><button type="button" class="timer-btn" data-bldg-code="' + esc(o.code) + '">✎</button></div>'
+          : '';
+
+        // Customer Graduated Sanction Warning (from Admin)
+        const sancMap = tx('sancKinds') || {};
+        const sancHtml = ins.sanction
+          ? '<div class="sanc-box">' + ico('alert','ic-sm') + ' ' + esc(tx('sancPref')) + ': ' + esc(sancMap[ins.sanction.kind] || ins.sanction.kind) + (ins.sanction.kind === 'cash_cap' ? (' (' + fmt(ins.sanction.cashCap) + ')') : '') + '</div>'
+          : '';
+
+        const checkedList = state.checkedItems[o.code] || [];
+        const retList = adj.returnedIds || [];
+        const itemsHtml = o.items.length ? (
+          '<div class="items-box">' +
+            '<div class="items-head"><span>' + esc(tx('itemsTitle')) + ' (' + o.items.reduce((a,i)=>a+Number(i.qty||1),0) + ')</span><span>' + (isStage2 ? esc(tx('itemsRetHint')) : '') + '</span></div>' +
+            o.items.map((it, i) => {
+              const key = it.id || String(i);
+              const isRet = retList.includes(key);
+              const isChk = !isRet && checkedList.includes(i);
+              return '<label class="item-row' + (isRet ? ' ret' : '') + '">' +
+                '<span style="display:inline-flex;align-items:center;gap:6px;">' +
+                  '<input type="checkbox" class="item-chk" data-chk-order="' + esc(o.code) + '" data-chk-idx="' + i + '" data-chk-key="' + esc(key) + '"' + (!isRet && (isChk || !isStage2) ? ' checked' : '') + ' />' +
+                  '<b>' + Number(it.qty || 1) + '×</b> ' + esc(it.title) +
+                '</span>' +
+                '<span>' + fmt(Number(it.price || 0) * Number(it.qty || 1)) + '</span>' +
+              '</label>';
+            }).join('') +
+          '</div>'
+        ) : '';
+
+        const photoHtml = isStage2 ? (
+          o.deliveryPhoto
+            ? '<div class="photo-strip"><div style="display:flex;align-items:center;gap:9px;"><img class="photo-thumb" src="' + esc(o.deliveryPhoto) + '" alt="Photo" /><span style="font-size:12px;font-weight:700;color:var(--fresh);">' + ico('check','ic-sm') + ' ' + esc(tx('photoOk')) + '</span></div><button type="button" class="pill-btn" data-photo-code="' + esc(o.code) + '">' + esc(tx('photoRenew')) + '</button></div>'
+            : '<button type="button" class="photo-btn" data-photo-code="' + esc(o.code) + '">' + ico('cam','ic-sm') + ' ' + esc(tx('photoAdd')) + '</button>'
+        ) : '';
+
+        const idCheckHtml = (isStage2 && ins.needsId)
+          ? '<label class="chk-row"><input type="checkbox" data-req-chk="idChecked" data-req-code="' + esc(o.code) + '"' + (adj.idChecked ? ' checked' : '') + ' /> ' + esc(tx('chkId')) + '</label>' : '';
+        const depCheckHtml = (isStage2 && ins.hasDeposit)
+          ? '<label class="chk-row"><input type="checkbox" data-req-chk="depChecked" data-req-code="' + esc(o.code) + '"' + (adj.depChecked ? ' checked' : '') + ' /> ' + esc(tx('chkDep')) + '</label>' : '';
+
+        let actionRow = '';
+        if (isDone) {
+          actionRow = '<div class="btn done-tag">' + ico('check','ic-sm') + ' ' + esc(tx('doneTag')) + '</div>';
+        } else if (!isMine) {
+          actionRow =
+            '<button type="button" class="btn pass" data-pass-code="' + esc(o.code) + '">' + ico('x','ic-sm') + ' ' + esc(tx('passBtn')) + '</button>' +
+            '<button type="button" class="btn calc" data-bldg-code="' + esc(o.code) + '">' + ico('note','ic-sm') + ' ' + esc(tx('bldgBtn')) + '</button>' +
+            '<button type="button" class="btn issue" data-issue-code="' + esc(o.code) + '">' + ico('alert','ic-sm') + ' ' + esc(tx('issueBtn')) + '</button>' +
+            '<button type="button" class="btn take" data-claim-code="' + esc(o.code) + '">' + ico('truck','ic-sm') + ' ' + esc(tx('claimBtn')) + '</button>';
+        } else if (isStage1) {
+          actionRow =
+            '<button type="button" class="btn calc" data-bldg-code="' + esc(o.code) + '">' + ico('note','ic-sm') + ' ' + esc(tx('bldgBtn')) + '</button>' +
+            '<button type="button" class="btn sms" data-sms-phone="' + esc(o.customerPhone) + '">' + ico('msg','ic-sm') + ' ' + esc(tx('smsBtn')) + '</button>' +
+            '<button type="button" class="btn issue" data-issue-code="' + esc(o.code) + '">' + ico('alert','ic-sm') + ' ' + esc(tx('issueBtn')) + '</button>' +
+            '<button type="button" class="btn pickup" data-pickup-code="' + esc(o.code) + '">' + ico('box','ic-sm') + ' ' + esc(tx('pickupBtn')) + '</button>';
+        } else {
+          actionRow =
+            '<button type="button" class="btn calc" data-calc-code="' + esc(o.code) + '">' + ico('calc','ic-sm') + ' ' + esc(tx('calcBtn')) + '</button>' +
+            '<button type="button" class="btn sms" data-sms-phone="' + esc(o.customerPhone) + '">' + ico('msg','ic-sm') + ' ' + esc(tx('smsBtn')) + '</button>' +
+            '<button type="button" class="btn issue" data-issue-code="' + esc(o.code) + '">' + ico('alert','ic-sm') + ' ' + esc(tx('issueBtn')) + '</button>' +
+            '<button type="button" class="btn deliver" data-deliver-code="' + esc(o.code) + '">' + ico(ins.needsDeliveryPin ? 'lock' : 'check','ic-sm') + ' ' + esc(tx('deliverBtn')) + ' (' + fmt(netTot) + ')</button>';
+        }
+
+        return '<article class="order-card' + (isStage1 ? ' is-to-store' : '') + (isStage2 ? ' is-onway' : '') + (isDone ? ' is-done' : '') + '">' +
+          stageHtml +
+          '<div class="oc-head">' +
+            '<div style="min-width:0;">' +
+              '<div class="oc-store">#' + (idx + 1) + ' • ' + esc(o.storeName) + '</div>' +
+              '<div class="oc-meta">' + esc(o.code) + ' • ' + new Date(o.createdAt).toLocaleTimeString('tr-TR', { hour:'2-digit', minute:'2-digit' }) + '</div>' +
+            '</div>' +
+            '<div>' +
+              '<div class="oc-price">' + fmt(netTot) + '</div>' +
+              '<div class="oc-earn">+' + fmt(earn) + (o.courierTip > 0 ? (' (+' + fmt(o.courierTip) + ')') : '') + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="badges">' +
+            (o.payMethod === 'card'
+              ? '<span class="badge pos">' + ico('card','ic-sm') + ' ' + esc(tx('posReq')) + '</span>'
+              : '<span class="badge cash">' + ico('cash','ic-sm') + ' ' + esc(tx('cashLbl')) + ': ' + fmt(calcOrderCash(o)) + '</span>') +
+            (ins.needsDeliveryPin ? '<span class="badge pos">' + ico('lock','ic-sm') + ' ' + esc(tx('pinReqBadge')) + '</span>' : '') +
+            (ins.isTrusted ? '<span class="badge trust">' + ico('shield','ic-sm') + ' ' + esc(tx('trusted')) + '</span>' : '') +
+            (ins.isBlacklisted ? '<span class="badge car">' + ico('alert','ic-sm') + ' ' + esc(tx('caution')) + '</span>' : '') +
+            (ins.requiresCar ? '<span class="badge car">' + ico('car','ic-sm') + ' ' + esc(tx('carReq')) + '</span>' : '') +
+            (ins.isHeavy ? '<span class="badge warn">' + ico('drop','ic-sm') + (ins.jugCount ? (ins.jugCount + '× 19L') : ('~' + ins.totalKg + ' kg')) + '</span>' : '') +
+            (ins.isFragile ? '<span class="badge warn">' + esc(tx('fragile')) + '</span>' : '') +
+            (ins.isBakery ? '<span class="badge warn">' + esc(tx('bakery')) + '</span>' : '') +
+            (ins.diffRecipient ? '<span class="badge ind">' + esc(tx('recipient')) + ': ' + esc(o.recipientName) + '</span>' : '') +
+            (o.noBell ? '<span class="badge warn">' + esc(tx('noBell')) + '</span>' : '') +
+            (o.contactless ? '<span class="badge">' + esc(tx('contactless')) + '</span>' : '') +
+          '</div>' +
+          sancHtml +
+          waitHtml +
+          bldgHtml +
+          '<div class="loc-grid">' +
+            '<div class="loc-box">' +
+              '<div class="loc-info">' +
+                '<div class="loc-tag">' + esc(tx('pickupTag')) + ' • ' + esc(o.storeName) + '</div>' +
+                '<div class="loc-sub">' + esc(o.storeAddress) + '</div>' +
+              '</div>' +
+              '<div class="mini-acts">' +
+                '<a class="mini-ic-btn map" href="' + storeMapUrl + '" target="_blank" rel="noopener">' + ico('pin','ic-sm') + '</a>' +
+                (o.storePhone ? '<a class="mini-ic-btn" href="tel:' + esc(cleanPhone(o.storePhone)) + '">' + ico('phone','ic-sm') + '</a>' : '') +
+              '</div>' +
+            '</div>' +
+            '<div class="loc-box cust">' +
+              '<div class="loc-info">' +
+                '<div class="loc-tag">' + esc(tx('dropTag')) + ' • ' + esc(o.customerName) + '</div>' +
+                '<div class="loc-main">' + esc(o.address || '—') + '</div>' +
+              '</div>' +
+              '<div class="mini-acts">' +
+                '<a class="mini-ic-btn map" href="' + custMapUrl + '" target="_blank" rel="noopener">G</a>' +
+                '<a class="mini-ic-btn" href="' + yandexUrl + '" target="_blank" rel="noopener" style="font-weight:800;font-size:11px;color:#dc2626;">Y</a>' +
+                (o.customerPhone ? '<a class="mini-ic-btn" href="tel:' + esc(cleanPhone(o.customerPhone)) + '">' + ico('phone','ic-sm') + '</a>' : '') +
+                (isStage2 ? '<button type="button" class="mini-ic-btn" data-fix-pin="' + esc(o.code) + '" title="Fix Door GPS">' + ico('gps','ic-sm') + '</button>' : '') +
+                (isStage2 ? '<button type="button" class="mini-ic-btn" data-bldg-code="' + esc(o.code) + '" title="Building Note">' + ico('note','ic-sm') + '</button>' : '') +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          (o.note ? '<div class="note-box">' + ico('note','ic-sm') + '<span>' + esc(o.note) + '</span></div>' : '') +
+          itemsHtml +
+          idCheckHtml +
+          depCheckHtml +
+          photoHtml +
+          '<div class="actions">' + actionRow + '</div>' +
+        '</article>';
+      }
+
+      let miniMap = null, leafletPromise = null;
+      function ensureLeaflet() {
+        if (window.L) return Promise.resolve(true);
+        if (leafletPromise) return leafletPromise;
+        leafletPromise = new Promise((res, rej) => {
+          if (!document.getElementById('lf-css')) {
+            const lk = document.createElement('link'); lk.id = 'lf-css'; lk.rel = 'stylesheet';
+            lk.href = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';
+            document.head.appendChild(lk);
+          }
+          const s = document.createElement('script');
+          s.src = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js'; s.async = true;
+          s.onload = () => res(true); s.onerror = rej;
+          document.head.appendChild(s);
+        });
+        return leafletPromise;
+      }
+
+      function computeSortedStops(ordersList) {
+        const rem = [...ordersList], sorted = [];
+        let lat = state.curLat, lng = state.curLng;
+        const reFood = /tagam|pilav|pizza|burger|somsa|mantı|kebap/i;
+        while (rem.length) {
+          let bestIdx = 0, bestScore = Infinity;
+          rem.forEach((o, i) => {
+            const dStep = haversineKm(lat, lng, o.resolvedLat, o.resolvedLng) ?? 5;
+            const foodBoost = reFood.test(o.storeName + ' ' + (o.items[0]?.title || '')) ? -0.35 : 0;
+            const score = dStep + foodBoost;
+            if (score < bestScore) { bestScore = score; bestIdx = i; }
+          });
+          const pick = rem.splice(bestIdx, 1)[0];
+          sorted.push(pick);
+          lat = pick.resolvedLat; lng = pick.resolvedLng;
+        }
+        return sorted;
+      }
+
+      async function renderMapTab() {
+        const { ready, onway } = getBuckets();
+        const active = onway.length ? onway : ready;
+        const sorted = computeSortedStops(active);
+        const mapVer = localStorage.getItem(K.MAP_VER) || tx('notDlTxt');
+
+        const gUrl = sorted.length
+          ? ('https://www.google.com/maps/dir/?api=1&destination=' + sorted[sorted.length - 1].resolvedLat + ',' + sorted[sorted.length - 1].resolvedLng + (sorted.length > 1 ? ('&waypoints=' + sorted.slice(0, -1).map(o => o.resolvedLat + ',' + o.resolvedLng).join('|')) : '') + '&travelmode=driving')
+          : ('https://www.google.com/maps/search/?api=1&query=' + state.curLat + ',' + state.curLng);
+        const yUrl = sorted.length
+          ? ('https://yandex.com/maps/?rtext=' + state.curLat + ',' + state.curLng + '~' + sorted.map(o => o.resolvedLat + ',' + o.resolvedLng).join('~') + '&rtt=auto')
+          : ('https://yandex.com/maps/?pt=' + state.curLng + ',' + state.curLat + '&z=14&l=map');
+
+        $('mainView').innerHTML =
+          '<div class="map-card">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+              '<div><strong style="font-size:14.5px;">' + esc(tx('mapTitle')) + ' • ' + esc(state.profile.city || CONFIG.DEFAULT_CITY) + '</strong><div style="font-size:11px;color:var(--sub);">' + esc(tx('mapPack')) + ': ' + esc(mapVer) + '</div></div>' +
+              '<span class="badge ' + (state.gpsLive ? 'cash' : '') + '">' + ico('gps','ic-sm') + ' ' + esc(state.gpsLive ? tx('gpsOn') : tx('gpsOff')) + '</span>' +
+            '</div>' +
+            '<div id="liveMiniMap" class="live-map-box"></div>' +
+            '<div class="map-ctrl-grid">' +
+              '<button type="button" class="btn calc" id="dlOfflineMapBtn">' + ico('dl','ic-sm') + ' ' + esc(tx('dlMap')) + '</button>' +
+              '<button type="button" class="btn calc" id="centerMeBtn">' + ico('gps','ic-sm') + ' ' + esc(tx('centerMe')) + '</button>' +
+              '<a class="btn calc" href="' + gUrl + '" target="_blank" rel="noopener">' + ico('pin','ic-sm') + ' Google Maps</a>' +
+              '<a class="btn calc" href="' + yUrl + '" target="_blank" rel="noopener" style="color:#dc2626;">Yandex Maps</a>' +
+            '</div>' +
+          '</div>' +
+          (sorted.length ? sorted.map((o, idx) => orderCardHtml(o, idx)).join('') : '<div class="empty-box">' + esc(tx('empty')) + '</div>');
+
+        const box = $('liveMiniMap');
+        if (!box) return;
+        if (isLowData()) {
+          box.innerHTML = '<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center;gap:6px;"><strong>' + esc(tx('lowMapTitle')) + '</strong><span style="font-size:12px;color:var(--sub);">' + esc(tx('lowMapSub')) + '</span></div>';
+          return;
+        }
+        try {
+          await ensureLeaflet();
+          if (miniMap) { try { miniMap.remove(); } catch {} miniMap = null; }
+          miniMap = window.L.map(box, { zoomControl: true }).setView([state.curLat, state.curLng], 13);
+          const tileUrl = state.dark
+            ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+            : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+          window.L.tileLayer(tileUrl, { maxZoom: 18, attribution: '© OSM' }).addTo(miniMap);
+
+          const pts = [[state.curLat, state.curLng]];
+          window.L.circleMarker([state.curLat, state.curLng], { radius: 8, color: '#fff', weight: 2, fillColor: '#2563eb', fillOpacity: 1 })
+            .addTo(miniMap).bindPopup(esc(tx('centerMe')));
+
+          sorted.forEach((o, i) => {
+            pts.push([o.resolvedLat, o.resolvedLng]);
+            window.L.marker([o.resolvedLat, o.resolvedLng]).addTo(miniMap)
+              .bindPopup('<b>#' + (i + 1) + ' ' + esc(o.storeName) + '</b><br/>' + esc(o.address) + '<br/>ETA: ' + calcEtaMinutes(o) + ' dk');
+          });
+          if (pts.length > 1) {
+            window.L.polyline(pts, { color: '#2563eb', weight: 4, opacity: 0.85 }).addTo(miniMap);
+            miniMap.fitBounds(pts, { padding: [26, 26] });
+          }
+          setTimeout(() => { if (miniMap) miniMap.invalidateSize(); }, 180);
+        } catch (e) {
+          logError('MiniMap', e);
+          box.innerHTML = '<div style="height:100%;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;color:var(--sub);">Google / Yandex Maps</div>';
+        }
+      }
+
+      async function downloadOfflineMapTiles(silent) {
+        if (!navigator.onLine) { if (!silent) toast(tx('offTxt')); return; }
+        const cache = await caches.open('sarga-map-tiles-v1');
+        const cLat = state.curLat, cLng = state.curLng;
+        const urls = [];
+        [12, 13, 14].forEach(z => {
+          const n = Math.pow(2, z);
+          const cx = Math.floor(((cLng + 180) / 360) * n);
+          const latRad = cLat * Math.PI / 180;
+          const cy = Math.floor((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2 * n);
+          for (let dx = -1; dx <= 1; dx++) {
+            for (let dy = -1; dy <= 1; dy++) {
+              urls.push('https://tile.openstreetmap.org/' + z + '/' + (cx + dx) + '/' + (cy + dy) + '.png');
+            }
+          }
+        });
+        let ok = 0;
+        await Promise.all(urls.map(u => fetch(u).then(res => { if (res.ok) { ok++; return cache.put(u, res); } }).catch(() => {})));
+        const stamp = new Date().toLocaleDateString('tr-TR') + ' (' + ok + ')';
+        localStorage.setItem(K.MAP_VER, stamp);
+        if (!silent) { toast(tx('readyTxt')); render(); }
+      }
+
+      function render() {
+        renderControls();
+        if (!isAuthenticated()) return;
+        const { ready, onway, done } = getBuckets();
+        renderSmartBanners(ready, onway);
+
+        const cap = getVehCap();
+        const activeOrders = [...onway, ...done];
+        const grossCash = activeOrders.reduce((s, o) => s + calcOrderCash(o), 0);
+        const storePaidTotal = activeOrders.reduce((s, o) => s + Number((state.adjustments[o.code] || {}).storePaid || 0), 0);
+        const netCash = grossCash - storePaidTotal;
+        const onlineTip = activeOrders.reduce((s, o) => s + o.courierTip, 0);
+        const cashTip = activeOrders.reduce((s, o) => s + Number((state.adjustments[o.code] || {}).cashTip || 0), 0);
+        const earnTot = done.reduce((s, o) => s + calcCourierEarning(o), 0);
+
+        $('stActive').textContent = onway.length + '/' + cap;
+        $('stDoneSub').textContent = done.length + ' ' + tx('delivSub');
+        $('stCash').textContent = fmt(netCash);
+        $('stCashSub').textContent = storePaidTotal > 0 ? (tx('cashPaidPref') + ': -' + fmt(storePaidTotal)) : tx('netCash');
+        $('stTip').textContent = fmt(onlineTip + cashTip + earnTot);
+        $('stTipSub').textContent = tx('tipSub') + ' ' + fmt(onlineTip + cashTip);
+
+        const setBdg = (id, n) => { const b = $(id); b.textContent = n; b.classList.toggle('show', n > 0); };
+        setBdg('bdgReady', ready.length);
+        setBdg('bdgWay', onway.length);
+        setBdg('bdgDone', done.length);
+
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === state.tab));
+
+        if (state.tab === 'map') {
+          $('listTitle').innerHTML = ico('map') + ' ' + esc(tx('tabMap'));
+          renderMapTab();
+          return;
+        }
+
+        const list = state.tab === 'ready' ? ready : (state.tab === 'onway' ? onway : done);
+        const titles = { ready: tx('tReady'), onway: tx('tWay'), done: tx('tDone') };
+        const ics = { ready: 'box', onway: 'truck', done: 'check' };
+        $('listTitle').innerHTML = ico(ics[state.tab]) + ' ' + esc(titles[state.tab]) + ' (' + list.length + ')';
+
+        const box = $('mainView');
+        if (!list.length) {
+          box.innerHTML = '<div class="empty-box"><div class="empty-ic">' + ico(ics[state.tab], 'ic-lg') + '</div><strong>' + esc(tx('empty')) + '</strong></div>';
+          return;
+        }
+        box.innerHTML = list.map((o, i) => orderCardHtml(o, i)).join('');
+      }
+
+      async function pushOrderPatch(code, payload, fallbackPayload) {
+        if (navigator.onLine) {
+          const client = await ensureSupabase();
+          if (client) {
+            const res = await client.from('orders').update(payload).eq('code', code).catch(() => ({ error: true }));
+            if (res && res.error) {
+              const r2 = await client.from('orders').update(fallbackPayload).eq('code', code).catch(() => ({ error: true }));
+              if (r2 && r2.error) enqueueSync({ table: 'orders_update', code, payload, fallbackPayload });
+            }
+          } else {
+            enqueueSync({ table: 'orders_update', code, payload, fallbackPayload });
+          }
+        } else {
+          enqueueSync({ table: 'orders_update', code, payload, fallbackPayload });
+        }
+      }
+
+      // STAGE 1: Claim order -> heading to store
+      async function claimOrderToStore(code) {
+        if (isCourierSuspended()) { toast(tx('authSuspended')); return; }
+        const ord = state.orders.find(x => x.code === code);
+        if (!ord) return;
+        const ins = inspectOrderItems(ord);
+        if (ins.requiresCar && !isCarVehicle()) { toast(tx('carBlockMsg')); return; }
+        const { onway } = getBuckets();
+        const cap = getVehCap();
+        if (onway.length >= cap) { toast(tx('capFullMsg') + ' (' + cap + ')'); return; }
+
+        if (!state.claimedCodes.includes(code)) {
+          state.claimedCodes.unshift(code);
+          saveJSON(K.CLAIMED, state.claimedCodes.slice(0, 120));
+        }
+        state.stages[code] = { stage: 'to_store', claimedAt: Date.now(), arrivedAt: 0, pickedUpAt: 0 };
+        saveJSON(K.STAGES, state.stages);
+
+        const payload = { courier_name: state.profile.name, courier_phone: state.profile.phone, courier_lat: state.curLat, courier_lng: state.curLng };
+        const fallback = { courier_name: state.profile.name, courier_phone: state.profile.phone };
+        await pushOrderPatch(code, payload, fallback);
+        ord.courierName = state.profile.name; ord.courierPhone = state.profile.phone;
+        saveJSON(K.CACHE, state.orders);
+        try { syncBc && syncBc.postMessage({ ts: Date.now(), from: 'courier' }); } catch {}
+
+        state.tab = 'onway';
+        toast(tx('tClaimed'));
+        render();
+      }
+
+      // STAGE 2: Picked up from store -> heading to customer
+      async function markPickedUp(code) {
+        if (isCourierSuspended()) { toast(tx('authSuspended')); return; }
+        const ord = state.orders.find(x => x.code === code);
+        if (!ord) return;
+        const stg = state.stages[code] || { claimedAt: Date.now(), arrivedAt: 0 };
+        const wStart = state.waitStartTs[code] || stg.arrivedAt || 0;
+        const waitMin = wStart ? Math.max(0, Math.round((Date.now() - wStart) / 60000)) : 0;
+        state.stages[code] = { ...stg, stage: 'to_cust', pickedUpAt: Date.now(), waitMin };
+        saveJSON(K.STAGES, state.stages);
+        delete state.waitStartTs[code];
+        saveJSON(K.WAIT_TS, state.waitStartTs);
+        recordLifecycleStep(code, 'onway');
+
+        const payload = { status: 'onway', courier_name: state.profile.name, courier_phone: state.profile.phone, courier_lat: state.curLat, courier_lng: state.curLng, store_wait_min: waitMin };
+        const fallback = { status: 'onway', courier_name: state.profile.name, courier_phone: state.profile.phone };
+        await pushOrderPatch(code, payload, fallback);
+
+        ord.status = 'onway';
+        saveJSON(K.CACHE, state.orders);
+        try { syncBc && syncBc.postMessage({ ts: Date.now(), from: 'courier' }); } catch {}
+        toast(tx('tPicked'));
+        render();
+      }
+
+      // STAGE 3: Delivered (with optional 4-digit PIN gate + real delivery_lat/lng)
+      function requestDeliverOrder(code) {
+        const ord = state.orders.find(x => x.code === code); if (!ord) return;
+        const ins = inspectOrderItems(ord);
+        const adj = state.adjustments[code] || {};
+        if (ins.needsId && !adj.idChecked) { toast(tx('tNeedId')); return; }
+        if (ins.hasDeposit && !adj.depChecked) { toast(tx('tNeedDep')); return; }
+        if (ins.needsDeliveryPin) {
+          state.activePinCode = code;
+          $('inpDelivPin').value = '';
+          $('pinSheet').classList.add('open');
+          setTimeout(() => $('inpDelivPin')?.focus(), 100);
+          return;
+        }
+        finalizeDelivery(code, false);
+      }
+
+      async function finalizeDelivery(code, pinVerified) {
+        const ord = state.orders.find(x => x.code === code);
+        const photo = state.photos[code] || '';
+        const netTot = ord ? calcNetTotal(ord) : undefined;
+        const payload = { status: 'delivered', delivery_lat: state.curLat, delivery_lng: state.curLng };
+        const fallback = { status: 'delivered' };
+        if (photo) { payload.delivery_photo = photo; fallback.delivery_photo = photo; }
+        if (netTot !== undefined) { payload.total = netTot; fallback.total = netTot; }
+        if (pinVerified) payload.pin_verified = true;
+
+        delete state.waitStartTs[code];
+        saveJSON(K.WAIT_TS, state.waitStartTs);
+        delete state.stages[code];
+        saveJSON(K.STAGES, state.stages);
+        recordLifecycleStep(code, 'delivered');
+
+        await pushOrderPatch(code, payload, fallback);
+        if (ord) {
+          ord.status = 'delivered';
+          if (photo) ord.deliveryPhoto = photo;
+          saveJSON(K.CACHE, state.orders);
+        }
+        try { syncBc && syncBc.postMessage({ ts: Date.now(), from: 'courier' }); } catch {}
+        toast(tx('tDelivered'));
+        render();
+      }
+
+      function toggleLiveGps() {
+        if (!navigator.geolocation) return;
+        if (state.gpsLive) {
+          if (state.gpsWatchId !== null) navigator.geolocation.clearWatch(state.gpsWatchId);
+          state.gpsWatchId = null; state.gpsLive = false; renderControls(); return;
+        }
+        state.gpsLive = true; renderControls();
+        state.gpsWatchId = navigator.geolocation.watchPosition(async pos => {
+          state.curLat = pos.coords.latitude;
+          state.curLng = pos.coords.longitude;
+          const now = Date.now();
+          if (now - state.lastGpsPush < 12000) return;
+          const { onway } = getBuckets();
+          if (!onway.length || !navigator.onLine) return;
+          const client = await ensureSupabase();
+          if (!client) return;
+          state.lastGpsPush = now;
+          const eta = calcEtaMinutes(onway[0]);
+          const codes = onway.map(o => o.code);
+          client.from('orders').update({ courier_lat: state.curLat, courier_lng: state.curLng, courier_eta_min: eta }).in('code', codes)
+            .catch(() => client.from('orders').update({ courier_lat: state.curLat, courier_lng: state.curLng }).in('code', codes).catch(() => {}));
+        }, () => {
+          state.gpsLive = false; renderControls();
+        }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 10000 });
+      }
+
+      function openProfileSheet() {
+        const dists = getDistricts();
+        $('profReadOnlyBox').innerHTML =
+          '<div class="sum-row"><span>' + esc(tx('shCourier')) + '</span><b>' + esc(state.profile.name) + '</b></div>' +
+          '<div class="sum-row"><span>Tel</span><b>' + esc(state.profile.phone) + '</b></div>' +
+          '<div class="sum-row"><span>' + esc(getVehDisplay()) + '</span><b>' + esc(state.profile.city) + ' • ' + getVehCap() + ' ' + esc(tx('cap')) + '</b></div>';
+        $('inpReturnHub').innerHTML = dists.map((d, i) => '<option value="' + i + '"' + (Number(state.profile.returnHubIdx || 0) === i ? ' selected' : '') + '>' + esc(d.city + ' — ' + d.name) + '</option>').join('');
+        $('inpMgrPhone').value = state.profile.mgrPhone || '';
+        $('inpDedicatedStore').value = state.profile.dedicatedStore || '';
+        $('profileSheet').classList.add('open');
+      }
+
+      function openCalcSheet(code) {
+        const o = state.orders.find(x => x.code === code); if (!o) return;
+        state.activeCalcCode = code;
+        const net = calcNetTotal(o), adj = state.adjustments[code] || {};
+        $('calcOrderInfo').textContent = o.storeName + ' • #' + o.code;
+        $('calcTotTxt').textContent = fmt(net);
+        $('inpCashGiven').value = '';
+        $('calcChangeTxt').textContent = '0 m.';
+        $('inpSplitCash').value = adj.splitCash !== undefined ? adj.splitCash : (o.payMethod === 'card' ? 0 : net);
+        $('inpSplitCard').value = adj.splitCard !== undefined ? adj.splitCard : (o.payMethod === 'card' ? net : 0);
+        $('inpCashTip').value = adj.cashTip || '';
+        $('inpStorePaid').value = adj.storePaid || '';
+        $('calcSheet').classList.add('open');
+      }
+
+      function updateChangeCalc() {
+        const o = state.orders.find(x => x.code === state.activeCalcCode); if (!o) return;
+        const net = calcNetTotal(o), given = Number($('inpCashGiven').value || 0);
+        $('calcChangeTxt').textContent = fmt(Math.max(0, given - net));
+      }
+
+      function openSmsSheet(phone) {
+        state.activeSmsPhone = String(phone || '').replace(/[^\d+]/g, '');
+        const tpls = tx('smsTpls') || L10N.tr.smsTpls;
+        $('smsList').innerHTML = tpls.map(msg =>
+          '<button type="button" class="opt-btn" data-send-sms="' + esc(msg) + '"><span>' + esc(msg) + '</span>' + ico('msg','ic-sm') + '</button>'
+        ).join('');
+        $('smsSheet').classList.add('open');
+      }
+
+      function openIssueSheet(code) {
+        state.activeIssueCode = code;
+        const reasons = tx('issReasons') || L10N.tr.issReasons;
+        state.selectedIssueReason = reasons[0];
+        $('inpIssNote').value = '';
+        $('issReasons').innerHTML = reasons.map(r =>
+          '<button type="button" class="opt-btn' + (state.selectedIssueReason === r ? ' on' : '') + '" data-pick-iss="' + esc(r) + '"><span>' + esc(r) + '</span>' + ico('check','ic-sm') + '</button>'
+        ).join('');
+        $('issueSheet').classList.add('open');
+      }
+
+      function openPassSheet(code) {
+        state.activePassCode = code;
+        const reasons = tx('passReasons') || L10N.tr.passReasons;
+        state.selectedPassReason = reasons[0];
+        $('passReasons').innerHTML = reasons.map(r =>
+          '<button type="button" class="opt-btn' + (state.selectedPassReason === r ? ' on' : '') + '" data-pick-pass="' + esc(r) + '"><span>' + esc(r) + '</span>' + ico('check','ic-sm') + '</button>'
+        ).join('');
+        $('passSheet').classList.add('open');
+      }
+
+      function openSosSheet() {
+        const reasons = tx('sosReasons') || L10N.tr.sosReasons;
+        state.selectedSosReason = reasons[0];
+        $('inpSosNote').value = '';
+        $('sosReasons').innerHTML = reasons.map(r =>
+          '<button type="button" class="opt-btn' + (state.selectedSosReason === r ? ' on' : '') + '" data-pick-sos="' + esc(r) + '"><span>' + esc(r) + '</span>' + ico('alert','ic-sm') + '</button>'
+        ).join('');
+        $('sosSheet').classList.add('open');
+      }
+
+      function openBldgSheet(code) {
+        const o = state.orders.find(x => x.code === code); if (!o) return;
+        state.activeBldgCode = code;
+        const k = normAddressKey(o.address);
+        $('bldgAddrLbl').textContent = o.address || '—';
+        $('inpBldgNote').value = (k && state.bldgNotes[k]) ? state.bldgNotes[k].text : '';
+        $('bldgSheet').classList.add('open');
+      }
+
+      function buildShiftText() {
+        const { done } = getBuckets();
+        const grossCash = done.reduce((s, o) => s + calcOrderCash(o), 0);
+        const storePaid = done.reduce((s, o) => s + Number((state.adjustments[o.code] || {}).storePaid || 0), 0);
+        const netCash = grossCash - storePaid;
+        const onlineTip = done.reduce((s, o) => s + o.courierTip, 0);
+        const cashTip = done.reduce((s, o) => s + Number((state.adjustments[o.code] || {}).cashTip || 0), 0);
+        const earnSum = done.reduce((s, o) => s + calcCourierEarning(o), 0);
+        return tx('appName') + ' — ' + tx('shiftTitle') + ' (' + new Date().toLocaleDateString('tr-TR') + ')\n' +
+          tx('shCourier') + ': ' + state.profile.name + ' (' + state.profile.phone + ')\n' +
+          tx('shDone') + ': ' + done.length + '\n' +
+          tx('shNet') + ': ' + fmt(netCash) + '\n' +
+          tx('shTipEarn') + ': ' + fmt(onlineTip + cashTip) + ' / ' + fmt(earnSum);
+      }
+
+      function openShiftSheet() {
+        const { done } = getBuckets();
+        const grossCash = done.reduce((s, o) => s + calcOrderCash(o), 0);
+        const storePaid = done.reduce((s, o) => s + Number((state.adjustments[o.code] || {}).storePaid || 0), 0);
+        const netCash = grossCash - storePaid;
+        const onlineTip = done.reduce((s, o) => s + o.courierTip, 0);
+        const cashTip = done.reduce((s, o) => s + Number((state.adjustments[o.code] || {}).cashTip || 0), 0);
+        const earnSum = done.reduce((s, o) => s + calcCourierEarning(o), 0);
+        $('shSummary').innerHTML =
+          '<div class="sum-row"><span>' + esc(tx('shCourier')) + '</span><b>' + esc(state.profile.name) + '</b></div>' +
+          '<div class="sum-row"><span>' + esc(tx('shDone')) + '</span><b>' + done.length + '</b></div>' +
+          '<div class="sum-row"><span>' + esc(tx('shCash')) + '</span><b>' + fmt(grossCash) + '</b></div>' +
+          '<div class="sum-row"><span>' + esc(tx('shStorePaid')) + '</span><b>-' + fmt(storePaid) + '</b></div>' +
+          '<div class="sum-row"><span>' + esc(tx('shTipEarn')) + '</span><b>' + fmt(onlineTip + cashTip) + ' / ' + fmt(earnSum) + '</b></div>' +
+          '<div class="sum-row"><span>' + esc(tx('breakTotal')) + '</span><b>' + (Number(state.breakLog.totalMin || 0) + (state.breakLog.startTs ? Math.floor((Date.now() - state.breakLog.startTs) / 60000) : 0)) + ' dk (' + Number(state.breakLog.rejects || 0) + ' ' + esc(tx('passBtn')) + ')</b></div>' +
+          '<div class="sum-row tot"><span>' + esc(tx('shNet')) + '</span><span style="color:var(--fresh);">' + fmt(netCash) + '</span></div>';
+        $('inpMgrPin').value = '';
+        $('shiftSheet').classList.add('open');
+      }
+
+      // ===== EVENTS =====
+      $('loginForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const btn = $('btnAuthSubmit'), err = $('authErr');
+        err.classList.remove('show');
+        btn.disabled = true; btn.textContent = tx('authWait');
+        const res = await verifyCourierLogin($('inpAuthPhone').value, $('inpAuthPin').value);
+        btn.disabled = false; btn.textContent = tx('authBtn');
+        if (!res.ok) { err.textContent = res.err; err.classList.add('show'); return; }
+        state.profile = res.courier;
+        const d0 = getDistricts().find(d => d.city.toLowerCase() === String(res.courier.city || '').toLowerCase());
+        if (d0) { state.curLat = d0.lat; state.curLng = d0.lng; }
+        saveJSON(K.PROF, state.profile);
+        render();
+        loadOrders();
+      });
+
+      $('authLangBtn').addEventListener('click', () => {
+        const arr = ['tr', 'tk', 'ru'];
+        state.lang = arr[(arr.indexOf(state.lang) + 1) % arr.length];
+        localStorage.setItem(K.LANG, state.lang);
+        renderControls();
+      });
+
+      $('logoutBtn').addEventListener('click', () => {
+        if (DEV_SKIP_LOGIN) { toast('Giriş ekranı şimdilik kapalı'); return; }
+        localStorage.removeItem(K.PROF);
+        state.profile = null;
+        $('toolsSheet').classList.remove('open');
+        renderControls();
+      });
+
+      $('openProfileBtn').addEventListener('click', openProfileSheet);
+      $('saveProfBtn').addEventListener('click', () => {
+        state.profile.mgrPhone = $('inpMgrPhone').value.trim();
+        state.profile.returnHubIdx = Number($('inpReturnHub').value || 0);
+        state.profile.dedicatedStore = $('inpDedicatedStore').value.trim();
+        saveJSON(K.PROF, state.profile);
+        $('profileSheet').classList.remove('open');
+        toast(tx('tSaved'));
+        render();
+      });
+
+      // MOLA SAYACI
+      $('statusBtn').addEventListener('click', () => {
+        if (state.avail) {
+          state.avail = false;
+          state.breakLog.startTs = Date.now();
+          saveJSON(K.BREAK_LOG, state.breakLog);
+          toast(tx('tBreakOn'));
+        } else {
+          state.avail = true;
+          if (state.breakLog.startTs) {
+            state.breakLog.totalMin += Math.max(1, Math.round((Date.now() - state.breakLog.startTs) / 60000));
+            state.breakLog.startTs = 0;
+            saveJSON(K.BREAK_LOG, state.breakLog);
+            syncBreakToAdmin();
+          }
+          toast(tx('tBreakOff'));
+        }
+        renderControls();
+      });
+
+      $('openSosFromToolsBtn').addEventListener('click', () => { $('toolsSheet').classList.remove('open'); openSosSheet(); });
+      $('refreshBtn').addEventListener('click', () => { refreshMyCourierStatus(); loadOrders(); });
+
+      $('toolsBtn').addEventListener('click', () => {
+        const liveMin = state.breakLog.startTs ? Math.floor((Date.now() - state.breakLog.startTs) / 60000) : 0;
+        $('tlQueueCnt').textContent = (navigator.onLine ? tx('onlineTxt') : tx('offTxt')) + ' • ' + state.syncQueue.length + ' ' + tx('pendingTxt');
+        $('flushQueueNowBtn').style.display = state.syncQueue.length > 0 ? 'inline-flex' : 'none';
+        $('tlBreakCnt').textContent = (Number(state.breakLog.totalMin || 0) + liveMin) + ' dk (' + Number(state.breakLog.rejects || 0) + ' ' + tx('passBtn') + ')';
+        $('tlTileCnt').textContent = localStorage.getItem(K.MAP_VER) || tx('notDlTxt');
+        $('toggleLowDataBtn').textContent = state.lowDataPref === 'on' ? tx('onTxt') : (state.lowDataPref === 'off' ? tx('offStateTxt') : tx('autoTxt'));
+        renderControls();
+        $('toolsSheet').classList.add('open');
+      });
+
+      $('flushQueueNowBtn').addEventListener('click', async () => {
+        await flushSyncQueue();
+        $('tlQueueCnt').textContent = (navigator.onLine ? tx('onlineTxt') : tx('offTxt')) + ' • ' + state.syncQueue.length + ' ' + tx('pendingTxt');
+        $('flushQueueNowBtn').style.display = state.syncQueue.length > 0 ? 'inline-flex' : 'none';
+      });
+
+      $('gpsBtn').addEventListener('click', toggleLiveGps);
+      $('wakeBtn').addEventListener('click', toggleWakeLock);
+      $('soundBtn').addEventListener('click', () => { state.sound = !state.sound; localStorage.setItem(K.SOUND, state.sound ? '1' : '0'); renderControls(); if (state.sound) playAlertChime(); });
+      $('gloveBtn').addEventListener('click', () => { state.gloveMode = !state.gloveMode; document.body.classList.toggle('glove-mode', state.gloveMode); localStorage.setItem(K.GLOVE, state.gloveMode ? '1' : '0'); renderControls(); });
+      $('themeBtn').addEventListener('click', () => { state.dark = !state.dark; document.body.classList.toggle('dark', state.dark); localStorage.setItem(K.DARK, state.dark ? '1' : '0'); render(); });
+      $('langBtn').addEventListener('click', () => { const arr = ['tr', 'tk', 'ru']; state.lang = arr[(arr.indexOf(state.lang) + 1) % arr.length]; localStorage.setItem(K.LANG, state.lang); render(); });
+      $('openShiftFromToolsBtn').addEventListener('click', () => { $('toolsSheet').classList.remove('open'); openShiftSheet(); });
+      $('openProfFromToolsBtn').addEventListener('click', () => { $('toolsSheet').classList.remove('open'); openProfileSheet(); });
+
+      document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => {
+        state.tab = b.getAttribute('data-tab'); render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+      }));
+
+      $('mainView').addEventListener('click', async e => {
+        const el = s => e.target.closest(s);
+        if (el('#dlOfflineMapBtn')) { downloadOfflineMapTiles(false); return; }
+        if (el('#centerMeBtn')) {
+          if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(pos => {
+              state.curLat = pos.coords.latitude; state.curLng = pos.coords.longitude;
+              if (miniMap) miniMap.setView([state.curLat, state.curLng], 15);
+            }, () => { if (miniMap) miniMap.setView([state.curLat, state.curLng], 15); }, { enableHighAccuracy: true, timeout: 6000 });
+          } else if (miniMap) miniMap.setView([state.curLat, state.curLng], 15);
+          return;
+        }
+        if (el('[data-wait-start]')) {
+          const code = el('[data-wait-start]').getAttribute('data-wait-start');
+          state.waitStartTs[code] = Date.now(); saveJSON(K.WAIT_TS, state.waitStartTs);
+          if (state.stages[code]) { state.stages[code].arrivedAt = Date.now(); saveJSON(K.STAGES, state.stages); }
+          recordLifecycleStep(code, 'preparing');
+          render(); return;
+        }
+        if (el('[data-fix-pin]')) {
+          const code = el('[data-fix-pin]').getAttribute('data-fix-pin');
+          const ord = state.orders.find(x => x.code === code);
+          state.fixedPins[code] = { lat: state.curLat, lng: state.curLng };
+          saveJSON(K.PINS_FIX, state.fixedPins);
+          // Push fixed door pin to Admin pin_blacklist (Kara Nokta)
+          if (ord && ord.address) {
+            const curPins = Array.isArray(getBridgeCfg('pin_blacklist', [])) ? [...getBridgeCfg('pin_blacklist', [])] : [];
+            curPins.unshift({ id: 'ps_' + Date.now(), city: state.profile.city || CONFIG.DEFAULT_CITY, label: ord.address.slice(0, 48), lat: state.curLat, lng: state.curLng, hits: 1, fixed: true });
+            publishBridgeKey('pin_blacklist', curPins.slice(0, 120));
+          }
+          toast(tx('tPinFixed'));
+          loadOrders(); return;
+        }
+        if (el('[data-bldg-code]')) { openBldgSheet(el('[data-bldg-code]').getAttribute('data-bldg-code')); return; }
+        if (el('[data-calc-code]')) { openCalcSheet(el('[data-calc-code]').getAttribute('data-calc-code')); return; }
+        if (el('[data-sms-phone]')) { openSmsSheet(el('[data-sms-phone]').getAttribute('data-sms-phone')); return; }
+        if (el('[data-issue-code]')) { openIssueSheet(el('[data-issue-code]').getAttribute('data-issue-code')); return; }
+        if (el('[data-pass-code]')) { openPassSheet(el('[data-pass-code]').getAttribute('data-pass-code')); return; }
+        if (el('[data-photo-code]')) {
+          state.activePhotoCode = el('[data-photo-code]').getAttribute('data-photo-code');
+          $('photoInput').value = ''; $('photoInput').click(); return;
+        }
+        if (el('[data-claim-code]')) { await claimOrderToStore(el('[data-claim-code]').getAttribute('data-claim-code')); return; }
+        if (el('[data-pickup-code]')) { await markPickedUp(el('[data-pickup-code]').getAttribute('data-pickup-code')); return; }
+        if (el('[data-deliver-code]')) { requestDeliverOrder(el('[data-deliver-code]').getAttribute('data-deliver-code')); return; }
+      });
+
+      $('mainView').addEventListener('change', e => {
+        if (e.target.matches('[data-chk-order]')) {
+          const code = e.target.getAttribute('data-chk-order'), key = e.target.getAttribute('data-chk-key');
+          const adj = state.adjustments[code] || {};
+          const ret = new Set(adj.returnedIds || []);
+          if (e.target.checked) ret.delete(key); else ret.add(key);
+          state.adjustments[code] = { ...adj, returnedIds: [...ret] };
+          saveJSON(K.ADJUST, state.adjustments);
+          render();
+        } else if (e.target.matches('[data-req-chk]')) {
+          const code = e.target.getAttribute('data-req-code'), field = e.target.getAttribute('data-req-chk');
+          state.adjustments[code] = { ...(state.adjustments[code] || {}), [field]: e.target.checked };
+          saveJSON(K.ADJUST, state.adjustments);
+        }
+      });
+
+      $('smartBanners').addEventListener('click', e => {
+        const cBtn = e.target.closest('[data-claim-code]');
+        if (cBtn) { claimOrderToStore(cBtn.getAttribute('data-claim-code')); return; }
+        const pBtn = e.target.closest('[data-pass-code]');
+        if (pBtn) openPassSheet(pBtn.getAttribute('data-pass-code'));
+      });
+
+      $('calcSheet').addEventListener('click', e => {
+        const b = e.target.closest('[data-bank]');
+        if (b) { $('inpCashGiven').value = b.getAttribute('data-bank'); updateChangeCalc(); }
+      });
+      $('inpCashGiven').addEventListener('input', updateChangeCalc);
+      $('saveCalcBtn').addEventListener('click', () => {
+        const code = state.activeCalcCode; if (!code) return;
+        state.adjustments[code] = {
+          ...(state.adjustments[code] || {}),
+          splitCash: $('inpSplitCash').value !== '' ? Number($('inpSplitCash').value) : undefined,
+          splitCard: $('inpSplitCard').value !== '' ? Number($('inpSplitCard').value) : undefined,
+          cashTip: Number($('inpCashTip').value || 0),
+          storePaid: Number($('inpStorePaid').value || 0)
+        };
+        saveJSON(K.ADJUST, state.adjustments);
+        $('calcSheet').classList.remove('open');
+        toast(tx('tSaved'));
+        render();
+      });
+
+      $('photoInput').addEventListener('change', async e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file || !state.activePhotoCode) return;
+        const code = state.activePhotoCode;
+        const dataUrl = await compressPhoto(file);
+        state.photos[code] = dataUrl;
+        const keys = Object.keys(state.photos);
+        if (keys.length > 20) delete state.photos[keys[0]];
+        saveJSON(K.PHOTOS, state.photos);
+        const mem = state.orders.find(x => x.code === code);
+        if (mem) mem.deliveryPhoto = dataUrl;
+        await pushOrderPatch(code, { delivery_photo: dataUrl }, { delivery_photo: dataUrl });
+        toast(tx('photoOk'));
+        render();
+      });
+
+      $('smsList').addEventListener('click', e => {
+        const b = e.target.closest('[data-send-sms]'); if (!b) return;
+        const msg = b.getAttribute('data-send-sms');
+        $('smsSheet').classList.remove('open');
+        openNativeSms(state.activeSmsPhone, msg);
+      });
+
+      $('issReasons').addEventListener('click', e => {
+        const b = e.target.closest('[data-pick-iss]'); if (!b) return;
+        state.selectedIssueReason = b.getAttribute('data-pick-iss');
+        $('issReasons').querySelectorAll('.opt-btn').forEach(x => x.classList.toggle('on', x === b));
+      });
+      $('sendIssBtn').addEventListener('click', async () => {
+        const extra = $('inpIssNote').value.trim();
+        const msg = '[Kurye: ' + state.profile.name + '] ' + state.selectedIssueReason + (extra ? (' — ' + extra) : '');
+        const payload = { order_code: state.activeIssueCode, message: msg };
+        if (navigator.onLine) {
+          const client = await ensureSupabase();
+          if (client) await client.from('support_tickets').insert([payload]).catch(() => enqueueSync({ table: 'support_tickets', payload }));
+        } else enqueueSync({ table: 'support_tickets', payload });
+        $('issueSheet').classList.remove('open');
+        toast(tx('tSaved'));
+      });
+
+      // PASS / REJECT ORDER
+      $('passReasons').addEventListener('click', e => {
+        const b = e.target.closest('[data-pick-pass]'); if (!b) return;
+        state.selectedPassReason = b.getAttribute('data-pick-pass');
+        $('passReasons').querySelectorAll('.opt-btn').forEach(x => x.classList.toggle('on', x === b));
+      });
+      $('confirmPassBtn').addEventListener('click', () => {
+        const code = state.activePassCode; if (!code) return;
+        state.passedCodes[code] = { reason: state.selectedPassReason, ts: Date.now() };
+        saveJSON(K.PASSED, state.passedCodes);
+        state.breakLog.rejects = Number(state.breakLog.rejects || 0) + 1;
+        saveJSON(K.BREAK_LOG, state.breakLog);
+        syncBreakToAdmin();
+        if (state.offerCode === code) { state.offerCode = ''; state.offerExpiresAt = 0; }
+        $('passSheet').classList.remove('open');
+        toast(tx('tPassed'));
+        render();
+      });
+
+      // 4-DIGIT DELIVERY PIN VERIFY
+      $('confirmDelivPinBtn').addEventListener('click', () => {
+        const code = state.activePinCode, ord = state.orders.find(x => x.code === code);
+        if (!ord) return;
+        const expected = String(ord.deliveryPin || computeOrderDeliveryPin(code));
+        const entered = ($('inpDelivPin').value || '').trim();
+        if (entered !== expected) { toast(tx('pinErr')); return; }
+        $('pinSheet').classList.remove('open');
+        finalizeDelivery(code, true);
+      });
+
+      // SOS & EMERGENCY HANDOVER
+      $('sosReasons').addEventListener('click', e => {
+        const b = e.target.closest('[data-pick-sos]'); if (!b) return;
+        state.selectedSosReason = b.getAttribute('data-pick-sos');
+        $('sosReasons').querySelectorAll('.opt-btn').forEach(x => x.classList.toggle('on', x === b));
+      });
+      $('confirmSosBtn').addEventListener('click', async () => {
+        const { onway } = getBuckets();
+        const extra = ($('inpSosNote').value || '').trim();
+        const codes = onway.map(o => o.code);
+        for (const o of onway) {
+          const patch = { status: 'preparing', courier_name: '', courier_phone: '', note: (o.note ? (o.note + ' • ') : '') + '[ACİL DEVİR: ' + state.profile.name + ' — ' + state.selectedSosReason + ']' };
+          await pushOrderPatch(o.code, patch, { status: 'preparing', courier_name: '', courier_phone: '' });
+          o.status = 'preparing'; o.courierName = ''; o.courierPhone = '';
+          delete state.stages[o.code];
+          state.claimedCodes = state.claimedCodes.filter(c => c !== o.code);
+        }
+        saveJSON(K.STAGES, state.stages);
+        saveJSON(K.CLAIMED, state.claimedCodes);
+        saveJSON(K.CACHE, state.orders);
+
+        const sosMsg = '[ACİL SOS • ' + state.profile.name + ' (' + state.profile.phone + ')] ' + state.selectedSosReason + (extra ? (' — ' + extra) : '') + ' | GPS: ' + state.curLat.toFixed(5) + ',' + state.curLng.toFixed(5) + (codes.length ? (' | Devredilen: ' + codes.join(', ')) : '');
+        const payload = { order_code: 'ACIL-SOS', customer_phone: state.profile.phone, message: sosMsg };
+        if (navigator.onLine) {
+          const client = await ensureSupabase();
+          if (client) await client.from('support_tickets').insert([payload]).catch(() => enqueueSync({ table: 'support_tickets', payload }));
+        } else enqueueSync({ table: 'support_tickets', payload });
+
+        state.avail = false;
+        state.breakLog.startTs = Date.now();
+        saveJSON(K.BREAK_LOG, state.breakLog);
+        syncBreakToAdmin();
+        $('sosSheet').classList.remove('open');
+        toast(tx('sosDone'));
+        render();
+      });
+
+      // SHARED BUILDING FIELD NOTE
+      $('saveBldgNoteBtn').addEventListener('click', () => {
+        const o = state.orders.find(x => x.code === state.activeBldgCode); if (!o) return;
+        const k = normAddressKey(o.address), txt = ($('inpBldgNote').value || '').trim();
+        if (!k) return;
+        if (txt) state.bldgNotes[k] = { text: txt, by: state.profile.name, ts: Date.now() };
+        else delete state.bldgNotes[k];
+        saveJSON(K.BLDG_NOTES, state.bldgNotes);
+        publishBridgeKey('building_notes', state.bldgNotes);
+        $('bldgSheet').classList.remove('open');
+        toast(tx('tBldgSaved'));
+        render();
+      });
+
+      $('confirmResetShiftBtn').addEventListener('click', () => {
+        const pin = ($('inpMgrPin').value || '').trim();
+        if (pin !== getShiftResetPin()) { toast(tx('shBadPin')); return; }
+        state.shiftZeroAt = Date.now();
+        localStorage.setItem(K.SHIFT_ZERO_AT, String(state.shiftZeroAt));
+        $('shiftSheet').classList.remove('open');
+        toast(tx('tSaved'));
+        render();
+      });
+
+      $('copyShiftBtn').addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(buildShiftText()); } catch {}
+        toast(tx('copyBtn') + ' ✓');
+      });
+
+      $('smsShiftBtn').addEventListener('click', () => {
+        $('shiftSheet').classList.remove('open');
+        openNativeSms(state.profile.mgrPhone || '', buildShiftText());
+      });
+
+      $('toggleLowDataBtn').addEventListener('click', () => {
+        const order = ['auto', 'on', 'off'];
+        state.lowDataPref = order[(order.indexOf(state.lowDataPref) + 1) % 3];
+        localStorage.setItem(K.LOWDATA, state.lowDataPref);
+        $('toggleLowDataBtn').textContent = state.lowDataPref === 'on' ? tx('onTxt') : (state.lowDataPref === 'off' ? tx('offStateTxt') : tx('autoTxt'));
+        updateNetworkUi(); render();
+      });
+
+      $('openPwaBtn').addEventListener('click', () => { $('toolsSheet').classList.remove('open'); $('pwaSheet').classList.add('open'); });
+      window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); state.deferredPwa = e; $('installPwaNowBtn').style.display = 'inline-flex'; });
+      $('installPwaNowBtn').addEventListener('click', async () => {
+        if (state.deferredPwa) { state.deferredPwa.prompt(); state.deferredPwa = null; $('pwaSheet').classList.remove('open'); }
+      });
+
+      $('sendFeedbackBtn').addEventListener('click', async () => {
+        const txt = $('inpFeedback').value.trim(); if (!txt) return;
+        const payload = { order_code: 'KURYE-FB', message: '[Kurye FB • ' + state.profile.name + '] ' + txt };
+        if (navigator.onLine) {
+          const client = await ensureSupabase();
+          if (client) await client.from('support_tickets').insert([payload]).catch(() => enqueueSync({ table: 'support_tickets', payload }));
+        } else enqueueSync({ table: 'support_tickets', payload });
+        $('inpFeedback').value = ''; toast(tx('tSaved'));
+      });
+
+
+
+      document.addEventListener('click', e => {
+        const cl = e.target.closest('[data-close]');
+        if (cl) { $(cl.getAttribute('data-close'))?.classList.remove('open'); return; }
+        if (e.target.classList && e.target.classList.contains('sheet-ov')) e.target.classList.remove('open');
+      });
+      document.querySelectorAll('.sheet-ov').forEach(ov => {
+        const card = ov.querySelector('.sheet-card');
+        if (!card) return;
+        let sy = 0, dy = 0, tracking = false;
+        card.addEventListener('touchstart', e => {
+          if (e.touches.length !== 1 || e.target.closest('input,textarea,select')) return;
+          if (card.scrollTop <= 2 || e.target.closest('.sheet-handle')) { sy = e.touches[0].clientY; dy = 0; tracking = true; }
+        }, { passive: true });
+        card.addEventListener('touchmove', e => {
+          if (!tracking) return;
+          dy = e.touches[0].clientY - sy;
+          if (dy > 10 && card.scrollTop <= 2) { card.style.transition = 'none'; card.style.transform = 'translateY(' + Math.min(240, dy * 0.85) + 'px)'; }
+          else if (dy < -10) { tracking = false; dy = 0; card.style.transition = ''; card.style.transform = ''; }
+        }, { passive: true });
+        const end = () => {
+          if (!tracking) return;
+          tracking = false; card.style.transition = '';
+          if (dy > 90) { card.style.transform = 'translateY(100%)'; setTimeout(() => { ov.classList.remove('open'); card.style.transform = ''; }, 170); }
+          else card.style.transform = '';
+          dy = 0;
+        };
+        card.addEventListener('touchend', end, { passive: true });
+        card.addEventListener('touchcancel', end, { passive: true });
+      });
+
+      // Live tick for store waiting timer, offer countdown & break timer
+      setInterval(() => {
+        if (!isAuthenticated()) return;
+        if (!state.avail && state.breakLog.startTs && $('statusTxt')) {
+          $('statusTxt').textContent = formatBreakTimer();
+        }
+        if (Object.keys(state.waitStartTs).length > 0 || (state.offerExpiresAt && Date.now() < state.offerExpiresAt + 1200)) {
+          if (state.tab !== 'map') render();
+        }
+      }, 1000);
+
+      // React live to Admin changes via sarga-bridge
+      window.addEventListener('sarga:config-updated', ev => {
+        if (!ev.detail) return;
+        if (ev.detail.key === 'building_notes' && ev.detail.value && typeof ev.detail.value === 'object') {
+          state.bldgNotes = { ...state.bldgNotes, ...ev.detail.value };
+          saveJSON(K.BLDG_NOTES, state.bldgNotes);
+        }
+        if (isAuthenticated()) render();
+      });
+
+      window.addEventListener('online', () => {
+        updateNetworkUi();
+        if (isAuthenticated()) loadOrders();
+        if (navigator.connection && navigator.connection.type === 'wifi' && localStorage.getItem(K.MAP_VER)) {
+          downloadOfflineMapTiles(true);
+        }
+      });
+      window.addEventListener('offline', updateNetworkUi);
+      if (syncBc) syncBc.onmessage = () => { if (isAuthenticated()) loadOrders(); };
+
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        fetch('./kurye-sw.js', { method: 'HEAD' }).then(res => {
+          if (!res.ok) return null;
+          return navigator.serviceWorker.register('./kurye-sw.js');
+        }).then(reg => {
+          if (!reg) return;
+          if (reg.waiting) { state.swWaiting = reg.waiting; $('updStrip').classList.add('show'); }
+          reg.addEventListener('updatefound', () => {
+            const nw = reg.installing;
+            if (!nw) return;
+            nw.addEventListener('statechange', () => {
+              if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+                state.swWaiting = nw;
+                $('updStrip').classList.add('show');
+              }
+            });
+          });
+        }).catch(() => {});
+      }
+      $('applyUpdBtn').addEventListener('click', () => {
+        if (state.swWaiting) state.swWaiting.postMessage({ type: 'SKIP_WAITING' });
+        setTimeout(() => location.reload(), 250);
+      });
+
+      updateNetworkUi();
+      render();
+      if (isAuthenticated()) {
+        refreshMyCourierStatus();
+        loadOrders();
+      }
+    })();
+  </script>
+<script src="./sarga-bridge.js"></script>
+</body>
+</html>
