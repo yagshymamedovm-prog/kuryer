@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f3f5f8" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="sarga-portal" content="courier" />
-  <meta name="sarga-version" content="courier-5.6" />
+  <meta name="sarga-version" content="courier-5.7" />
   <title>Sarga Kurye</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -912,7 +912,7 @@
         </div>
       </div>
       <div id="profReadOnlyBox"></div>
-      <div class="field"><label id="lblMgrPhone"></label><input id="inpMgrPhone" inputmode="tel" placeholder="+993 65 00 00 00" /></div>
+      <div class="sum-box" id="mgrPhoneRoBox"></div>
       <div class="field" id="returnHubField"><label id="lblReturnHub"></label><select id="inpReturnHub"></select></div>
       <div class="sheet-foot">
         <button type="button" class="btn-sec" data-close="profileSheet" id="btnCloseProf"></button>
@@ -1272,7 +1272,8 @@
           smsStoreOwner:'Dükkana SMS', mgrPhoneStoreLbl:'Dükkan Sahibi Telefonu (SMS Kasa Özeti)',
           authPendingApproval:'Kurye kaydınız henüz Admin onayı bekliyor. Onaylandığında giriş yapabilirsiniz.',
           authRejected:'Kurye başvurunuz Admin tarafından reddedildi.',
-          pendingBanner:'ONAY BEKLİYOR — Admin kaydınızı onaylayana kadar paket alamazsınız.'
+          pendingBanner:'ONAY BEKLİYOR — Admin kaydınızı onaylayana kadar paket alamazsınız.',
+          mgrNotSet:'Henüz tanımlanmadı', mgrAutoAdmin:'Admin tarafından otomatik atanır', mgrAutoStore:'Dükkan tarafından otomatik atanır'
         },
         tk: {
           appName:'Sarga Kurýer', authSub:'Admin tarapyndan bellige alnan giriş', authPhone:'Bellige alnan telefon belgiňiz', authPin:'Kurýer PIN kody',
@@ -1372,7 +1373,8 @@
           smsStoreOwner:'Dükana SMS', mgrPhoneStoreLbl:'Dükan Eýesiniň Telefony (SMS Hasabat)',
           authPendingApproval:'Kurýer ýazgyňyz entek Admin tassygyna garaşýar. Tassyklananda girip bilersiňiz.',
           authRejected:'Kurýer ýüz tutmaňyz Admin tarapyndan ret edildi.',
-          pendingBanner:'TASSYGA GARAŞÝAR — Admin tassyklaýança paket alyp bilmersiňiz.'
+          pendingBanner:'TASSYGA GARAŞÝAR — Admin tassyklaýança paket alyp bilmersiňiz.',
+          mgrNotSet:'Entek bellenmedi', mgrAutoAdmin:'Admin tarapyndan awtomatiki bellenýär', mgrAutoStore:'Dükan tarapyndan awtomatiki bellenýär'
         },
         ru: {
           appName:'Sarga Курьер', authSub:'Вход для зарегистрированных курьеров', authPhone:'Зарегистрированный телефон', authPin:'PIN-код курьера',
@@ -1472,7 +1474,8 @@
           smsStoreOwner:'SMS магазину', mgrPhoneStoreLbl:'Телефон владельца магазина (SMS касса)',
           authPendingApproval:'Ваша регистрация ожидает одобрения Администратора.',
           authRejected:'Ваша заявка курьера отклонена Администратором.',
-          pendingBanner:'ОЖИДАЕТ ОДОБРЕНИЯ — Вы не можете брать заказы до подтверждения Админом.'
+          pendingBanner:'ОЖИДАЕТ ОДОБРЕНИЯ — Вы не можете брать заказы до подтверждения Админом.',
+          mgrNotSet:'Не указан', mgrAutoAdmin:'Назначается автоматически Админом', mgrAutoStore:'Назначается автоматически магазином'
         }
       };
 
@@ -1824,14 +1827,7 @@
       }
 
       function calcNetTotal(o) {
-        const adj = state.adjustments[o.code] || {};
-        const retIds = adj.returnedIds || [];
-        let deducted = 0;
-        (o.items || []).forEach((it, i) => {
-          const key = it.id || String(i);
-          if (retIds.includes(key)) deducted += Number(it.price || 0) * Number(it.qty || 1);
-        });
-        return Math.max(0, Number(o.total || 0) - deducted);
+        return Math.max(0, Number(o.total || 0));
       }
 
       function calcOrderCash(o) {
@@ -1854,6 +1850,15 @@
         const pr = getBridgeCfg('pricing', {}) || {};
         const sc = getBridgeCfg('sec_cfg', {}) || {};
         return String(pr.shiftResetPin || sc.shiftResetPin || '1453');
+      }
+
+      function getManagerPhone() {
+        if (isStoreCourier()) {
+          return String(state.profile?.storeMgrPhone || state.profile?.storePhone || '').trim();
+        }
+        const pr = getBridgeCfg('pricing', {}) || {};
+        const sc = getBridgeCfg('sec_cfg', {}) || {};
+        return String(pr.courierManagerPhone || sc.courierManagerPhone || state.profile?.adminMgrPhone || '').trim();
       }
 
       function calcEtaMinutes(o) {
@@ -2012,15 +2017,24 @@
       }
 
       async function resolveStoreMeta(storeId) {
-        if (!storeId) return { name: '', phone: '', city: '' };
+        if (!storeId) return { name: '', phone: '', mgrPhone: '', city: '' };
         const client = await ensureSupabase();
         if (client && navigator.onLine) {
           try {
-            const { data } = await client.from('stores').select('id,name,phone,city').eq('id', storeId).maybeSingle();
-            if (data) return { name: data.name || storeId, phone: data.phone || '', city: data.city || '' };
+            let data = null;
+            const r1 = await client.from('stores').select('id,name,phone,city,courier_pay_cfg').eq('id', storeId).maybeSingle();
+            if (r1 && !r1.error && r1.data) data = r1.data;
+            else {
+              const r2 = await client.from('stores').select('id,name,phone,city').eq('id', storeId).maybeSingle();
+              if (r2 && r2.data) data = r2.data;
+            }
+            if (data) {
+              const cfgMgr = data.courier_pay_cfg && data.courier_pay_cfg.managerPhone ? String(data.courier_pay_cfg.managerPhone).trim() : '';
+              return { name: data.name || storeId, phone: data.phone || '', mgrPhone: cfgMgr || data.phone || '', city: data.city || '' };
+            }
           } catch {}
         }
-        return { name: storeId, phone: '', city: '' };
+        return { name: storeId, phone: '', mgrPhone: '', city: '' };
       }
 
       async function verifyCourierLogin(phoneRaw, pinRaw) {
@@ -2057,8 +2071,9 @@
             storeId,
             storeName: match.store_name || sMeta.name || storeId,
             storePhone: match.store_phone || sMeta.phone || '',
+            storeMgrPhone: sMeta.mgrPhone || match.store_phone || sMeta.phone || '',
+            adminMgrPhone: match.manager_phone || '',
             approvalStatus,
-            mgrPhone: (state.profile && state.profile.mgrPhone) || sMeta.phone || '',
             returnHubIdx: (state.profile && state.profile.returnHubIdx) || 0,
             authOk: true
           }
@@ -2088,6 +2103,7 @@
             const sm = await resolveStoreMeta(state.profile.storeId);
             state.profile.storeName = hit.store_name || sm.name || state.profile.storeId;
             state.profile.storePhone = hit.store_phone || sm.phone || state.profile.storePhone || '';
+            state.profile.storeMgrPhone = sm.mgrPhone || state.profile.storePhone || '';
           }
         }
         saveJSON(K.PROF, state.profile);
@@ -2394,7 +2410,6 @@
         $('btnCloseTools').textContent = tx('close');
         // Profile
         $('profTitle').textContent = tx('profTitle');
-        $('lblMgrPhone').textContent = tx('mgrPhoneLbl');
         $('lblReturnHub').textContent = tx('returnHubLbl');
         $('btnCloseProf').textContent = tx('close');
         $('saveProfBtn').textContent = tx('save');
@@ -2467,7 +2482,6 @@
         $('lblActive').textContent = storeMode ? tx('storeCapLbl') : tx('cap');
         $('lblCash').textContent   = storeMode ? tx('storeCashLbl') : tx('netCash');
         $('lblTip').textContent    = storeMode ? tx('storeDoneLbl') : tx('earn');
-        $('lblMgrPhone').textContent = storeMode ? tx('mgrPhoneStoreLbl') : tx('mgrPhoneLbl');
         $('smsShiftBtn').textContent = storeMode ? tx('smsStoreOwner') : tx('smsShiftBtn');
 
         $('refreshBtn').innerHTML = ico('refresh', 'ic-sm');
@@ -2682,8 +2696,7 @@
           ? '<div class="sanc-box">' + ico('alert','ic-sm') + ' ' + esc(tx('sancPref')) + ': ' + esc(sancMap[ins.sanction.kind] || ins.sanction.kind) + (ins.sanction.kind === 'cash_cap' ? (' (' + fmt(ins.sanction.cashCap) + ')') : '') + '</div>'
           : '';
 
-        // Collapsible Compact Items (Fixes Stage 2 unchecked bug: checked unless explicitly returned!)
-        const retList = adj.returnedIds || [];
+        // Collapsible Compact Read-Only Items (no checkboxes to prevent accidental or post-delivery tampering)
         const totQty = o.items.reduce((a, i) => a + Number(i.qty || 1), 0);
         const firstSum = o.items.map(i => Number(i.qty || 1) + '× ' + i.title).join(', ');
         const itemsHtml = o.items.length ? (
@@ -2693,19 +2706,13 @@
               '<span class="items-acc-sub">' + esc(firstSum) + '</span>' +
               '<span style="color:var(--sub);flex-shrink:0;">▾</span>' +
             '</summary>' +
-            '<div class="items-acc-body">' +
-              (isStage2 ? '<div class="items-acc-hint">' + esc(tx('itemsRetHint')) + '</div>' : '') +
-              o.items.map((it, i) => {
-                const key = it.id || String(i);
-                const isRet = retList.includes(key);
-                return '<label class="item-row' + (isRet ? ' ret' : '') + '">' +
-                  '<span style="display:inline-flex;align-items:center;gap:6px;">' +
-                    '<input type="checkbox" class="item-chk" data-chk-order="' + esc(o.code) + '" data-chk-idx="' + i + '" data-chk-key="' + esc(key) + '"' + (!isRet ? ' checked' : '') + ' />' +
-                    '<b>' + Number(it.qty || 1) + '×</b> ' + esc(it.title) +
-                  '</span>' +
+            '<div class="items-acc-body" style="padding-top:7px;">' +
+              o.items.map(it =>
+                '<div class="item-row" style="cursor:default;">' +
+                  '<span><b>' + Number(it.qty || 1) + '×</b> ' + esc(it.title) + '</span>' +
                   '<span>' + fmt(Number(it.price || 0) * Number(it.qty || 1)) + '</span>' +
-                '</label>';
-              }).join('') +
+                '</div>'
+              ).join('') +
             '</div>' +
           '</details>'
         ) : '';
@@ -3273,9 +3280,13 @@
               '<div class="badges" style="margin-top:6px;">' + scopeBadge + '<span class="badge trust">' + esc(getVehDisplay()) + '</span><span class="badge cash">' + getVehCap() + ' ' + esc(tx('cap')) + '</span></div>' +
             '</div>' +
           '</div>';
+        const mgrPh = getManagerPhone();
+        $('mgrPhoneRoBox').innerHTML =
+          '<div class="sum-row"><span>' + esc(storeMode ? tx('mgrPhoneStoreLbl') : tx('mgrPhoneLbl')) + '</span><b>' + (mgrPh ? ('<a href="tel:' + esc(formatTelHref(mgrPh)) + '" style="text-decoration:none;color:var(--blue);">' + esc(mgrPh) + '</a>') : ('<span style="color:var(--sub);">' + esc(tx('mgrNotSet')) + '</span>')) + '</b></div>' +
+          '<div style="font-size:11px;color:var(--sub);font-weight:600;">' + esc(storeMode ? tx('mgrAutoStore') : tx('mgrAutoAdmin')) + '</div>';
         if ($('returnHubField')) $('returnHubField').style.display = storeMode ? 'none' : '';
+        if ($('saveProfBtn')) $('saveProfBtn').style.display = storeMode ? 'none' : '';
         $('inpReturnHub').innerHTML = dists.map((d, i) => '<option value="' + i + '"' + (Number(state.profile.returnHubIdx || 0) === i ? ' selected' : '') + '>' + esc(d.city + ' — ' + d.name) + '</option>').join('');
-        $('inpMgrPhone').value = (storeMode ? (state.profile.storePhone || state.profile.mgrPhone) : state.profile.mgrPhone) || '';
         openSheet('profileSheet');
       }
 
@@ -3405,9 +3416,6 @@
 
       $('openProfileBtn').addEventListener('click', () => openProfileSheet(false));
       $('saveProfBtn').addEventListener('click', () => {
-        const ph = $('inpMgrPhone').value.trim();
-        if (isStoreCourier()) state.profile.storePhone = ph;
-        state.profile.mgrPhone = ph;
         state.profile.returnHubIdx = Number($('inpReturnHub').value || 0);
         saveJSON(K.PROF, state.profile);
         closeSheet('profileSheet');
@@ -3544,15 +3552,7 @@
       });
 
       $('mainView').addEventListener('change', e => {
-        if (e.target.matches('[data-chk-order]')) {
-          const code = e.target.getAttribute('data-chk-order'), key = e.target.getAttribute('data-chk-key');
-          const adj = state.adjustments[code] || {};
-          const ret = new Set(adj.returnedIds || []);
-          if (e.target.checked) ret.delete(key); else ret.add(key);
-          state.adjustments[code] = { ...adj, returnedIds: [...ret] };
-          saveJSON(K.ADJUST, state.adjustments);
-          render();
-        } else if (e.target.matches('[data-req-chk]')) {
+        if (e.target.matches('[data-req-chk]')) {
           const code = e.target.getAttribute('data-req-code'), field = e.target.getAttribute('data-req-chk');
           state.adjustments[code] = { ...(state.adjustments[code] || {}), [field]: e.target.checked };
           saveJSON(K.ADJUST, state.adjustments);
@@ -3715,7 +3715,7 @@
 
       $('smsShiftBtn').addEventListener('click', () => {
         closeSheet('shiftSheet');
-        openNativeSms((isStoreCourier() ? (state.profile.storePhone || state.profile.mgrPhone) : state.profile.mgrPhone) || '', buildShiftText());
+        openNativeSms(getManagerPhone(), buildShiftText());
       });
 
       $('toggleLowDataBtn').addEventListener('click', () => {
