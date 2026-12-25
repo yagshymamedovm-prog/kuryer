@@ -130,7 +130,7 @@
     .smart-banner{
       background:var(--card);border:1.5px solid var(--blue);border-radius:16px;padding:11px 13px;
       margin-bottom:12px;box-shadow:var(--sh);display:flex;align-items:center;justify-content:space-between;gap:8px;
-      
+
     }
     .smart-banner.offer{border-color:var(--fresh);background:linear-gradient(135deg,var(--card) 0%,var(--fresh-soft) 100%)}
     .smart-banner.batch{border-color:var(--indigo);background:linear-gradient(135deg,var(--card) 0%,var(--indigo-soft) 100%)}
@@ -157,7 +157,7 @@
     .order-card{
       background:var(--card);border:1px solid var(--border);border-radius:20px;padding:14px;
       margin-bottom:12px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:10px;
-      
+
     }
     .order-card.is-to-store{border-color:rgba(37,99,235,.42)}
     .order-card.is-onway{border-color:rgba(5,150,105,.45)}
@@ -2724,7 +2724,6 @@
 
         const stage2UtilHtml = isStage2 ? (
           '<div class="util-row">' +
-            '<button type="button" class="util-chip" data-fix-pin="' + esc(o.code) + '">' + ico('gps','ic-sm') + ' ' + esc(tx('doorPinBtn')) + '</button>' +
             '<button type="button" class="util-chip" data-bldg-code="' + esc(o.code) + '">' + ico('note','ic-sm') + ' ' + esc(tx('bldgBtn')) + '</button>' +
             (o.deliveryPhoto ? '<span class="util-chip ok">' + ico('check','ic-sm') + ' ' + esc(tx('photoOk')) + '</span>' : '') +
           '</div>'
@@ -3522,20 +3521,6 @@
           if (state.stages[code]) { state.stages[code].arrivedAt = Date.now(); saveJSON(K.STAGES, state.stages); }
           recordLifecycleStep(code, 'preparing');
           render(); return;
-        }
-        if (el('[data-fix-pin]')) {
-          const code = el('[data-fix-pin]').getAttribute('data-fix-pin');
-          const ord = state.orders.find(x => x.code === code);
-          state.fixedPins[code] = { lat: state.curLat, lng: state.curLng };
-          saveJSON(K.PINS_FIX, state.fixedPins);
-          // Push fixed door pin to Admin pin_blacklist (Kara Nokta)
-          if (ord && ord.address) {
-            const curPins = Array.isArray(getBridgeCfg('pin_blacklist', [])) ? [...getBridgeCfg('pin_blacklist', [])] : [];
-            curPins.unshift({ id: 'ps_' + Date.now(), city: state.profile.city || CONFIG.DEFAULT_CITY, label: ord.address.slice(0, 48), lat: state.curLat, lng: state.curLng, hits: 1, fixed: true });
-            publishBridgeKey('pin_blacklist', curPins.slice(0, 120));
-          }
-          toast(tx('tPinFixed'));
-          loadOrders(); return;
         }
         if (el('[data-bldg-code]')) { openBldgSheet(el('[data-bldg-code]').getAttribute('data-bldg-code')); return; }
         if (el('[data-sms-phone]')) { openSmsSheet(el('[data-sms-phone]').getAttribute('data-sms-phone')); return; }
