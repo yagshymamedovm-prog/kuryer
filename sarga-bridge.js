@@ -1,3 +1,4 @@
+// Sarga Release Pack (2026-12-30)
 /* =====================================================================
  * SARGA REALTIME BRIDGE v3 (sarga-bridge.js)
  * Tüm portallara (Müşteri, Dükkan, Kurye, Süper Admin) eklenir:
@@ -6,7 +7,7 @@
 (function () {
   'use strict';
 
-  const BRIDGE_VERSION = '3.2';
+  const BRIDGE_VERSION = '3.3';
   const SUPABASE_URL = 'https://zkypuqmwovjuuplirzig.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_Rhlt7E7dYumty3PpE6Sp6Q_AzkHOp-l';
 
@@ -42,7 +43,25 @@
     sarga_hq_opt_pool_v8: 'ops_options',
     sarga_hq_pin_spots_v8: 'pin_blacklist',
     sarga_hq_sms_esc_v8: 'sms_escalation',
-    sarga_hq_incidents_v8: 'incident_log'
+    sarga_hq_incidents_v8: 'incident_log',
+    sarga_hq_live_chats_v5: 'live_chats',
+    sarga_hq_chat_cfg_v5: 'chat_cfg',
+    sarga_hq_comm_approvals_v5: 'comm_approvals',
+    sarga_hq_promo_pol_v5: 'promo_policy',
+    sarga_hq_cp_meta_v5: 'coupon_meta',
+    sarga_hq_pc_meta_v5: 'plat_camp_meta',
+    sarga_hq_st_cr_app_v5: 'store_courier_approvals',
+    sarga_hq_paused_cities_v5: 'paused_cities',
+    sarga_hq_ab_rec_v5: 'abandoned_recovery',
+    sarga_hq_dispatch_cfg_v5: 'dispatch_cfg',
+    sarga_hq_cr_meta_v5: 'courier_meta',
+    sarga_hq_stores_meta_v4: 'stores_meta',
+    sarga_hq_holidays_v4: 'holidays',
+    sarga_hq_sms_v4: 'sms_tpl',
+    sarga_hq_sec_cfg_v5: 'sec_cfg',
+    sarga_hq_auto_rules_v6: 'auto_rules',
+    sarga_hq_changelog_v6: 'changelog',
+    sm_kurye_bldg_notes_v5: 'building_notes'
   };
 
   function detectPortal() {
@@ -299,7 +318,7 @@
 
     if (!sid) {
       removeNotice('sargaDirectNotice');
-      removeNotice('sargaStoreSuspend');
+      setStoreSuspendOverlay(false);
       removeNotice('sargaStoreStatusMsg');
       return;
     }
@@ -589,29 +608,55 @@
     });
   }
 
+  // ===== STORE HARD SUSPEND OVERLAY (SINGLE SOURCE OF TRUTH) =====
+  function setStoreSuspendOverlay(isSuspended, reasonText) {
+    if (PORTAL !== 'store') return;
+    const existing = document.getElementById('sargaStoreSuspendOverlay');
+    if (!isSuspended) {
+      if (existing) existing.remove();
+      removeNotice('sargaStoreSuspend');
+      return;
+    }
+    const msg = String(reasonText || 'Mağazanız Sarga Yönetimi tarafından geçici olarak askıya alındı. Detay için Sarga Destek ile iletişime geçin.');
+    if (existing) {
+      const p = existing.querySelector('[data-susp-msg]');
+      if (p) p.textContent = msg;
+      return;
+    }
+    const ov = document.createElement('div');
+    ov.id = 'sargaStoreSuspendOverlay';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:99997;background:rgba(15,23,42,.90);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:24px;';
+    ov.innerHTML =
+      '<div style="max-width:450px;width:100%;background:var(--card,#fff);color:var(--ink,#0f172a);border-radius:18px;padding:26px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.4);font-family:inherit;">' +
+        '<div style="width:46px;height:46px;border-radius:13px;background:#fee2e2;color:#dc2626;display:inline-flex;align-items:center;justify-content:center;margin:0 auto 10px;font-size:20px;font-weight:900;">!</div>' +
+        '<h2 style="font-size:19px;font-weight:800;margin:0 0 8px;color:#dc2626;">Mağaza Hesabı Askıya Alındı</h2>' +
+        '<p data-susp-msg style="font-size:13.5px;line-height:1.55;color:var(--ink2,#334155);margin:0;">' + escHtml(msg) + '</p>' +
+      '</div>';
+    document.body.appendChild(ov);
+  }
+
   // ===== LIVE STORE STATUS / APPROVAL NOTICES =====
   function applyStoreStatusConfig(val) {
     if (PORTAL !== 'store') return;
     const ses = getStoreSession();
     const sid = ses ? ses.storeId : '';
-    if (!sid || !val) return;
+    if (!sid || !val) {
+      setStoreSuspendOverlay(false);
+      return;
+    }
     let rec = null;
     if (Array.isArray(val)) rec = val.find(x => x && (x.storeId === sid || x.store_id === sid)) || null;
     else if (typeof val === 'object') rec = val[sid] || ((val.storeId === sid || val.store_id === sid) ? val : null);
-    if (!rec) return;
-
-    if (rec.suspended === true || rec.status === 'suspended' || rec.type === 'suspended') {
-      showNotice({
-        id: 'sargaStoreSuspend',
-        tag: 'Hesap Askıda',
-        text: String(rec.text || rec.reason || 'Mağazanız Sarga Yönetimi tarafından geçici olarak askıya alındı. Detay için Sarga Destek ile iletişime geçin.'),
-        tone: 'danger',
-        token: String(rec.ts || 'suspended'),
-        dismissible: false
-      });
+    if (!rec) {
+      setStoreSuspendOverlay(false);
       return;
     }
-    removeNotice('sargaStoreSuspend');
+
+    if (rec.suspended === true || rec.status === 'suspended' || rec.type === 'suspended') {
+      setStoreSuspendOverlay(true, rec.text || rec.reason);
+      return;
+    }
+    setStoreSuspendOverlay(false);
 
     if (rec.text && (rec.type === 'profile_approved' || rec.type === 'product_approved' || rec.type === 'active')) {
       showNotice({
@@ -683,7 +728,9 @@
     if (cmd.targetPortal && cmd.targetPortal !== 'all' && cmd.targetPortal !== PORTAL) return;
     const ses = PORTAL === 'store' ? getStoreSession() : (PORTAL === 'courier' ? getCourierSession() : null);
     const myId = ses ? String(ses.storeId || ses.id || ses.name) : '*';
-    if (cmd.targetId && cmd.targetId !== '*' && cmd.targetId !== myId && (!ses || cmd.targetId !== ses.name)) return;
+    const tidNorm = String(cmd.targetId || '').trim();
+    const isWildcard = !tidNorm || tidNorm === '*' || tidNorm.toUpperCase() === 'ALL';
+    if (!isWildcard && tidNorm !== myId && (!ses || tidNorm !== ses.name)) return;
 
     localStorage.setItem('sarga_remote_cmd_seen_v7', String(cmdTs));
 
@@ -913,11 +960,13 @@
     }
 
     if (k === 'cms' && val) {
+      const exp = Number(val.noticeExpiresAt || 0);
+      const expired = exp > 0 && Date.now() >= exp;
       if (PORTAL === 'courier') {
         showNotice({
           id: 'sargaFleetNotice',
           tag: 'Operasyon',
-          text: val.fleetNotice ? String(val.fleetNotice) : '',
+          text: (!expired && val.fleetNotice) ? String(val.fleetNotice) : '',
           tone: 'info',
           token: simpleHash(val.fleetNotice || ''),
           dismissible: true,
@@ -928,7 +977,7 @@
         showNotice({
           id: 'sargaStoreNotice',
           tag: 'Sarga Merkez',
-          text: val.storeNotice ? String(val.storeNotice) : '',
+          text: (!expired && val.storeNotice) ? String(val.storeNotice) : '',
           tone: 'accent',
           token: simpleHash(val.storeNotice || ''),
           dismissible: true,
@@ -943,24 +992,27 @@
     if (k === 'store_status') applyStoreStatusConfig(val);
     if (k === 'remote_cmd') applyRemoteCommand(val);
 
-    if (k === 'force_update' && val && val.ts && PORTAL !== 'admin') {
-      const seenTs = Number(localStorage.getItem(FU_SEEN_KEY) || 0);
-      if (!seenTs) {
-        localStorage.setItem(FU_SEEN_KEY, String(val.ts));
-      } else if (Number(val.ts) > seenTs) {
-        showNotice({
-          id: 'sargaForceUpd',
-          tag: 'Güncelleme',
-          text: 'Yeni Sarga sürümü hazır — aktif işleminiz bittiğinde yenileyebilirsiniz.',
-          tone: 'ok',
-          token: String(val.ts),
-          dismissible: false,
-          actionLabel: 'Şimdi Yenile',
-          onAction: () => {
-            localStorage.setItem(FU_SEEN_KEY, String(val.ts));
-            location.reload();
-          }
-        });
+    if ((k === 'force_update' || k === 'force_update_ts') && PORTAL !== 'admin') {
+      const fuTs = Number((val && typeof val === 'object') ? val.ts : val) || 0;
+      if (fuTs > 0) {
+        const seenTs = Number(localStorage.getItem(FU_SEEN_KEY) || 0);
+        if (!seenTs) {
+          localStorage.setItem(FU_SEEN_KEY, String(fuTs));
+        } else if (fuTs > seenTs) {
+          showNotice({
+            id: 'sargaForceUpd',
+            tag: 'Güncelleme',
+            text: 'Yeni Sarga sürümü hazır — aktif işleminiz bittiğinde yenileyebilirsiniz.',
+            tone: 'ok',
+            token: String(fuTs),
+            dismissible: false,
+            actionLabel: 'Şimdi Yenile',
+            onAction: () => {
+              localStorage.setItem(FU_SEEN_KEY, String(fuTs));
+              location.reload();
+            }
+          });
+        }
       }
     }
 
@@ -1020,16 +1072,9 @@
     const wasSusp = od.suspended === true || od.is_suspended === true || od.status === 'suspended' || od.active === false;
 
     if (nowSusp) {
-      showNotice({
-        id: 'sargaStoreSuspend',
-        tag: 'Hesap Askıda',
-        text: String(nw.suspend_reason || 'Mağazanız Sarga Yönetimi tarafından geçici olarak askıya alındı. Detay için Sarga Destek ile iletişime geçin.'),
-        tone: 'danger',
-        token: 'susp:' + String(nw.updated_at || nw.suspend_reason || '1'),
-        dismissible: false
-      });
+      setStoreSuspendOverlay(true, nw.suspend_reason);
     } else if (wasSusp && !nowSusp) {
-      removeNotice('sargaStoreSuspend');
+      setStoreSuspendOverlay(false);
       showNotice({
         id: 'sargaStoreStatusMsg',
         tag: 'Mağaza Aktif',
@@ -1104,7 +1149,75 @@
     isSectorHiddenNow,
     getCustomerSanction,
     getVehicleRuleForCart,
-    getWeatherPromoConfig: () => (configStore.cms_pro && configStore.cms_pro.weatherPromo) || null
+    getWasteDealsConfig: () => (configStore.cms_pro && configStore.cms_pro.wasteDeals) || null,
+    getWeatherPromoConfig: () => (configStore.cms_pro && configStore.cms_pro.weatherPromo) || null,
+    getClient,
+    isZoneClosed: zoneName => {
+      const z = String(zoneName || '').trim().toLowerCase();
+      if (!z) return false;
+      const list = Array.isArray(configStore.closed_zones) ? configStore.closed_zones : [];
+      return list.some(item => String(item || '').trim().toLowerCase() === z);
+    },
+    isCityPaused: cityName => {
+      const c = String(cityName || '').trim().toLowerCase();
+      if (!c) return false;
+      const list = Array.isArray(configStore.paused_cities) ? configStore.paused_cities : [];
+      return list.some(item => String(item || '').trim().toLowerCase() === c);
+    },
+    getSurgeMultiplier: () => {
+      const p = configStore.pricing;
+      const m = p && Number(p.surgeMult);
+      return Number.isFinite(m) && m >= 1 ? m : 1;
+    },
+    appendLiveChatMessage: async (role, targetId, who, from, text) => {
+      const r = String(role || '').trim().toLowerCase();
+      const tid = String(targetId || '').trim();
+      const clean = String(text || '').trim().slice(0, 500);
+      const dir = from === 'me' ? 'me' : 'them';
+      if (!['store', 'courier', 'customer'].includes(r) || !tid || !clean) return null;
+      const client = await getClient();
+      if (client && navigator.onLine) {
+        try {
+          const rpcRes = await client.rpc('append_live_chat_message', {
+            p_role: r, p_target_id: tid, p_who: String(who || tid).slice(0, 120), p_from: dir, p_text: clean
+          });
+          if (rpcRes && !rpcRes.error && Array.isArray(rpcRes.data)) {
+            applyConfigRow({ key: 'live_chats', value: rpcRes.data }, 'local');
+            return rpcRes.data;
+          }
+        } catch {}
+        // Graceful fallback: fetch latest row first so concurrent messages are not overwritten
+        try {
+          const latest = await client.from('sarga_config').select('value').eq('key', 'live_chats').maybeSingle();
+          if (latest && latest.data && Array.isArray(latest.data.value)) {
+            configStore.live_chats = latest.data.value;
+          }
+        } catch {}
+      }
+      const list = Array.isArray(configStore.live_chats) ? JSON.parse(JSON.stringify(configStore.live_chats)) : [];
+      let rec = list.find(c => c && c.role === r && String(c.targetId || c.storeId || '') === tid);
+      if (!rec) {
+        rec = {
+          id: 'ch_' + r + '_' + tid,
+          who: String(who || tid).slice(0, 120),
+          role: r,
+          targetId: tid,
+          storeId: r === 'store' ? tid : '',
+          unread: 0,
+          msgs: []
+        };
+        list.unshift(rec);
+      }
+      rec.who = String(who || rec.who || tid).slice(0, 120);
+      rec.targetId = tid;
+      if (r === 'store') rec.storeId = tid;
+      rec.msgs = Array.isArray(rec.msgs) ? rec.msgs : [];
+      rec.msgs.push({ from: dir, text: clean, ts: Date.now() });
+      if (rec.msgs.length > 80) rec.msgs = rec.msgs.slice(-80);
+      rec.unread = dir === 'them' ? (Number(rec.unread || 0) + 1) : 0;
+      await publishConfig('live_chats', list);
+      return list;
+    }
   };
   window.SARGA_PORTAL = PORTAL;
 
