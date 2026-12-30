@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  const BRIDGE_VERSION = '3.3';
+  const BRIDGE_VERSION = '3.4';
   const SUPABASE_URL = 'https://zkypuqmwovjuuplirzig.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_Rhlt7E7dYumty3PpE6Sp6Q_AzkHOp-l';
 
@@ -141,16 +141,81 @@
     return Promise.resolve(promiseLike).catch(() => null);
   }
 
-  // ===== DISMISSAL PERSISTENCE =====
-  const dismissedMap = loadJson(DISMISS_KEY, {});
+  // ===== 3-LAYER DISMISSAL & ACCEPTANCE PERSISTENCE (LOCALSTORAGE + 365-DAY COOKIE + SUPABASE) =====
+  const PORTAL_DISMISS_KEY = DISMISS_KEY + '_' + PORTAL;
+  const COOKIE_ACK_NAME = 'sarga_ack_' + PORTAL;
+
+  function readCookieMap() {
+    try {
+      const m = document.cookie.match(new RegExp('(?:^|; )' + COOKIE_ACK_NAME + '=([^;]*)'));
+      if (!m || !m[1]) return {};
+      const parsed = JSON.parse(decodeURIComponent(m[1]));
+      return (parsed && typeof parsed === 'object') ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function writeCookieMap(map) {
+    try {
+      const entries = Object.entries(map || {}).slice(-24);
+      const compact = Object.fromEntries(entries);
+      const enc = encodeURIComponent(JSON.stringify(compact));
+      if (enc.length < 3600) {
+        document.cookie = COOKIE_ACK_NAME + '=' + enc + '; path=/; max-age=31536000; SameSite=Lax';
+      }
+    } catch {}
+  }
+
+  function readAllDismissed() {
+    const legacy = loadJson(DISMISS_KEY, {});
+    const scoped = loadJson(PORTAL_DISMISS_KEY, {});
+    const cMap = readCookieMap();
+    return { ...legacy, ...scoped, ...cMap };
+  }
+
+  let dismissedMap = readAllDismissed();
+
   function isDismissed(id, token) {
     if (!id || !token) return false;
-    return dismissedMap[id] === String(token);
+    const fresh = readAllDismissed();
+    dismissedMap = { ...dismissedMap, ...fresh };
+    const want = String(token).trim();
+    const saved = dismissedMap[id];
+    if (Array.isArray(saved)) return saved.includes(want);
+    return String(saved || '').trim() === want;
   }
+
   function markDismissed(id, token) {
     if (!id) return;
-    dismissedMap[id] = String(token || '1');
-    saveJson(DISMISS_KEY, dismissedMap);
+    const val = String(token || '1').trim();
+    const fresh = readAllDismissed();
+    dismissedMap = { ...fresh, ...dismissedMap, [id]: val };
+    saveJson(PORTAL_DISMISS_KEY, dismissedMap);
+    saveJson(DISMISS_KEY, { ...loadJson(DISMISS_KEY, {}), [id]: val });
+    writeCookieMap(dismissedMap);
+  }
+
+  function isLegalAccepted(docKey, ver) {
+    const cleanVer = String(ver || '').trim();
+    if (!docKey || !cleanVer) return false;
+    const accKey = 'sarga_legal_ok_' + docKey;
+    const scopedKey = 'sarga_legal_ok_' + PORTAL + '_' + docKey;
+    try {
+      if (String(localStorage.getItem(scopedKey) || '').trim() === cleanVer) return true;
+      if (String(localStorage.getItem(accKey) || '').trim() === cleanVer) return true;
+    } catch {}
+    return isDismissed('legal_' + docKey, cleanVer);
+  }
+
+  function saveLegalAccepted(docKey, ver) {
+    const cleanVer = String(ver || '').trim();
+    if (!docKey || !cleanVer) return;
+    const accKey = 'sarga_legal_ok_' + docKey;
+    const scopedKey = 'sarga_legal_ok_' + PORTAL + '_' + docKey;
+    try { localStorage.setItem(scopedKey, cleanVer); } catch {}
+    try { localStorage.setItem(accKey, cleanVer); } catch {}
+    markDismissed('legal_' + docKey, cleanVer);
   }
 
   // ===== BRIDGE STYLES (INJECTED ONCE) =====
@@ -470,12 +535,14 @@
     if (PORTAL === 'admin' || !legalObj) return;
     const docKey = PORTAL === 'store' ? 'merchantAgr' : 'userTerms';
     const doc = legalObj[docKey];
-    if (!doc || !doc.ver) {
+    const cleanVer = doc && doc.ver ? String(doc.ver).trim() : '';
+    if (!doc || !cleanVer) {
       removeNotice('sargaLegalInfo');
+      const g = document.getElementById('sargaLegalGate');
+      if (g) g.remove();
       return;
     }
-    const accKey = 'sarga_legal_ok_' + docKey;
-    if (localStorage.getItem(accKey) === doc.ver) {
+    if (isLegalAccepted(docKey, cleanVer)) {
       removeNotice('sargaLegalInfo');
       const g = document.getElementById('sargaLegalGate');
       if (g) g.remove();
@@ -487,15 +554,15 @@
       if (g) g.remove();
       showNotice({
         id: 'sargaLegalInfo',
-        tag: 'Sözleşme ' + doc.ver,
+        tag: 'Sözleşme ' + cleanVer,
         text: 'Sözleşme güncellendi: ' + String(doc.text || ''),
         tone: 'info',
-        token: doc.ver + ':' + simpleHash(doc.text || ''),
+        token: cleanVer + ':' + simpleHash(doc.text || ''),
         dismissible: true,
         dismissLabel: 'Okudum ✕',
         onDismiss: () => {
-          localStorage.setItem(accKey, doc.ver);
-          recordLegalAcceptance(docKey, doc.ver);
+          saveLegalAccepted(docKey, cleanVer);
+          recordLegalAcceptance(docKey, cleanVer);
         }
       });
       return;
@@ -508,17 +575,43 @@
     ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(10,12,18,.78);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:18px;';
     ov.innerHTML =
       '<div style="width:100%;max-width:440px;background:#fff;color:#11141c;border-radius:20px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:12px;font-family:inherit;">' +
-        '<div style="font-size:11px;font-weight:800;color:#dc2626;text-transform:uppercase;">Zorunlu Hukuki Güncelleme • ' + escHtml(doc.ver) + '</div>' +
+        '<div style="font-size:11px;font-weight:800;color:#dc2626;text-transform:uppercase;">Zorunlu Hukuki Güncelleme • ' + escHtml(cleanVer) + '</div>' +
         '<h3 style="margin:0;font-size:17px;font-weight:800;">Devam Etmek İçin Onaylayın</h3>' +
         '<div style="font-size:13px;line-height:1.5;background:#f4f6f9;padding:12px;border-radius:12px;max-height:190px;overflow:auto;">' + escHtml(doc.text || '') + '</div>' +
         '<button id="sargaLegalAcceptBtn" type="button" style="height:44px;border:none;border-radius:12px;background:#11141c;color:#fff;font-size:13.5px;font-weight:800;cursor:pointer;">Okudum ve Kabul Ediyorum</button>' +
       '</div>';
     document.body.appendChild(ov);
     document.getElementById('sargaLegalAcceptBtn').addEventListener('click', () => {
-      localStorage.setItem(accKey, doc.ver);
       ov.remove();
-      recordLegalAcceptance(docKey, doc.ver);
-    });
+      saveLegalAccepted(docKey, cleanVer);
+      recordLegalAcceptance(docKey, cleanVer);
+    }, { once: true });
+  }
+
+  async function syncServerLegalAcceptance(client) {
+    if (PORTAL === 'admin' || !client || !navigator.onLine) return;
+    const legalObj = configStore.legal;
+    const docKey = PORTAL === 'store' ? 'merchantAgr' : 'userTerms';
+    const doc = legalObj && legalObj[docKey];
+    const cleanVer = doc && doc.ver ? String(doc.ver).trim() : '';
+    if (!cleanVer || isLegalAccepted(docKey, cleanVer)) return;
+    const actor = resolveActorLabel();
+    if (!actor || actor === PORTAL) return;
+    try {
+      const { data } = await client.from('legal_acceptances')
+        .select('id')
+        .eq('portal', PORTAL)
+        .eq('doc_key', docKey)
+        .eq('version', cleanVer)
+        .eq('actor', actor)
+        .limit(1);
+      if (Array.isArray(data) && data.length > 0) {
+        saveLegalAccepted(docKey, cleanVer);
+        removeNotice('sargaLegalInfo');
+        const g = document.getElementById('sargaLegalGate');
+        if (g) g.remove();
+      }
+    } catch {}
   }
 
   // ===== PLANNED MAINTENANCE MODE =====
@@ -602,7 +695,7 @@
       tag: item.title || 'Mağazanıza Mesaj',
       text: String(item.text),
       tone: toneMap[item.level || item.tone] || 'accent',
-      token: String(item.id || item.ts || simpleHash(item.text)),
+      token: String(item.id || simpleHash((item.title || '') + '|' + String(item.text || '').trim())),
       dismissible: item.dismissible !== false,
       dismissLabel: 'Okudum ✕'
     });
@@ -737,7 +830,7 @@
     if (cmd.action === 'clear_cache' || cmd.action === 'force_logout') {
       try {
         Object.keys(localStorage).forEach(lk => {
-          if (lk.startsWith('sm_db_') || lk === CACHE_KEY || lk === DISMISS_KEY) localStorage.removeItem(lk);
+          if (lk.startsWith('sm_db_') || lk === CACHE_KEY) localStorage.removeItem(lk);
         });
       } catch {}
     }
@@ -980,6 +1073,17 @@
           text: (!expired && val.storeNotice) ? String(val.storeNotice) : '',
           tone: 'accent',
           token: simpleHash(val.storeNotice || ''),
+          dismissible: true,
+          dismissLabel: 'Okudum ✕'
+        });
+      }
+      if (PORTAL === 'customer') {
+        showNotice({
+          id: 'sargaCustNotice',
+          tag: 'Duyuru',
+          text: (!expired && val.customerNotice) ? String(val.customerNotice) : '',
+          tone: 'info',
+          token: simpleHash(val.customerNotice || ''),
           dismissible: true,
           dismissLabel: 'Okudum ✕'
         });
@@ -1234,6 +1338,7 @@
       if (!client) return;
       window.SARGA_SB = client;
       await refreshConfigs();
+      syncServerLegalAcceptance(client);
 
       try {
         client.channel('sarga_global_bridge_' + PORTAL)
