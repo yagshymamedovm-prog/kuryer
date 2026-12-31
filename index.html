@@ -1479,6 +1479,12 @@
       const loadJSON = (k, f) => { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : f; } catch { return f; } };
       const saveJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
+      // Canlı sürüme ilk geçişte cihazdaki eski demo kurye kayıtlarını bir defalık temizle
+      if (localStorage.getItem('sm_kurye_prod_live_v1') !== '1') {
+        [K.PROF, K.CACHE, K.ORDERS, K.CLAIMED, K.STAGES, K.PASSED, K.BREAK_LOG, K.PHOTOS, K.ADJUST, K.WAIT_TS, K.CHECKED, K.PINS_FIX, K.QUEUE, K.ERRLOG, K.HQ_COURIERS].forEach(k => localStorage.removeItem(k));
+        localStorage.setItem('sm_kurye_prod_live_v1', '1');
+      }
+
       const state = {
         lang: localStorage.getItem(K.LANG) || 'tr',
         dark: localStorage.getItem(K.DARK) === '1',
@@ -1648,8 +1654,8 @@
         return map.Motor || 'Motor';
       }
 
-      const DEV_SKIP_LOGIN = true; // Canlıya geçerken false yapın
-      const DEFAULT_DEV_COURIER = { id:'cr_dev', name:'Test Kurye', phone:'+993 65 12 34 56', vehicle:'Motor', city:'Balkanabat', zone:'Merkez (1–6. Kvartal)', maxCap:3, active:true, scope:'sarga', storeId:'', storeName:'', storePhone:'', approvalStatus:'approved', mgrPhone:'', returnHubIdx:0, authOk:true };
+      const DEV_SKIP_LOGIN = false;
+      const DEFAULT_DEV_COURIER = null;
 
       function isAuthenticated() {
         if (DEV_SKIP_LOGIN) {
