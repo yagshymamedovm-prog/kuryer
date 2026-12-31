@@ -722,13 +722,38 @@
       </div>
       <div class="field">
         <label id="lblAuthPin">Kurye PIN Kodu</label>
-        <input id="inpAuthPin" type="password" inputmode="numeric" maxlength="6" placeholder="****" required />
+        <input id="inpAuthPin" type="password" inputmode="numeric" maxlength="12" placeholder="****" required />
       </div>
       <div style="font-size:11.5px;color:var(--sub);" id="authHint"></div>
       <button type="submit" class="btn-pri" id="btnAuthSubmit" style="height:44px;"></button>
+      <button type="button" class="btn-sec" id="openCourierApplyBtn" style="height:42px;width:100%;margin-top:4px;">Kurye Başvurusu Yap</button>
       <div id="authPwaBox"></div>
     </form>
   </section>
+
+  <!-- KURYE BAŞVURU FORMU (ADMİN ONAYINA GİDER) -->
+  <div class="sheet-ov" id="courierApplySheet">
+    <div class="sheet-card">
+      <div class="sheet-top">
+        <div class="sheet-handle"></div>
+        <div class="sheet-head">
+          <div class="sheet-head-l"><h3 class="sheet-title">Kurye Başvurusu</h3></div>
+          <button type="button" class="pill-btn" data-close="courierApplySheet">✕</button>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--sub);margin-bottom:8px;">Bilgilerinizi gönderin. Admin onayladıktan sonra telefon numaranız ve verilecek giriş PIN kodunuzla hemen başlayabilirsiniz.</div>
+      <div class="field"><label>Ad Soyad *</label><input id="kaName" placeholder="Örn: Merdan Ataýew" /></div>
+      <div class="field"><label>Telefon Numarası *</label><input id="kaPhone" inputmode="tel" placeholder="+993 65 00 00 00" /></div>
+      <div class="field"><label>Şehir</label><select id="kaCity"><option>Balkanabat</option><option>Aşgabat</option><option>Mary</option><option>Türkmenabat</option><option>Daşoguz</option></select></div>
+      <div class="field"><label>Araç Türü *</label><select id="kaVeh"><option value="Motor">Motor / Skuter</option><option value="Araba">Araba</option><option value="Bisiklet">Bisiklet</option><option value="Yaya">Yaya</option></select></div>
+      <div class="field"><label>Plaka (Opsiyonel)</label><input id="kaPlate" placeholder="Örn: BN 4421" /></div>
+      <div class="field"><label>Çalışmak İstediğiniz Bölge / Not</label><input id="kaNote" placeholder="Örn: Merkez 1–6. Kvartal" /></div>
+      <div class="sheet-foot">
+        <button type="button" class="btn-sec" data-close="courierApplySheet">İptal</button>
+        <button type="button" class="btn-pri" id="submitKuryeApplyBtn">Başvuruyu Gönder</button>
+      </div>
+    </div>
+  </div>
 
   <!-- ANA KURYE PANELİ -->
   <div class="shell hidden" id="appShell">
@@ -914,6 +939,13 @@
       <div id="profReadOnlyBox"></div>
       <div class="field"><label id="lblMgrPhone"></label><input id="inpMgrPhone" inputmode="tel" placeholder="+993 65 00 00 00" /></div>
       <div class="field" id="returnHubField"><label id="lblReturnHub"></label><select id="inpReturnHub"></select></div>
+      <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+        <div style="font-size:12px;font-weight:800;margin-bottom:8px;color:var(--ink);">Giriş PIN / Şifre Değiştir</div>
+        <div class="field"><label>Mevcut PIN / Şifre</label><input id="inpCurPin" type="password" inputmode="numeric" maxlength="12" placeholder="Mevcut PIN" /></div>
+        <div class="field"><label>Yeni PIN / Şifre (4–12 karakter)</label><input id="inpNewPin" type="password" inputmode="numeric" maxlength="12" placeholder="Yeni PIN" /></div>
+        <div class="field"><label>Yeni PIN / Şifre (Tekrar)</label><input id="inpNewPin2" type="password" inputmode="numeric" maxlength="12" placeholder="Tekrar girin" /></div>
+        <button type="button" class="btn-sec" id="changePinBtn" style="width:100%;margin-top:6px;">PIN / Şifreyi Güncelle</button>
+      </div>
       <div class="sheet-foot">
         <button type="button" class="btn-sec" data-close="profileSheet" id="btnCloseProf"></button>
         <button type="button" class="btn-pri" id="saveProfBtn"></button>
@@ -3393,8 +3425,43 @@
         const d0 = getDistricts().find(d => d.city.toLowerCase() === String(res.courier.city || '').toLowerCase());
         if (d0) { state.curLat = d0.lat; state.curLng = d0.lng; }
         saveJSON(K.PROF, state.profile);
+        if (window.SARGA_PANEL_CHAT) window.SARGA_PANEL_CHAT.refresh();
         render();
         loadOrders();
+      });
+
+      $('openCourierApplyBtn')?.addEventListener('click', () => openSheet('courierApplySheet'));
+      $('submitKuryeApplyBtn')?.addEventListener('click', async () => {
+        const nm = ($('kaName')?.value || '').trim();
+        const ph = ($('kaPhone')?.value || '').trim();
+        if (!nm || cleanPhone(ph).length < 6) { toast('Ad soyad ve geçerli telefon numarası girin'); return; }
+        const client = await ensureSupabase();
+        if (!client || !navigator.onLine) { toast('Başvuru göndermek için internet bağlantısı gereklidir'); return; }
+        const btn = $('submitKuryeApplyBtn');
+        if (btn) btn.disabled = true;
+        try {
+          const meta = JSON.stringify({
+            vehicle: $('kaVeh')?.value || 'Motor',
+            plate: ($('kaPlate')?.value || '').trim().toUpperCase(),
+            note: ($('kaNote')?.value || '').trim()
+          });
+          const { error } = await client.from('store_applications').insert([{
+            store_name: nm,
+            store_type: 'courier_app',
+            owner_email: meta,
+            phone: ph,
+            city: $('kaCity')?.value || CONFIG.DEFAULT_CITY,
+            status: 'pending'
+          }]);
+          if (error) { toast('Başvuru gönderilemedi: ' + error.message); return; }
+          closeSheet('courierApplySheet');
+          $('kaName').value = ''; $('kaPhone').value = ''; $('kaPlate').value = ''; $('kaNote').value = '';
+          toast('Başvurunuz alındı! Admin onayı sonrası giriş PIN kodunuz iletilecektir.');
+        } catch (err) {
+          toast('Başvuru gönderilemedi: ' + (err?.message || 'Bağlantı hatası'));
+        } finally {
+          if (btn) btn.disabled = false;
+        }
       });
 
       $('authLangBtn').addEventListener('click', () => {
@@ -3408,11 +3475,30 @@
         if (DEV_SKIP_LOGIN) { toast('Giriş ekranı şimdilik kapalı'); return; }
         localStorage.removeItem(K.PROF);
         state.profile = null;
+        if (window.SARGA_PANEL_CHAT) window.SARGA_PANEL_CHAT.refresh();
         closeSheet('toolsSheet');
         renderControls();
       });
 
       $('openProfileBtn').addEventListener('click', () => openProfileSheet(false));
+      $('changePinBtn').addEventListener('click', async () => {
+        if (!state.profile || !state.profile.id) return;
+        const curP = ($('inpCurPin')?.value || '').trim();
+        const newP = ($('inpNewPin')?.value || '').trim();
+        const newP2 = ($('inpNewPin2')?.value || '').trim();
+        if (!curP || !newP || !newP2) { toast('Tüm PIN alanlarını doldurun'); return; }
+        if (newP.length < 4 || newP.length > 12) { toast('Yeni PIN 4 ile 12 karakter arasında olmalıdır'); return; }
+        if (newP !== newP2) { toast('Yeni PIN ve tekrar alanı eşleşmiyor'); return; }
+        if (newP === curP) { toast('Yeni PIN mevcut PIN ile aynı olamaz'); return; }
+        const client = await ensureSupabase();
+        if (!client || !navigator.onLine) { toast('PIN değiştirmek için internet bağlantısı gereklidir'); return; }
+        const chk = await verifyCourierLogin(state.profile.phone, curP);
+        if (!chk.ok) { toast('Mevcut PIN hatalı'); return; }
+        const { error } = await client.from('couriers').update({ login_pin: newP }).eq('id', state.profile.id);
+        if (error) { toast('PIN güncellenemedi: ' + error.message); return; }
+        $('inpCurPin').value = ''; $('inpNewPin').value = ''; $('inpNewPin2').value = '';
+        toast('Giriş PIN kodunuz başarıyla güncellendi');
+      });
       $('saveProfBtn').addEventListener('click', () => {
         const ph = $('inpMgrPhone').value.trim();
         if (isStoreCourier()) state.profile.storePhone = ph;
