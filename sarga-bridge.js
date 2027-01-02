@@ -1276,24 +1276,58 @@
       const m = p && Number(p.surgeMult);
       return Number.isFinite(m) && m >= 1 ? m : 1;
     },
-    appendLiveChatMessage: async (role, targetId, who, from, text) => {
+    appendLiveChatMessage: async (role, targetId, who, from, text, extraMeta) => {
       const r = String(role || '').trim().toLowerCase();
       const tid = String(targetId || '').trim();
       const clean = String(text || '').trim().slice(0, 500);
       const dir = from === 'me' ? 'me' : 'them';
       if (!['store', 'courier', 'customer'].includes(r) || !tid || !clean) return null;
+      const cleanWho = s => String(s || '').replace(/\s*\((?:Dükkan|İşletme|Kurye|Müşteri)\)\s*$/i, '').trim() || tid;
+      const dedupeChats = raw => {
+        const arr = Array.isArray(raw) ? raw : [];
+        const byKey = new Map();
+        const order = [];
+        arr.forEach(c => {
+          if (!c || typeof c !== 'object') return;
+          const cr = String(c.role || 'store').toLowerCase();
+          const ctid = String(c.targetId || c.storeId || '').trim();
+          const cname = cleanWho(c.who || ctid || c.id);
+          const key = ctid ? (cr + ':' + ctid) : (cr + ':nm:' + cname.toLowerCase());
+          if (!byKey.has(key)) {
+            const canon = {
+              id: ctid ? ('ch_' + cr + '_' + ctid) : (c.id || ('ch_' + cr + '_' + cname.toLowerCase().replace(/\W+/g, '_'))),
+              who: cname,
+              role: cr,
+              targetId: ctid,
+              storeId: cr === 'store' ? ctid : '',
+              phone: String(c.phone || ''),
+              unread: Number(c.unread || 0),
+              msgs: []
+            };
+            byKey.set(key, canon);
+            order.push(canon);
+          }
+          const dst = byKey.get(key);
+          if (cname && (!dst.who || dst.who === dst.targetId)) dst.who = cname;
+          if (!dst.phone && c.phone) dst.phone = String(c.phone);
+          dst.unread = Math.max(Number(dst.unread || 0), Number(c.unread || 0));
+          (Array.isArray(c.msgs) ? c.msgs : []).forEach(m => {
+            if (!m || !m.text) return;
+            const mFrom = m.from === 'me' ? 'me' : 'them';
+            const mTs = Number(m.ts || 0);
+            const dup = dst.msgs.some(x => x.from === mFrom && x.text === m.text && Math.abs(Number(x.ts || 0) - mTs) < 2500);
+            if (!dup) dst.msgs.push({ from: mFrom, text: String(m.text), ts: mTs });
+          });
+        });
+        order.forEach(c => {
+          c.msgs.sort((a, b) => Number(a.ts || 0) - Number(b.ts || 0));
+          if (c.msgs.length > 100) c.msgs = c.msgs.slice(-100);
+        });
+        return order;
+      };
+
       const client = await getClient();
       if (client && navigator.onLine) {
-        try {
-          const rpcRes = await client.rpc('append_live_chat_message', {
-            p_role: r, p_target_id: tid, p_who: String(who || tid).slice(0, 120), p_from: dir, p_text: clean
-          });
-          if (rpcRes && !rpcRes.error && Array.isArray(rpcRes.data)) {
-            applyConfigRow({ key: 'live_chats', value: rpcRes.data }, 'local');
-            return rpcRes.data;
-          }
-        } catch {}
-        // Graceful fallback: fetch latest row first so concurrent messages are not overwritten
         try {
           const latest = await client.from('sarga_config').select('value').eq('key', 'live_chats').maybeSingle();
           if (latest && latest.data && Array.isArray(latest.data.value)) {
@@ -1301,27 +1335,39 @@
           }
         } catch {}
       }
-      const list = Array.isArray(configStore.live_chats) ? JSON.parse(JSON.stringify(configStore.live_chats)) : [];
-      let rec = list.find(c => c && c.role === r && String(c.targetId || c.storeId || '') === tid);
-      if (!rec) {
+      const list = dedupeChats(configStore.live_chats);
+      const canonId = 'ch_' + r + '_' + tid;
+      const nmClean = cleanWho(who);
+      const metaPhone = String((extraMeta && extraMeta.phone) || '').trim();
+      let idx = list.findIndex(c => c.role === r && String(c.targetId || c.storeId || '') === tid);
+      if (idx < 0 && nmClean) {
+        idx = list.findIndex(c => c.role === r && !c.targetId && cleanWho(c.who).toLowerCase() === nmClean.toLowerCase());
+      }
+      let rec;
+      if (idx >= 0) {
+        rec = list.splice(idx, 1)[0];
+        rec.id = canonId;
+        rec.targetId = tid;
+        if (r === 'store') rec.storeId = tid;
+        if (nmClean && nmClean !== tid) rec.who = nmClean;
+        if (metaPhone) rec.phone = metaPhone;
+      } else {
         rec = {
-          id: 'ch_' + r + '_' + tid,
-          who: String(who || tid).slice(0, 120),
+          id: canonId,
+          who: nmClean.slice(0, 120),
           role: r,
           targetId: tid,
           storeId: r === 'store' ? tid : '',
+          phone: metaPhone,
           unread: 0,
           msgs: []
         };
-        list.unshift(rec);
       }
-      rec.who = String(who || rec.who || tid).slice(0, 120);
-      rec.targetId = tid;
-      if (r === 'store') rec.storeId = tid;
       rec.msgs = Array.isArray(rec.msgs) ? rec.msgs : [];
       rec.msgs.push({ from: dir, text: clean, ts: Date.now() });
-      if (rec.msgs.length > 80) rec.msgs = rec.msgs.slice(-80);
+      if (rec.msgs.length > 100) rec.msgs = rec.msgs.slice(-100);
       rec.unread = dir === 'them' ? (Number(rec.unread || 0) + 1) : 0;
+      list.unshift(rec);
       await publishConfig('live_chats', list);
       return list;
     }
