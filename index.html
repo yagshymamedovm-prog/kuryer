@@ -1015,8 +1015,6 @@
         </div>
       </div>
       <div id="profReadOnlyBox"></div>
-      <div class="field"><label id="lblMgrPhone"></label><input id="inpMgrPhone" inputmode="tel" placeholder="+993 65 00 00 00" /></div>
-      <div class="field" id="returnHubField"><label id="lblReturnHub"></label><select id="inpReturnHub"></select></div>
       <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
         <div style="font-size:12px;font-weight:800;margin-bottom:8px;color:var(--ink);">Giriş PIN / Şifre Değiştir</div>
         <div class="field"><label>Mevcut PIN / Şifre</label><input id="inpCurPin" type="password" inputmode="numeric" maxlength="12" placeholder="Mevcut PIN" /></div>
@@ -1025,8 +1023,7 @@
         <button type="button" class="btn-sec" id="changePinBtn" style="width:100%;margin-top:6px;">PIN / Şifreyi Güncelle</button>
       </div>
       <div class="sheet-foot">
-        <button type="button" class="btn-sec" data-close="profileSheet" id="btnCloseProf"></button>
-        <button type="button" class="btn-pri" id="saveProfBtn"></button>
+        <button type="button" class="btn-sec" data-close="profileSheet" id="btnCloseProf" style="width:100%;"></button>
       </div>
     </div>
   </div>
@@ -1154,11 +1151,12 @@
         </div>
       </div>
       <div class="sum-box" id="shSummary"></div>
-      <div class="field">
-        <label id="lblMgrPin"></label>
+      <div id="shHandoverBox" style="margin:12px 0;"></div>
+      <div class="field" style="margin-top:8px;padding-top:10px;border-top:1px solid var(--border);">
+        <label id="lblMgrPin">Size Özel Tek Kullanımlık Teslim Kodu (Admin'den)</label>
         <div class="pin-reset-row">
-          <input id="inpMgrPin" type="password" maxlength="6" inputmode="numeric" placeholder="••••" />
-          <button type="button" class="btn-pri" id="confirmResetShiftBtn"></button>
+          <input id="inpMgrPin" type="text" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="6 haneli kod" />
+          <button type="button" class="btn-pri" id="confirmResetShiftBtn">Kodu Onayla</button>
         </div>
       </div>
       <div class="sheet-foot">
@@ -1632,6 +1630,9 @@
         errLog: loadJSON(K.ERRLOG, []),
         lowDataPref: localStorage.getItem(K.LOWDATA) || 'auto',
         shiftZeroAt: Number(localStorage.getItem(K.SHIFT_ZERO_AT) || 0),
+        cashHandovers: [],
+        handoverCodes: {},
+        shiftZeros: {},
         gpsLive: false, gpsWatchId: null, mapGpsWatchId: null, hasGpsFix: false, gpsAccuracy: 0, lastGpsPush: 0,
         curLat: 39.5108, curLng: 54.3671,
         wakeLock: null, wakeWanted: false,
@@ -2017,10 +2018,10 @@
         return base + rainBonus;
       }
 
-      function getShiftResetPin() {
+      function getAdminMgrPhone() {
         const pr = getBridgeCfg('pricing', {}) || {};
-        const sc = getBridgeCfg('sec_cfg', {}) || {};
-        return String(pr.shiftResetPin || sc.shiftResetPin || '1453');
+        if (isStoreCourier()) return String(state.profile?.storePhone || pr.courierManagerPhone || '').trim();
+        return String(pr.courierManagerPhone || '').trim();
       }
 
       function calcEtaMinutes(o) {
@@ -2133,6 +2134,18 @@
         return sbPromise;
       }
 
+      function applyRemoteShiftZero(zerosMap) {
+        if (!state.profile || !state.profile.id || !zerosMap || typeof zerosMap !== 'object') return;
+        const zTs = Number(zerosMap[String(state.profile.id)] || 0);
+        if (zTs > Number(state.shiftZeroAt || 0)) {
+          state.shiftZeroAt = zTs;
+          localStorage.setItem(K.SHIFT_ZERO_AT, String(zTs));
+          if ($('shiftSheet')?.classList.contains('open')) closeSheet('shiftSheet');
+          toast('Nakit tesliminiz merkez tarafından onaylandı — kasanız sıfırlandı');
+          renderBg();
+        }
+      }
+
       function startRealtime() {
         if (!sb || window.__kuryeRt || isLowData()) return;
         window.__kuryeRt = true;
@@ -2140,6 +2153,23 @@
           sb.channel('sarga_courier_live_v5')
             .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, () => { if (isAuthenticated()) loadOrders(true); })
             .on('postgres_changes', { event: '*', schema: 'public', table: 'couriers' }, () => { if (isAuthenticated()) refreshMyCourierStatus(true); })
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'sarga_config' }, payload => {
+              const row = payload && payload.new;
+              if (!row || !row.key || !isAuthenticated()) return;
+              if (row.key === 'courier_cash_handovers' && Array.isArray(row.value)) {
+                state.cashHandovers = row.value;
+                if ($('shiftSheet')?.classList.contains('open')) renderShiftHandoverBox();
+              } else if (row.key === 'courier_handover_codes' && row.value && typeof row.value === 'object') {
+                state.handoverCodes = row.value;
+                if ($('shiftSheet')?.classList.contains('open')) renderShiftHandoverBox();
+              } else if (row.key === 'courier_shift_zeros' && row.value && typeof row.value === 'object') {
+                state.shiftZeros = row.value;
+                applyRemoteShiftZero(row.value);
+              } else if (row.key === 'building_notes' && row.value && typeof row.value === 'object') {
+                state.bldgNotes = { ...state.bldgNotes, ...row.value };
+                saveJSON(K.BLDG_NOTES, state.bldgNotes);
+              }
+            })
             .subscribe();
         } catch (e) { logError('Realtime', e); }
       }
@@ -2467,10 +2497,10 @@
           const t0 = performance.now();
           try {
             const since = new Date(); since.setHours(0, 0, 0, 0);
-            const [actRes, doneRes, bnRes, stRes, blRes] = await Promise.all([
+            const [actRes, doneRes, cfgRes, stRes, blRes] = await Promise.all([
               client.from('orders').select('*').in('status', ['accepted','preparing','onway']).order('created_at', { ascending: true }),
               client.from('orders').select('*').eq('status', 'delivered').gte('created_at', since.toISOString()).order('created_at', { ascending: false }).limit(80),
-              client.from('sarga_config').select('value').eq('key', 'building_notes').maybeSingle(),
+              client.from('sarga_config').select('key,value').in('key', ['building_notes', 'courier_cash_handovers', 'courier_handover_codes', 'courier_shift_zeros']),
               client.from('stores').select('*'),
               client.from('store_blacklist').select('store_id,phone')
             ]);
@@ -2482,9 +2512,20 @@
               state.blacklist = blRes.data.map(x => ({ storeId: x.store_id, phone: x.phone }));
               saveJSON(K.BLACKLIST, state.blacklist);
             }
-            if (bnRes && bnRes.data && bnRes.data.value && typeof bnRes.data.value === 'object') {
-              state.bldgNotes = { ...state.bldgNotes, ...bnRes.data.value };
-              saveJSON(K.BLDG_NOTES, state.bldgNotes);
+            if (Array.isArray(cfgRes?.data)) {
+              cfgRes.data.forEach(r => {
+                if (r.key === 'building_notes' && r.value && typeof r.value === 'object') {
+                  state.bldgNotes = { ...state.bldgNotes, ...r.value };
+                  saveJSON(K.BLDG_NOTES, state.bldgNotes);
+                } else if (r.key === 'courier_cash_handovers' && Array.isArray(r.value)) {
+                  state.cashHandovers = r.value;
+                } else if (r.key === 'courier_handover_codes' && r.value && typeof r.value === 'object') {
+                  state.handoverCodes = r.value;
+                } else if (r.key === 'courier_shift_zeros' && r.value && typeof r.value === 'object') {
+                  state.shiftZeros = r.value;
+                }
+              });
+              applyRemoteShiftZero(state.shiftZeros);
             }
             if (actRes.data || doneRes.data) {
               nextList = [...(actRes.data || []), ...(doneRes.data || [])]
@@ -2611,10 +2652,7 @@
         $('btnCloseTools').textContent = tx('close');
         // Profile
         $('profTitle').textContent = tx('profTitle');
-        $('lblMgrPhone').textContent = tx('mgrPhoneLbl');
-        $('lblReturnHub').textContent = tx('returnHubLbl');
         $('btnCloseProf').textContent = tx('close');
-        $('saveProfBtn').textContent = tx('save');
 
         // SMS, Issue, Pass, PIN, SOS, Bldg, Shift, PWA
         $('smsTitle').textContent = tx('smsTitle');
@@ -2644,8 +2682,8 @@
         $('btnCloseBldg').textContent = tx('close');
         $('saveBldgNoteBtn').textContent = tx('save');
         $('shiftTitle').textContent = tx('shiftTitle');
-        $('lblMgrPin').textContent = tx('mgrPinLbl');
-        $('confirmResetShiftBtn').textContent = tx('resetBtn');
+        $('lblMgrPin').textContent = 'Size Özel Tek Kullanımlık Teslim Kodu (Admin\'den)';
+        $('confirmResetShiftBtn').textContent = 'Kodu Onayla';
         $('copyShiftBtn').textContent = tx('copyBtn');
         $('smsShiftBtn').textContent = tx('smsShiftBtn');
         $('pwaTitle').textContent = tx('pwaTitle');
@@ -2686,7 +2724,6 @@
         $('lblActive').textContent = storeMode ? tx('storeCapLbl') : tx('cap');
         $('lblCash').textContent   = storeMode ? tx('storeCashLbl') : tx('netCash');
         $('lblTip').textContent    = storeMode ? tx('storeDoneLbl') : tx('earn');
-        $('lblMgrPhone').textContent = storeMode ? tx('mgrPhoneStoreLbl') : tx('mgrPhoneLbl');
         $('smsShiftBtn').textContent = storeMode ? tx('smsStoreOwner') : tx('smsShiftBtn');
 
         $('refreshBtn').innerHTML = ico('refresh', 'ic-sm');
@@ -3030,7 +3067,7 @@
         '</article>';
       }
 
-      let miniMap = null, myPosMarker = null, myAccCircle = null, leafletPromise = null;
+      let miniMap = null, miniMapOverlay = null, myPosMarker = null, myAccCircle = null, leafletPromise = null, miniMapFittedOnce = false;
       function ensureLeaflet() {
         if (window.L) return Promise.resolve(true);
         if (leafletPromise) return leafletPromise;
@@ -3110,37 +3147,60 @@
           ? ('https://yandex.com/maps/?rtext=~' + sorted.map(o => encodeURIComponent(o.hasExactCoords ? (o.resolvedLat + ',' + o.resolvedLng) : (city + ', ' + o.address))).join('~') + '&rtt=auto')
           : (firstDest ? firstDest.yandex : ('https://yandex.com/maps/?pt=' + cityCenter.lng + ',' + cityCenter.lat + '&z=13&l=map'));
 
-        $('mainView').innerHTML =
-          '<div class="map-card">' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
-              '<div><strong style="font-size:14.5px;">' + esc(tx('mapTitle')) + ' • ' + esc(city) + '</strong><div style="font-size:11px;color:var(--sub);">' + esc(tx('mapPack')) + ': ' + esc(mapVer || tx('notDlTxt')) + '</div></div>' +
-              '<span class="badge ' + ((state.gpsLive || state.hasGpsFix) ? 'cash' : '') + '">' + ico('gps','ic-sm') + ' ' + esc((state.gpsLive || state.hasGpsFix) ? tx('gpsLiveOffline') : tx('gpsOff')) + '</span>' +
+        const boxExists = $('liveMiniMap');
+        const mapAlreadyAlive = !!(boxExists && miniMap && miniMap.getContainer && miniMap.getContainer() === boxExists);
+
+        if (!mapAlreadyAlive) {
+          miniMapFittedOnce = false;
+          $('mainView').innerHTML =
+            '<div class="map-card">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+                '<div><strong style="font-size:14.5px;">' + esc(tx('mapTitle')) + ' • ' + esc(city) + '</strong><div id="mapPackMeta" style="font-size:11px;color:var(--sub);">' + esc(tx('mapPack')) + ': ' + esc(mapVer || tx('notDlTxt')) + '</div></div>' +
+                '<span id="mapGpsBadge" class="badge ' + ((state.gpsLive || state.hasGpsFix) ? 'cash' : '') + '">' + ico('gps','ic-sm') + ' ' + esc((state.gpsLive || state.hasGpsFix) ? tx('gpsLiveOffline') : tx('gpsOff')) + '</span>' +
+              '</div>' +
+              '<div id="liveMiniMap" class="live-map-box"></div>' +
+              '<div class="map-ctrl-grid">' +
+                '<button type="button" class="btn calc" id="dlOfflineMapBtn"' + (state.mapDownloading ? ' disabled' : '') + '>' + ico('dl','ic-sm') + ' ' + esc(tx('dlMap')) + '</button>' +
+                '<button type="button" class="btn calc" id="centerMeBtn">' + ico('gps','ic-sm') + ' ' + esc(tx('centerMe')) + '</button>' +
+                '<a id="mapGUrlBtn" class="btn calc" href="' + gUrl + '" target="_blank" rel="noopener">' + ico('pin','ic-sm') + ' Google Maps</a>' +
+                '<a id="mapYUrlBtn" class="btn calc" href="' + yUrl + '" target="_blank" rel="noopener" style="color:#dc2626;">Yandex Maps</a>' +
+              '</div>' +
             '</div>' +
-            '<div id="liveMiniMap" class="live-map-box"></div>' +
-            '<div class="map-ctrl-grid">' +
-              '<button type="button" class="btn calc" id="dlOfflineMapBtn"' + (state.mapDownloading ? ' disabled' : '') + '>' + ico('dl','ic-sm') + ' ' + esc(tx('dlMap')) + '</button>' +
-              '<button type="button" class="btn calc" id="centerMeBtn">' + ico('gps','ic-sm') + ' ' + esc(tx('centerMe')) + '</button>' +
-              '<a class="btn calc" href="' + gUrl + '" target="_blank" rel="noopener">' + ico('pin','ic-sm') + ' Google Maps</a>' +
-              '<a class="btn calc" href="' + yUrl + '" target="_blank" rel="noopener" style="color:#dc2626;">Yandex Maps</a>' +
-            '</div>' +
-          '</div>' +
-          (sorted.length ? sorted.map((o, idx) => orderCardHtml(o, idx)).join('') : '<div class="empty-box">' + esc(tx('empty')) + '</div>');
+            '<div id="mapCardsWrap">' + (sorted.length ? sorted.map((o, idx) => orderCardHtml(o, idx)).join('') : '<div class="empty-box">' + esc(tx('empty')) + '</div>') + '</div>';
+        } else {
+          if ($('mapPackMeta')) $('mapPackMeta').textContent = tx('mapPack') + ': ' + (mapVer || tx('notDlTxt'));
+          if ($('mapGpsBadge')) {
+            $('mapGpsBadge').className = 'badge ' + ((state.gpsLive || state.hasGpsFix) ? 'cash' : '');
+            $('mapGpsBadge').innerHTML = ico('gps','ic-sm') + ' ' + esc((state.gpsLive || state.hasGpsFix) ? tx('gpsLiveOffline') : tx('gpsOff'));
+          }
+          if ($('dlOfflineMapBtn')) $('dlOfflineMapBtn').disabled = !!state.mapDownloading;
+          if ($('mapGUrlBtn')) $('mapGUrlBtn').href = gUrl;
+          if ($('mapYUrlBtn')) $('mapYUrlBtn').href = yUrl;
+          const cw = $('mapCardsWrap');
+          if (cw) cw.innerHTML = sorted.length ? sorted.map((o, idx) => orderCardHtml(o, idx)).join('') : '<div class="empty-box">' + esc(tx('empty')) + '</div>';
+        }
 
         const box = $('liveMiniMap');
         if (!box) return;
-        // If user explicitly forced Low-Data ON and has NO offline map cached, skip tile map
         if (state.lowDataPref === 'on' && !mapVer) {
+          if (miniMap) { try { miniMap.remove(); } catch {} miniMap = null; miniMapOverlay = null; myPosMarker = null; myAccCircle = null; }
           box.innerHTML = '<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center;gap:6px;"><strong>' + esc(tx('lowMapTitle')) + '</strong><span style="font-size:12px;color:var(--sub);">' + esc(tx('lowMapSub')) + '</span></div>';
           return;
         }
         try {
           await ensureLeaflet();
-          if (miniMap) { try { miniMap.remove(); } catch {} miniMap = null; myPosMarker = null; myAccCircle = null; }
           const inCity = state.hasGpsFix && (haversineKm(state.curLat, state.curLng, cityCenter.lat, cityCenter.lng) ?? 999) <= 80;
           const viewLat = inCity ? state.curLat : cityCenter.lat;
           const viewLng = inCity ? state.curLng : cityCenter.lng;
-          miniMap = window.L.map(box, { zoomControl: true }).setView([viewLat, viewLng], 13);
-          window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OSM' }).addTo(miniMap);
+          if (!mapAlreadyAlive) {
+            if (miniMap) { try { miniMap.remove(); } catch {} miniMap = null; miniMapOverlay = null; myPosMarker = null; myAccCircle = null; }
+            miniMap = window.L.map(box, { zoomControl: true, fadeAnimation: false }).setView([viewLat, viewLng], 13);
+            window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, updateWhenIdle: true, keepBuffer: 2, attribution: '© OSM' }).addTo(miniMap);
+            miniMapOverlay = window.L.layerGroup().addTo(miniMap);
+            setTimeout(() => { if (miniMap) miniMap.invalidateSize(); }, 180);
+          }
+          if (miniMapOverlay) miniMapOverlay.clearLayers();
+          else miniMapOverlay = window.L.layerGroup().addTo(miniMap);
 
           const pts = [];
           if (inCity || state.hasGpsFix) {
@@ -3152,18 +3212,20 @@
 
           sorted.forEach((o, i) => {
             pts.push([o.resolvedLat, o.resolvedLng]);
-            window.L.marker([o.resolvedLat, o.resolvedLng]).addTo(miniMap)
+            window.L.marker([o.resolvedLat, o.resolvedLng]).addTo(miniMapOverlay)
               .bindPopup('<b>#' + (i + 1) + ' ' + esc(o.storeName) + '</b><br/>' + esc(o.address) + '<br/>ETA: ' + (calcEtaMinutes(o) !== null ? (calcEtaMinutes(o) + ' dk') : esc(tx('etaFar'))));
           });
           if (pts.length > 1) {
-            window.L.polyline(pts, { color: '#2563eb', weight: 4, opacity: 0.85 }).addTo(miniMap);
-            miniMap.fitBounds(pts, { padding: [26, 26] });
+            window.L.polyline(pts, { color: '#2563eb', weight: 4, opacity: 0.85 }).addTo(miniMapOverlay);
+            if (!miniMapFittedOnce) {
+              miniMap.fitBounds(pts, { padding: [26, 26] });
+              miniMapFittedOnce = true;
+            }
           }
           ensureOfflineMapGpsWatch();
-          setTimeout(() => { if (miniMap) miniMap.invalidateSize(); }, 180);
         } catch (e) {
           logError('MiniMap', e);
-          box.innerHTML = '<div style="height:100%;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;color:var(--sub);">Google / Yandex Maps</div>';
+          if (!mapAlreadyAlive) box.innerHTML = '<div style="height:100%;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;color:var(--sub);">Google / Yandex Maps</div>';
         }
       }
 
@@ -3254,6 +3316,7 @@
           renderMapTab();
           return;
         }
+        if (miniMap) { try { miniMap.remove(); } catch {} miniMap = null; miniMapOverlay = null; myPosMarker = null; myAccCircle = null; miniMapFittedOnce = false; }
 
         const list = state.tab === 'ready' ? ready : (state.tab === 'onway' ? onway : done);
         const titles = { ready: tx('tReady'), onway: tx('tWay'), done: tx('tDone') };
@@ -3467,25 +3530,23 @@
       }
 
       function openProfileSheet(fromTools) {
-        const dists = getDistricts();
         const storeMode = isStoreCourier();
         const initials = String(state.profile.name || 'K').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
         if ($('backProfBtn')) $('backProfBtn').classList.toggle('hide', !fromTools);
         const scopeBadge = storeMode
           ? ('<span class="scope-pill">' + esc(state.profile.storeName || state.profile.storeId) + ' • ' + esc(tx('storeScopeTag')) + '</span>')
           : ('<span class="scope-pill">' + esc(tx('poolScopeTag')) + '</span>');
+        const mgrPh = getAdminMgrPhone();
         $('profReadOnlyBox').innerHTML =
           '<div class="prof-hero">' +
             '<div class="prof-av">' + esc(initials) + '</div>' +
             '<div style="min-width:0;flex:1;">' +
               '<div class="prof-name">' + esc(state.profile.name) + '</div>' +
-              '<div class="prof-meta">' + esc(state.profile.phone) + ' • ' + esc(state.profile.city || CONFIG.DEFAULT_CITY) + '</div>' +
+              '<div class="prof-meta">' + esc(state.profile.phone) + ' • ' + esc(state.profile.city || CONFIG.DEFAULT_CITY) + (state.profile.zone ? (' • ' + esc(state.profile.zone)) : '') + '</div>' +
+              (mgrPh ? ('<div class="prof-meta" style="margin-top:3px;">Yönetici / Merkez: ' + esc(mgrPh) + '</div>') : '') +
               '<div class="badges" style="margin-top:6px;">' + scopeBadge + '<span class="badge trust">' + esc(getVehDisplay()) + '</span><span class="badge cash">' + getVehCap() + ' ' + esc(tx('cap')) + '</span></div>' +
             '</div>' +
           '</div>';
-        if ($('returnHubField')) $('returnHubField').style.display = storeMode ? 'none' : '';
-        $('inpReturnHub').innerHTML = dists.map((d, i) => '<option value="' + i + '"' + (Number(state.profile.returnHubIdx || 0) === i ? ' selected' : '') + '>' + esc(d.city + ' — ' + d.name) + '</option>').join('');
-        $('inpMgrPhone').value = (storeMode ? (state.profile.storePhone || state.profile.mgrPhone) : state.profile.mgrPhone) || '';
         openSheet('profileSheet');
       }
 
@@ -3558,14 +3619,51 @@
           (storeMode ? ('\n' + tx('tipSub') + ': ' + fmt(onlineTip + cashTip)) : ('\n' + tx('shTipEarn') + ': ' + fmt(onlineTip + cashTip) + ' / ' + fmt(earnSum)));
       }
 
-      function openShiftSheet() {
-        const { done } = getBuckets(), storeMode = isStoreCourier();
+      function calcShiftCashStats() {
+        const { done } = getBuckets();
         const grossCash = done.reduce((s, o) => s + calcOrderCash(o), 0);
         const storePaid = done.reduce((s, o) => s + Number((state.adjustments[o.code] || {}).storePaid || 0), 0);
-        const netCash = grossCash - storePaid;
+        const netCash = Math.max(0, grossCash - storePaid);
         const onlineTip = done.reduce((s, o) => s + o.courierTip, 0);
         const cashTip = done.reduce((s, o) => s + Number((state.adjustments[o.code] || {}).cashTip || 0), 0);
         const earnSum = done.reduce((s, o) => s + calcCourierEarning(o), 0);
+        return { done, grossCash, storePaid, netCash, onlineTip, cashTip, earnSum };
+      }
+
+      function renderShiftHandoverBox() {
+        const box = $('shHandoverBox');
+        if (!box || !state.profile) return;
+        const myId = String(state.profile.id || '');
+        const { done, netCash } = calcShiftCashStats();
+        const pendingReq = (state.cashHandovers || []).find(h => String(h.courierId) === myId && h.status === 'pending');
+        const activeCode = state.handoverCodes && state.handoverCodes[myId] && !state.handoverCodes[myId].used && (!state.handoverCodes[myId].expiresAt || Date.now() <= Number(state.handoverCodes[myId].expiresAt));
+        if (pendingReq) {
+          box.innerHTML =
+            '<div style="padding:12px;border-radius:12px;background:rgba(217,119,6,.1);border:1px solid rgba(217,119,6,.35);">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+                '<span style="font-size:12px;font-weight:800;color:#b45309;">Merkez Onayı Bekleniyor</span>' +
+                '<span style="font-size:13px;font-weight:900;letter-spacing:.06em;color:var(--ink);background:var(--card);padding:3px 9px;border-radius:8px;border:1px solid var(--border);">' + esc(pendingReq.code) + '</span>' +
+              '</div>' +
+              '<div style="font-size:12px;color:var(--sub);margin-top:6px;">Teslim tutarı: <b style="color:var(--ink);">' + fmt(pendingReq.amount) + '</b> (' + pendingReq.deliveredCount + ' teslimat). Admin panelinden tek tuşla onaylandığında kasanız otomatik sıfırlanır.</div>' +
+              '<button type="button" class="btn-sec" id="cancelCashReqBtn" style="width:100%;margin-top:8px;font-size:12px;">Talebi İptal Et</button>' +
+            '</div>';
+          return;
+        }
+        box.innerHTML =
+          '<div style="padding:11px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--border);">' +
+            '<div style="font-size:12px;font-weight:800;color:var(--ink);margin-bottom:4px;">Merkeze Nakit Teslim Talebi</div>' +
+            '<div style="font-size:11.5px;color:var(--sub);margin-bottom:8px;">Size özel tek seferlik teslim kodu üretir ve Admin Nakit Teslim ekranına gönderir. Yönetici onayladığında kasanız otomatik sıfırlanır.' +
+              (activeCode ? ' <b style="color:var(--fresh);">Admin size özel kod oluşturmuş — aşağıdan da girebilirsiniz.</b>' : '') +
+            '</div>' +
+            '<button type="button" class="btn-pri" id="reqCashHandoverBtn" style="width:100%;"' + (netCash <= 0 && !done.length ? ' disabled' : '') + '>' +
+              (netCash > 0 ? ('Merkeze Teslim Talebi Gönder • ' + fmt(netCash)) : (done.length ? 'Vardiya Kapanış Talebi Gönder (0 m.)' : 'Teslim Edilecek Nakit Yok')) +
+            '</button>' +
+          '</div>';
+      }
+
+      function openShiftSheet() {
+        const storeMode = isStoreCourier();
+        const { done, grossCash, storePaid, netCash, onlineTip, cashTip, earnSum } = calcShiftCashStats();
         const brkMin = Number(state.breakLog.totalMin || 0) + (state.breakLog.startTs ? Math.floor((Date.now() - state.breakLog.startTs) / 60000) : 0);
         $('shSummary').innerHTML =
           '<div class="sum-row"><span>' + esc(tx('shCourier')) + '</span><b>' + esc(state.profile.name) + '</b></div>' +
@@ -3578,6 +3676,7 @@
           '<div class="sum-row"><span>' + esc(tx('breakTotal')) + '</span><b>' + brkMin + ' dk' + (!storeMode ? (' (' + Number(state.breakLog.rejects || 0) + ' ' + esc(tx('passBtn')) + ')') : '') + '</b></div>' +
           '<div class="sum-row tot"><span>' + esc(storeMode ? tx('storeCashLbl') : tx('shNet')) + '</span><span style="color:var(--fresh);">' + fmt(netCash) + '</span></div>';
         $('inpMgrPin').value = '';
+        renderShiftHandoverBox();
         openSheet('shiftSheet');
       }
 
@@ -3680,16 +3779,6 @@
         } finally {
           if (btn) btn.disabled = false;
         }
-      });
-      $('saveProfBtn').addEventListener('click', () => {
-        const ph = $('inpMgrPhone').value.trim();
-        if (isStoreCourier()) state.profile.storePhone = ph;
-        state.profile.mgrPhone = ph;
-        state.profile.returnHubIdx = Number($('inpReturnHub').value || 0);
-        saveJSON(K.PROF, state.profile);
-        closeSheet('profileSheet');
-        toast(tx('tSaved'));
-        render();
       });
 
       // MOLA SAYACI (Aktif sipariş varken mola engelli + anlık ekran güncelleme)
@@ -3969,14 +4058,136 @@
         render();
       });
 
-      $('confirmResetShiftBtn').addEventListener('click', () => {
+      $('shHandoverBox').addEventListener('click', async e => {
+        const reqBtn = e.target.closest('#reqCashHandoverBtn');
+        const canBtn = e.target.closest('#cancelCashReqBtn');
+        if (!reqBtn && !canBtn) return;
+        if (!state.profile || !state.profile.id) return;
+        const client = await ensureSupabase();
+        if (!client || !navigator.onLine) { toast('Nakit teslim talebi için internet bağlantısı gereklidir'); return; }
+        const myId = String(state.profile.id);
+        if (reqBtn) {
+          reqBtn.disabled = true;
+          try {
+            const { done, grossCash, storePaid, netCash } = calcShiftCashStats();
+            const { data } = await client.from('sarga_config').select('value').eq('key', 'courier_cash_handovers').maybeSingle();
+            const list = Array.isArray(data?.value) ? data.value.filter(h => !(String(h.courierId) === myId && h.status === 'pending')) : [];
+            const code = 'KT-' + String(Math.floor(100000 + Math.random() * 900000));
+            const rec = {
+              id: 'ch_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+              courierId: myId,
+              courierName: state.profile.name || 'Kurye',
+              phone: state.profile.phone || '',
+              city: state.profile.city || CONFIG.DEFAULT_CITY,
+              storeId: state.profile.storeId || '',
+              storeName: state.profile.storeName || '',
+              amount: +Number(netCash || 0).toFixed(2),
+              grossCash: +Number(grossCash || 0).toFixed(2),
+              storePaid: +Number(storePaid || 0).toFixed(2),
+              deliveredCount: done.length,
+              code,
+              status: 'pending',
+              method: 'request',
+              ts: Date.now(),
+              approvedAt: 0,
+              approvedBy: ''
+            };
+            const nextList = [rec, ...list].slice(0, 250);
+            const res = await client.from('sarga_config').upsert([{ key: 'courier_cash_handovers', value: nextList, updated_at: new Date().toISOString() }], { onConflict: 'key' });
+            if (res?.error) { toast('Talep gönderilemedi: ' + res.error.message); reqBtn.disabled = false; return; }
+            state.cashHandovers = nextList;
+            toast('Nakit teslim talebi gönderildi • Kod: ' + code);
+            renderShiftHandoverBox();
+          } catch (err) {
+            toast('Talep gönderilemedi: ' + (err?.message || 'Hata'));
+            reqBtn.disabled = false;
+          }
+          return;
+        }
+        if (canBtn) {
+          canBtn.disabled = true;
+          try {
+            const { data } = await client.from('sarga_config').select('value').eq('key', 'courier_cash_handovers').maybeSingle();
+            const nextList = (Array.isArray(data?.value) ? data.value : state.cashHandovers).filter(h => !(String(h.courierId) === myId && h.status === 'pending'));
+            await client.from('sarga_config').upsert([{ key: 'courier_cash_handovers', value: nextList, updated_at: new Date().toISOString() }], { onConflict: 'key' });
+            state.cashHandovers = nextList;
+            toast('Nakit teslim talebi iptal edildi');
+            renderShiftHandoverBox();
+          } catch {
+            toast('İptal edilemedi');
+            canBtn.disabled = false;
+          }
+        }
+      });
+
+      $('confirmResetShiftBtn').addEventListener('click', async () => {
         const pin = ($('inpMgrPin').value || '').trim();
-        if (pin !== getShiftResetPin()) { toast(tx('shBadPin')); return; }
-        state.shiftZeroAt = Date.now();
-        localStorage.setItem(K.SHIFT_ZERO_AT, String(state.shiftZeroAt));
-        closeSheet('shiftSheet');
-        toast(tx('tSaved'));
-        render();
+        if (!pin || pin.length < 4) { toast('Lütfen Admin\'den verilen 6 haneli tek kullanımlık kodu girin'); return; }
+        const client = await ensureSupabase();
+        if (!client || !navigator.onLine) { toast('Kod doğrulaması için internet bağlantısı gereklidir'); return; }
+        const btn = $('confirmResetShiftBtn');
+        if (btn) btn.disabled = true;
+        try {
+          const myId = String(state.profile.id || '');
+          const { data: cfgRows } = await client.from('sarga_config').select('key,value').in('key', ['courier_handover_codes', 'courier_cash_handovers', 'courier_shift_zeros']);
+          let codesMap = { ...(state.handoverCodes || {}) };
+          let handovers = Array.isArray(state.cashHandovers) ? [...state.cashHandovers] : [];
+          let zerosMap = { ...(state.shiftZeros || {}) };
+          (cfgRows || []).forEach(r => {
+            if (r.key === 'courier_handover_codes' && r.value && typeof r.value === 'object') codesMap = { ...r.value };
+            if (r.key === 'courier_cash_handovers' && Array.isArray(r.value)) handovers = [...r.value];
+            if (r.key === 'courier_shift_zeros' && r.value && typeof r.value === 'object') zerosMap = { ...r.value };
+          });
+          const entry = codesMap[myId];
+          const expired = entry && entry.expiresAt && Date.now() > Number(entry.expiresAt);
+          if (!entry || entry.used || expired || String(entry.code || '').trim() !== pin) {
+            toast(expired ? 'Kodun süresi dolmuş — Admin\'den yeni kod isteyin' : 'Geçersiz veya başka kuryeye ait kod! Admin panelinden size özel tek kullanımlık kod alın.');
+            return;
+          }
+          const now = Date.now();
+          const { done, grossCash, storePaid, netCash } = calcShiftCashStats();
+          codesMap[myId] = { ...entry, used: true, usedAt: now };
+          zerosMap[myId] = now;
+          const nextHandovers = [
+            {
+              id: 'ch_' + now + '_' + Math.random().toString(36).slice(2, 6),
+              courierId: myId,
+              courierName: state.profile.name || 'Kurye',
+              phone: state.profile.phone || '',
+              city: state.profile.city || CONFIG.DEFAULT_CITY,
+              storeId: state.profile.storeId || '',
+              storeName: state.profile.storeName || '',
+              amount: +Number(netCash || 0).toFixed(2),
+              grossCash: +Number(grossCash || 0).toFixed(2),
+              storePaid: +Number(storePaid || 0).toFixed(2),
+              deliveredCount: done.length,
+              code: 'KT-' + pin,
+              status: 'approved',
+              method: 'personal_code',
+              ts: now,
+              approvedAt: now,
+              approvedBy: entry.createdBy || 'Özel Kod'
+            },
+            ...handovers.filter(h => !(String(h.courierId) === myId && h.status === 'pending'))
+          ].slice(0, 250);
+          await client.from('sarga_config').upsert([
+            { key: 'courier_handover_codes', value: codesMap, updated_at: new Date().toISOString() },
+            { key: 'courier_shift_zeros', value: zerosMap, updated_at: new Date().toISOString() },
+            { key: 'courier_cash_handovers', value: nextHandovers, updated_at: new Date().toISOString() }
+          ], { onConflict: 'key' });
+          state.handoverCodes = codesMap;
+          state.shiftZeros = zerosMap;
+          state.cashHandovers = nextHandovers;
+          state.shiftZeroAt = now;
+          localStorage.setItem(K.SHIFT_ZERO_AT, String(now));
+          closeSheet('shiftSheet');
+          toast('Kişiye özel teslim kodu onaylandı — kasa sıfırlandı');
+          render();
+        } catch (err) {
+          toast('Doğrulama hatası: ' + (err?.message || 'Bağlantı'));
+        } finally {
+          if (btn) btn.disabled = false;
+        }
       });
 
       $('copyShiftBtn').addEventListener('click', async () => {
@@ -3986,7 +4197,7 @@
 
       $('smsShiftBtn').addEventListener('click', () => {
         closeSheet('shiftSheet');
-        openNativeSms((isStoreCourier() ? (state.profile.storePhone || state.profile.mgrPhone) : state.profile.mgrPhone) || '', buildShiftText());
+        openNativeSms(getAdminMgrPhone(), buildShiftText());
       });
 
       $('toggleLowDataBtn').addEventListener('click', () => {
@@ -4181,6 +4392,15 @@
         if (ev.detail.key === 'building_notes' && ev.detail.value && typeof ev.detail.value === 'object') {
           state.bldgNotes = { ...state.bldgNotes, ...ev.detail.value };
           saveJSON(K.BLDG_NOTES, state.bldgNotes);
+        } else if (ev.detail.key === 'courier_cash_handovers' && Array.isArray(ev.detail.value)) {
+          state.cashHandovers = ev.detail.value;
+          if ($('shiftSheet')?.classList.contains('open')) renderShiftHandoverBox();
+        } else if (ev.detail.key === 'courier_handover_codes' && ev.detail.value && typeof ev.detail.value === 'object') {
+          state.handoverCodes = ev.detail.value;
+          if ($('shiftSheet')?.classList.contains('open')) renderShiftHandoverBox();
+        } else if (ev.detail.key === 'courier_shift_zeros' && ev.detail.value && typeof ev.detail.value === 'object') {
+          state.shiftZeros = ev.detail.value;
+          applyRemoteShiftZero(ev.detail.value);
         }
         if (isAuthenticated()) renderBg();
       });
