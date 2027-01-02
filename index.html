@@ -2134,9 +2134,32 @@
         return sbPromise;
       }
 
+      function findMyHandoverCodeEntry(codesMap) {
+        if (!state.profile || !codesMap || typeof codesMap !== 'object') return null;
+        const myId = String(state.profile.id || '');
+        const myPh = cleanPhone(state.profile.phone || '');
+        const myNm = String(state.profile.name || '').trim().toLowerCase();
+        if (myId && codesMap[myId]) return { key: myId, entry: codesMap[myId] };
+        for (const [k, entry] of Object.entries(codesMap)) {
+          if (!entry || typeof entry !== 'object') continue;
+          if (myId && (String(k) === myId || String(entry.courierId || '') === myId)) return { key: k, entry };
+          const ePh = cleanPhone(entry.phone || entry.cleanPhone || '');
+          if (myPh.length >= 6 && ePh.length >= 6 && (ePh === myPh || ePh.endsWith(myPh.slice(-8)) || myPh.endsWith(ePh.slice(-8)))) {
+            return { key: k, entry };
+          }
+          if (myNm && String(entry.courierName || '').trim().toLowerCase() === myNm) return { key: k, entry };
+        }
+        return null;
+      }
+
       function applyRemoteShiftZero(zerosMap) {
-        if (!state.profile || !state.profile.id || !zerosMap || typeof zerosMap !== 'object') return;
-        const zTs = Number(zerosMap[String(state.profile.id)] || 0);
+        if (!state.profile || !zerosMap || typeof zerosMap !== 'object') return;
+        const myId = String(state.profile.id || '');
+        const myPh = cleanPhone(state.profile.phone || '');
+        const zTs = Math.max(
+          myId ? Number(zerosMap[myId] || 0) : 0,
+          myPh ? Number(zerosMap['ph:' + myPh] || 0) : 0
+        );
         if (zTs > Number(state.shiftZeroAt || 0)) {
           state.shiftZeroAt = zTs;
           localStorage.setItem(K.SHIFT_ZERO_AT, String(zTs));
@@ -3634,9 +3657,11 @@
         const box = $('shHandoverBox');
         if (!box || !state.profile) return;
         const myId = String(state.profile.id || '');
+        const myPh = cleanPhone(state.profile.phone || '');
         const { done, netCash } = calcShiftCashStats();
-        const pendingReq = (state.cashHandovers || []).find(h => String(h.courierId) === myId && h.status === 'pending');
-        const activeCode = state.handoverCodes && state.handoverCodes[myId] && !state.handoverCodes[myId].used && (!state.handoverCodes[myId].expiresAt || Date.now() <= Number(state.handoverCodes[myId].expiresAt));
+        const pendingReq = (state.cashHandovers || []).find(h => h && h.status === 'pending' && (String(h.courierId) === myId || (myPh.length >= 6 && cleanPhone(h.phone || '') === myPh)));
+        const foundCode = findMyHandoverCodeEntry(state.handoverCodes);
+        const activeCode = !!(foundCode && foundCode.entry && !foundCode.entry.used && (!foundCode.entry.expiresAt || Date.now() <= Number(foundCode.entry.expiresAt)));
         if (pendingReq) {
           box.innerHTML =
             '<div style="padding:12px;border-radius:12px;background:rgba(217,119,6,.1);border:1px solid rgba(217,119,6,.35);">' +
@@ -3678,6 +3703,24 @@
         $('inpMgrPin').value = '';
         renderShiftHandoverBox();
         openSheet('shiftSheet');
+        // Refresh handover codes & status immediately from Supabase when opening shift sheet
+        if (navigator.onLine) {
+          ensureSupabase().then(async client => {
+            if (!client) return;
+            try {
+              const { data } = await client.from('sarga_config').select('key,value').in('key', ['courier_cash_handovers', 'courier_handover_codes', 'courier_shift_zeros']);
+              if (Array.isArray(data)) {
+                data.forEach(r => {
+                  if (r.key === 'courier_cash_handovers' && Array.isArray(r.value)) state.cashHandovers = r.value;
+                  else if (r.key === 'courier_handover_codes' && r.value && typeof r.value === 'object') state.handoverCodes = r.value;
+                  else if (r.key === 'courier_shift_zeros' && r.value && typeof r.value === 'object') state.shiftZeros = r.value;
+                });
+                applyRemoteShiftZero(state.shiftZeros);
+                if ($('shiftSheet')?.classList.contains('open')) renderShiftHandoverBox();
+              }
+            } catch {}
+          });
+        }
       }
 
       // ===== EVENTS =====
@@ -4121,7 +4164,7 @@
       });
 
       $('confirmResetShiftBtn').addEventListener('click', async () => {
-        const pin = ($('inpMgrPin').value || '').trim();
+        const pin = ($('inpMgrPin').value || '').trim().replace(/^KT-/i, '').replace(/\s+/g, '');
         if (!pin || pin.length < 4) { toast('Lütfen Admin\'den verilen 6 haneli tek kullanımlık kodu girin'); return; }
         const client = await ensureSupabase();
         if (!client || !navigator.onLine) { toast('Kod doğrulaması için internet bağlantısı gereklidir'); return; }
@@ -4129,6 +4172,7 @@
         if (btn) btn.disabled = true;
         try {
           const myId = String(state.profile.id || '');
+          const myPh = cleanPhone(state.profile.phone || '');
           const { data: cfgRows } = await client.from('sarga_config').select('key,value').in('key', ['courier_handover_codes', 'courier_cash_handovers', 'courier_shift_zeros']);
           let codesMap = { ...(state.handoverCodes || {}) };
           let handovers = Array.isArray(state.cashHandovers) ? [...state.cashHandovers] : [];
@@ -4138,20 +4182,25 @@
             if (r.key === 'courier_cash_handovers' && Array.isArray(r.value)) handovers = [...r.value];
             if (r.key === 'courier_shift_zeros' && r.value && typeof r.value === 'object') zerosMap = { ...r.value };
           });
-          const entry = codesMap[myId];
+          const found = findMyHandoverCodeEntry(codesMap);
+          const entry = found ? found.entry : null;
+          const matchedKey = found ? found.key : myId;
           const expired = entry && entry.expiresAt && Date.now() > Number(entry.expiresAt);
-          if (!entry || entry.used || expired || String(entry.code || '').trim() !== pin) {
-            toast(expired ? 'Kodun süresi dolmuş — Admin\'den yeni kod isteyin' : 'Geçersiz veya başka kuryeye ait kod! Admin panelinden size özel tek kullanımlık kod alın.');
+          const codeNorm = entry ? String(entry.code || '').trim().replace(/^KT-/i, '').replace(/\s+/g, '') : '';
+          if (!entry || entry.used || expired || codeNorm !== pin) {
+            toast(expired ? 'Kodun süresi dolmuş — Admin\'den yeni kod isteyin' : (entry && entry.used ? 'Bu tek kullanımlık kod daha önce kullanılmış — Admin\'den yeni kod alın' : 'Geçersiz veya başka kuryeye ait kod! Admin panelinden (Bordro & Nakit Teslim) size özel yeni kod üretin.'));
             return;
           }
           const now = Date.now();
           const { done, grossCash, storePaid, netCash } = calcShiftCashStats();
-          codesMap[myId] = { ...entry, used: true, usedAt: now };
-          zerosMap[myId] = now;
+          codesMap[matchedKey] = { ...entry, used: true, usedAt: now };
+          if (myId) zerosMap[myId] = now;
+          if (matchedKey) zerosMap[matchedKey] = now;
+          if (myPh) zerosMap['ph:' + myPh] = now;
           const nextHandovers = [
             {
               id: 'ch_' + now + '_' + Math.random().toString(36).slice(2, 6),
-              courierId: myId,
+              courierId: matchedKey || myId,
               courierName: state.profile.name || 'Kurye',
               phone: state.profile.phone || '',
               city: state.profile.city || CONFIG.DEFAULT_CITY,
@@ -4168,7 +4217,7 @@
               approvedAt: now,
               approvedBy: entry.createdBy || 'Özel Kod'
             },
-            ...handovers.filter(h => !(String(h.courierId) === myId && h.status === 'pending'))
+            ...handovers.filter(h => !(h && h.status === 'pending' && (String(h.courierId) === myId || String(h.courierId) === matchedKey || (myPh.length >= 6 && cleanPhone(h.phone || '') === myPh))))
           ].slice(0, 250);
           await client.from('sarga_config').upsert([
             { key: 'courier_handover_codes', value: codesMap, updated_at: new Date().toISOString() },
