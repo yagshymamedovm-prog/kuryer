@@ -2,7 +2,7 @@
  * SARGA KURYE SERVICE WORKER v5.9 (kurye-sw.js)
  * Otomatik Sessiz Güncelleme (Tekrar PWA Kurulumu Gerekmez) + Çevrimdışı Harita
  * ===================================================================== */
-const CACHE_VERSION = 'sarga-kurye-v5.9';
+const CACHE_VERSION = 'sarga-kurye-v6.0';
 const TILE_CACHE = 'sarga-map-tiles-v1';
 const MAX_TILES = 600;
 
@@ -10,6 +10,7 @@ const APP_SHELL = [
   './sarga-kurye.html',
   './kurye.html',
   './sarga-bridge.js',
+  './sarga-panel-chat.js',
   'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css',
   'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js'
 ];
