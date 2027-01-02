@@ -234,9 +234,7 @@
       font-size:12px;color:var(--ink2);display:flex;flex-direction:column;gap:5px
     }
     .items-head{font-size:10.5px;font-weight:800;color:var(--sub);display:flex;justify-content:space-between;align-items:center}
-    .item-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:600;cursor:pointer}
-    .item-row.ret{text-decoration:line-through;color:var(--danger);opacity:.72}
-    .item-chk{width:16px;height:16px;accent-color:var(--fresh);flex-shrink:0}
+    .item-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:600;padding-top:4px}
 
     .chk-row{
       display:flex;align-items:center;gap:8px;background:var(--amber-soft);color:var(--amber);
@@ -435,22 +433,14 @@
     .items-acc-body{padding:0 11px 9px;display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--border)}
     .items-acc-hint{font-size:10.5px;color:var(--sub);font-weight:700;padding-top:6px}
 
-    /* Quick Utility Strip (Stage 2 Door GPS + Building Note + Photo Preview) */
-    .util-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-    .util-chip{
-      height:29px;padding:0 10px;border-radius:999px;border:1px solid var(--border-hi);
-      background:var(--card);color:var(--ink2);font-size:11px;font-weight:700;
-      display:inline-flex;align-items:center;gap:4px;cursor:pointer
-    }
-    .util-chip.ok{border-color:rgba(5,150,105,.35);background:var(--fresh-soft);color:var(--fresh)}
-
     /* Clean Action Rows */
     .actions-wrap{display:flex;flex-direction:column;gap:7px}
     .act-mini-grid{display:grid;gap:6px}
     .act-mini-grid.c2{grid-template-columns:1fr 1fr}
     .act-mini-grid.c3{grid-template-columns:repeat(3,1fr)}
-    .act-mini-grid.c4{grid-template-columns:repeat(4,1fr)}
+    .act-mini-grid.c4{grid-template-columns:repeat(4,1fr);gap:5px}
     .act-mini-grid .btn{height:36px;font-size:11.5px;border-radius:11px}
+    .act-mini-grid.c4 .btn{padding:0 5px;font-size:11px;gap:4px;white-space:nowrap}
     .btn.main-cta{width:100%;height:44px;border-radius:13px;font-size:13.5px;font-weight:800}
     .btn.main-cta.take{background:var(--grad-btn);color:#fff}
     body.dark .btn.main-cta.take{background:#f8fafc;color:#11141c}
@@ -1246,8 +1236,6 @@
         PASSED: 'sm_kurye_passed_v5',
         BREAK_LOG: 'sm_kurye_break_v5',
         BLDG_NOTES: 'sm_kurye_bldg_notes_v5',
-        CHECKED: 'sm_kurye_checked_v4',
-        PINS_FIX: 'sm_kurye_fixed_pins_v4',
         ERRLOG: 'sm_kurye_errlog_v4',
         LOWDATA: 'sm_kurye_lowdata_v4',
         MAP_VER: 'sm_kurye_map_ver_v4',
@@ -1383,11 +1371,11 @@
           chkId:'+18 Yaş / Kimlik Kontrolü Yapıldı', chkDep:'Boş Damacana / Depozito Alındı',
           tClaimed:'Sipariş üstlenildi — Dükkana gidin', tPicked:'Paket alındı — Müşteriye yola çıkıldı', tDelivered:'Teslimat tamamlandı',
           tNewReady:'Yeni hazır sipariş havuza düştü', tSynced:'Çevrimdışı işlemler eşitlendi', tSaved:'Kaydedildi',
-          tPassed:'Sipariş pas geçildi', tPinFixed:'Kapı GPS pini kaydedildi ve Admin\'e iletildi', tBldgSaved:'Bina saha notu tüm kuryelerle paylaşıldı',
+          tPassed:'Sipariş pas geçildi', tBldgSaved:'Bina saha notu tüm kuryelerle paylaşıldı',
           tNeedId:'+18 Kimlik Kontrolü kutusunu onaylayın', tNeedDep:'Boş Damacana / Depozito onayını işaretleyin',
           tBreakOn:'Mola başladı — sayaç çalışıyor', tBreakOff:'Tekrar işdesiniz',
           secQuick:'Hızlı Kontroller', secOps:'Operasyon & Hesap', secStatus:'Bağlantı & Durum', back:'Geri',
-          fbMenu:'Geri Bildirim & Öneri', photoBtn:'Foto', doorPinBtn:'Kapı GPS', etaFar:'Uzak (Test)',
+          fbMenu:'Geri Bildirim & Öneri', photoBtn:'Foto', etaFar:'Uzak (Test)',
           netSubOk:'Tüm işlemler anında merkeze iletiliyor', netSubWait:'{n} işlem bağlantı gelince gönderilecek',
           breakSub:'Bugünkü vardiya mola ve pas özeti', dataSub:'Yavaş ağda haritayı gizler, fotoyu küçültür',
           mapSub:'İnternetsiz kullanım için bölge haritası', dlMini:'İndir',
@@ -1483,11 +1471,11 @@
           chkId:'+18 Ýaş / Şahsyýetnamasy Barlandy', chkDep:'Boş Damajana / Depozit Alyndy',
           tClaimed:'Sargyt kabul edildi — Dükana gidiň', tPicked:'Paket alyndy — Müşderä ýola çykyldy', tDelivered:'Sargyt gowşuryldy',
           tNewReady:'Täze taýýar sargyt geldi', tSynced:'Oflaýn amallar ugradyldy', tSaved:'Ýatda saklandy',
-          tPassed:'Sargyt geçirildi', tPinFixed:'Gapy GPS nokady ýatda saklandy', tBldgSaved:'Bina belligi ähli kurýerlere paýlaşyldy',
+          tPassed:'Sargyt geçirildi', tBldgSaved:'Bina belligi ähli kurýerlere paýlaşyldy',
           tNeedId:'+18 Şahsyýetnama barlagyny belläň', tNeedDep:'Boş Damajana / Depozit bellik goýuň',
           tBreakOn:'Mola başlandy', tBreakOff:'Täzeden işde',
           secQuick:'Çalt Dolandyryş', secOps:'Operasiýa we Hasap', secStatus:'Baglanyşyk we Ýagdaý', back:'Yza',
-          fbMenu:'Teklip we Şikaýat', photoBtn:'Surat', doorPinBtn:'Gapy GPS', etaFar:'Uzak (Synag)',
+          fbMenu:'Teklip we Şikaýat', photoBtn:'Surat', etaFar:'Uzak (Synag)',
           netSubOk:'Ähli amallar dessine merkeze iberilýär', netSubWait:'{n} amal internet gelende iberiler',
           breakSub:'Şu günki mola we geçirilen paketler', dataSub:'Pes torlarda kartany ýapýar, suraty kiçeldýär',
           mapSub:'Internetsiz ulanmak üçin sebit kartasy', dlMini:'Ýükle',
@@ -1583,11 +1571,11 @@
           chkId:'Проверка возраста 18+ выполнена', chkDep:'Пустая бутыль / депозит получены',
           tClaimed:'Заказ принят — направляйтесь в магазин', tPicked:'Заказ забран — едем к клиенту', tDelivered:'Доставка завершена',
           tNewReady:'Новый готовый заказ в пуле', tSynced:'Офлайн-действия синхронизированы', tSaved:'Сохранено',
-          tPassed:'Заказ пропущен', tPinFixed:'Точка двери сохранена и отправлена Админу', tBldgSaved:'Заметка по дому доступна всем курьерам',
+          tPassed:'Заказ пропущен', tBldgSaved:'Заметка по дому доступна всем курьерам',
           tNeedId:'Отметьте проверку возраста 18+', tNeedDep:'Отметьте получение пустой бутыли / депозита',
           tBreakOn:'Пауза начата — таймер запущен', tBreakOff:'Вы снова на линии',
           secQuick:'Быстрые настройки', secOps:'Операции и аккаунт', secStatus:'Связь и состояние', back:'Назад',
-          fbMenu:'Обратная связь и идеи', photoBtn:'Фото', doorPinBtn:'GPS двери', etaFar:'Далеко (Тест)',
+          fbMenu:'Обратная связь и идеи', photoBtn:'Фото', etaFar:'Далеко (Тест)',
           netSubOk:'Все действия сразу отправляются в центр', netSubWait:'{n} действий ждут подключения',
           breakSub:'Паузы и пропуски за сегодняшнюю смену', dataSub:'Скрывает карту и сжимает фото при слабой сети',
           mapSub:'Карта района для работы без интернета', dlMini:'Скачать',
@@ -1620,7 +1608,7 @@
         const savedProf = loadJSON(K.PROF, null);
         const isLegacyDev = !savedProf || savedProf.id === 'cr_dev' || savedProf.name === 'Test Kurye';
         if (isLegacyDev) {
-          [K.PROF, K.CACHE, K.ORDERS, K.CLAIMED, K.STAGES, K.PASSED, K.BREAK_LOG, K.PHOTOS, K.ADJUST, K.WAIT_TS, K.CHECKED, K.PINS_FIX, K.QUEUE, K.ERRLOG, K.HQ_COURIERS].forEach(k => localStorage.removeItem(k));
+          [K.PROF, K.CACHE, K.ORDERS, K.CLAIMED, K.STAGES, K.PASSED, K.BREAK_LOG, K.PHOTOS, K.ADJUST, K.WAIT_TS, K.QUEUE, K.ERRLOG, K.HQ_COURIERS].forEach(k => localStorage.removeItem(k));
         }
         localStorage.setItem('sm_kurye_prod_live_v1', '1');
       }
@@ -1640,8 +1628,6 @@
         photos: loadJSON(K.PHOTOS, {}),
         adjustments: loadJSON(K.ADJUST, {}),
         waitStartTs: loadJSON(K.WAIT_TS, {}),
-        checkedItems: loadJSON(K.CHECKED, {}),
-        fixedPins: loadJSON(K.PINS_FIX, {}),
         syncQueue: loadJSON(K.QUEUE, []),
         errLog: loadJSON(K.ERRLOG, []),
         lowDataPref: localStorage.getItem(K.LOWDATA) || 'auto',
@@ -1901,7 +1887,6 @@
       }
 
       function resolveCoordsOffline(address, lat, lng, code) {
-        if (code && state.fixedPins[code]) return { ...state.fixedPins[code], exact: true };
         const low = String(address || '').toLowerCase();
         // 1. Check Admin Kara Nokta (pin_blacklist) shared fixed pins
         const adminPins = getBridgeCfg('pin_blacklist', []);
@@ -2350,15 +2335,33 @@
       function normalizeOrder(r) {
         const code = r.code;
         const sid = r.store_id || r.storeId || '';
-        const stObj = state.storesById[sid] || {};
-        const stAddr = r.store_address || r.storeAddress || stObj.address || (stObj.city || r.city ? ((stObj.city || r.city) + ' Merkez') : (CONFIG.DEFAULT_CITY + ' Merkez'));
-        const stPhone = r.store_phone || r.storePhone || stObj.phone || '';
+        const rawStName = String(r.store_name || r.storeName || '').trim();
+        let stObj = state.storesById[sid] || null;
+        if (!stObj && rawStName) {
+          const lowNm = rawStName.toLowerCase();
+          stObj = Object.values(state.storesById).find(x => String(x?.name || '').trim().toLowerCase() === lowNm) || null;
+        }
+        stObj = stObj || {};
+        const stMetaMap = getBridgeCfg('stores_meta', {}) || {};
+        const stMeta = stMetaMap[sid] || stMetaMap[stObj.id || ''] || {};
+        const payCfg = (stObj.courier_pay_cfg && typeof stObj.courier_pay_cfg === 'object') ? stObj.courier_pay_cfg : {};
+        const rawStAddr = String(
+          r.store_address || r.storeAddress ||
+          stObj.address || stObj.addr || stObj.location || stObj.district ||
+          stMeta.address || ''
+        ).trim();
+        const stCity = stObj.city || r.city || CONFIG.DEFAULT_CITY;
+        const stTitle = rawStName || stObj.name || sid || 'Dükkan';
+        const stAddr = rawStAddr || (stTitle + ' • ' + stCity);
+        const stPhone = r.store_phone || r.storePhone || stObj.phone || stMeta.phone || '';
+        const stLatVal = r.store_lat || r.storeLat || stObj.lat || payCfg.storeLat || stMeta.lat || null;
+        const stLngVal = r.store_lng || r.storeLng || stObj.lng || payCfg.storeLng || stMeta.lng || null;
         const coords = resolveCoordsOffline(r.address, r.lat, r.lng, code);
-        const sCoords = resolveCoordsOffline(stAddr, r.store_lat || r.storeLat || stObj.lat, r.store_lng || r.storeLng || stObj.lng, '');
+        const sCoords = resolveCoordsOffline(stAddr, stLatVal, stLngVal, '');
         return {
           code,
-          storeId: sid,
-          storeName: r.store_name || r.storeName || stObj.name || sid || 'Dükkan',
+          storeId: sid || stObj.id || '',
+          storeName: stTitle,
           storeAddress: stAddr,
           storePhone: stPhone,
           storeLat: sCoords.lat,
@@ -2444,17 +2447,12 @@
               client.from('orders').select('*').in('status', ['accepted','preparing','onway']).order('created_at', { ascending: true }),
               client.from('orders').select('*').eq('status', 'delivered').gte('created_at', since.toISOString()).order('created_at', { ascending: false }).limit(80),
               client.from('sarga_config').select('value').eq('key', 'building_notes').maybeSingle(),
-              client.from('stores').select('id,name,phone,city,address,lat,lng'),
+              client.from('stores').select('*'),
               client.from('store_blacklist').select('store_id,phone')
             ]);
             state.latencyMs = Math.round(performance.now() - t0);
-            let stRows = Array.isArray(stRes?.data) ? stRes.data : null;
-            if (!stRows && stRes?.error) {
-              const stFb = await client.from('stores').select('id,name,phone,city');
-              if (Array.isArray(stFb?.data)) stRows = stFb.data;
-            }
-            if (Array.isArray(stRows)) {
-              state.storesById = Object.fromEntries(stRows.map(x => [x.id, x]));
+            if (Array.isArray(stRes?.data)) {
+              state.storesById = Object.fromEntries(stRes.data.map(x => [x.id, x]));
             }
             if (Array.isArray(blRes?.data)) {
               state.blacklist = blRes.data.map(x => ({ storeId: x.store_id, phone: x.phone }));
@@ -2878,8 +2876,7 @@
           ? '<div class="sanc-box">' + ico('alert','ic-sm') + ' ' + esc(tx('sancPref')) + ': ' + esc(sancMap[ins.sanction.kind] || ins.sanction.kind) + (ins.sanction.kind === 'cash_cap' ? (' (' + fmt(ins.sanction.cashCap) + ')') : '') + '</div>'
           : '';
 
-        // Collapsible Compact Items (Fixes Stage 2 unchecked bug: checked unless explicitly returned!)
-        const retList = adj.returnedIds || [];
+        // Collapsible Compact Items (salt okunur — paket seçim tiki kaldırıldı)
         const totQty = o.items.reduce((a, i) => a + Number(i.qty || 1), 0);
         const firstSum = o.items.map(i => Number(i.qty || 1) + '× ' + i.title).join(', ');
         const itemsHtml = o.items.length ? (
@@ -2890,34 +2887,20 @@
               '<span style="color:var(--sub);flex-shrink:0;">▾</span>' +
             '</summary>' +
             '<div class="items-acc-body">' +
-              (isStage2 ? '<div class="items-acc-hint">' + esc(tx('itemsRetHint')) + '</div>' : '') +
-              o.items.map((it, i) => {
-                const key = it.id || String(i);
-                const isRet = retList.includes(key);
-                return '<label class="item-row' + (isRet ? ' ret' : '') + '">' +
-                  '<span style="display:inline-flex;align-items:center;gap:6px;">' +
-                    '<input type="checkbox" class="item-chk" data-chk-order="' + esc(o.code) + '" data-chk-idx="' + i + '" data-chk-key="' + esc(key) + '"' + (!isRet ? ' checked' : '') + ' />' +
-                    '<b>' + Number(it.qty || 1) + '×</b> ' + esc(it.title) +
-                  '</span>' +
+              o.items.map(it => (
+                '<div class="item-row">' +
+                  '<span><b>' + Number(it.qty || 1) + '×</b> ' + esc(it.title) + '</span>' +
                   '<span>' + fmt(Number(it.price || 0) * Number(it.qty || 1)) + '</span>' +
-                '</label>';
-              }).join('') +
+                '</div>'
+              )).join('') +
             '</div>' +
           '</details>'
         ) : '';
 
-        // Compact Photo Preview ONLY if photo is taken + clean Stage 2 Utility Row
+        // Compact Photo Preview ONLY if photo is taken
         const photoPrevHtml = (isStage2 && o.deliveryPhoto)
           ? '<div class="photo-strip"><div style="display:flex;align-items:center;gap:9px;"><img class="photo-thumb" src="' + esc(o.deliveryPhoto) + '" alt="Photo" /><span style="font-size:12px;font-weight:700;color:var(--fresh);">' + ico('check','ic-sm') + ' ' + esc(tx('photoOk')) + '</span></div><button type="button" class="pill-btn" data-photo-code="' + esc(o.code) + '">' + esc(tx('photoRenew')) + '</button></div>'
           : '';
-
-        const stage2UtilHtml = isStage2 ? (
-          '<div class="util-row">' +
-            '<button type="button" class="util-chip" data-fix-pin="' + esc(o.code) + '">' + ico('gps','ic-sm') + ' ' + esc(tx('doorPinBtn')) + '</button>' +
-            '<button type="button" class="util-chip" data-bldg-code="' + esc(o.code) + '">' + ico('note','ic-sm') + ' ' + esc(tx('bldgBtn')) + '</button>' +
-            (o.deliveryPhoto ? '<span class="util-chip ok">' + ico('check','ic-sm') + ' ' + esc(tx('photoOk')) + '</span>' : '') +
-          '</div>'
-        ) : '';
 
         const idCheckHtml = (isStage2 && ins.needsId)
           ? '<label class="chk-row"><input type="checkbox" data-req-chk="idChecked" data-req-code="' + esc(o.code) + '"' + (adj.idChecked ? ' checked' : '') + ' /> ' + esc(tx('chkId')) + '</label>' : '';
@@ -2952,8 +2935,9 @@
         } else {
           actionsHtml =
             '<div class="actions-wrap">' +
-              '<div class="act-mini-grid c3">' +
+              '<div class="act-mini-grid c4">' +
                 '<button type="button" class="btn calc" data-photo-code="' + esc(o.code) + '">' + ico('cam','ic-sm') + ' ' + esc(tx('photoBtn')) + '</button>' +
+                '<button type="button" class="btn calc" data-bldg-code="' + esc(o.code) + '">' + ico('note','ic-sm') + ' ' + esc(tx('bldgBtn')) + '</button>' +
                 '<button type="button" class="btn sms" data-sms-phone="' + esc(o.customerPhone) + '">' + ico('msg','ic-sm') + ' ' + esc(tx('smsBtn')) + '</button>' +
                 '<button type="button" class="btn issue" data-issue-code="' + esc(o.code) + '">' + ico('alert','ic-sm') + ' ' + esc(tx('issueBtn')) + '</button>' +
               '</div>' +
@@ -3014,7 +2998,6 @@
           bldgHtml +
           (o.note ? '<div class="note-box">' + ico('note','ic-sm') + '<span>' + esc(o.note) + '</span></div>' : '') +
           itemsHtml +
-          stage2UtilHtml +
           idCheckHtml +
           depCheckHtml +
           photoPrevHtml +
@@ -3794,20 +3777,6 @@
           recordLifecycleStep(code, 'preparing');
           render(); return;
         }
-        if (el('[data-fix-pin]')) {
-          const code = el('[data-fix-pin]').getAttribute('data-fix-pin');
-          const ord = state.orders.find(x => x.code === code);
-          state.fixedPins[code] = { lat: state.curLat, lng: state.curLng };
-          saveJSON(K.PINS_FIX, state.fixedPins);
-          // Push fixed door pin to Admin pin_blacklist (Kara Nokta)
-          if (ord && ord.address) {
-            const curPins = Array.isArray(getBridgeCfg('pin_blacklist', [])) ? [...getBridgeCfg('pin_blacklist', [])] : [];
-            curPins.unshift({ id: 'ps_' + Date.now(), city: state.profile.city || CONFIG.DEFAULT_CITY, label: ord.address.slice(0, 48), lat: state.curLat, lng: state.curLng, hits: 1, fixed: true });
-            publishBridgeKey('pin_blacklist', curPins.slice(0, 120));
-          }
-          toast(tx('tPinFixed'));
-          loadOrders(); return;
-        }
         if (el('[data-bldg-code]')) { openBldgSheet(el('[data-bldg-code]').getAttribute('data-bldg-code')); return; }
         if (el('[data-sms-phone]')) { openSmsSheet(el('[data-sms-phone]').getAttribute('data-sms-phone')); return; }
         if (el('[data-issue-code]')) { openIssueSheet(el('[data-issue-code]').getAttribute('data-issue-code')); return; }
@@ -3823,15 +3792,7 @@
       });
 
       $('mainView').addEventListener('change', e => {
-        if (e.target.matches('[data-chk-order]')) {
-          const code = e.target.getAttribute('data-chk-order'), key = e.target.getAttribute('data-chk-key');
-          const adj = state.adjustments[code] || {};
-          const ret = new Set(adj.returnedIds || []);
-          if (e.target.checked) ret.delete(key); else ret.add(key);
-          state.adjustments[code] = { ...adj, returnedIds: [...ret] };
-          saveJSON(K.ADJUST, state.adjustments);
-          render();
-        } else if (e.target.matches('[data-req-chk]')) {
+        if (e.target.matches('[data-req-chk]')) {
           const code = e.target.getAttribute('data-req-code'), field = e.target.getAttribute('data-req-chk');
           state.adjustments[code] = { ...(state.adjustments[code] || {}), [field]: e.target.checked };
           saveJSON(K.ADJUST, state.adjustments);
