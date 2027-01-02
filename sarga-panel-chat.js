@@ -68,14 +68,16 @@
     if (!prof || prof.authOk !== true || !prof.name || !prof.phone) return null;
     const id = String(prof.id || prof.phone || prof.name).trim();
     const name = String(prof.name || id).trim();
+    const phone = String(prof.phone || '').trim();
     return {
       id,
       name,
+      phone,
       role: 'courier',
       enabledKey: 'courier',
       tagLabel: 'Kurye',
       subLabel: 'Sarga Merkez · Dispatch & saha hattı',
-      routeLabel: 'Dispatch paneline canlı bildirim olarak düşer'
+      routeLabel: 'Admin Dispatch paneline canlı düşer'
     };
   }
 
@@ -246,16 +248,25 @@
     document.head.appendChild(st);
   }
 
+  function cleanPh(s) {
+    return String(s || '').replace(/\D+/g, '');
+  }
+
   function findMyChats(ident) {
     const raw = readCfg(CFG_KEY, []);
     const list = Array.isArray(raw) ? raw : [];
     const myId = String(ident.id || '').trim();
+    const myPh = cleanPh(ident.phone || '');
     const myName = String(ident.name || '').trim().toLowerCase();
     return list.filter(c => {
       if (!c || c.role !== ident.role) return false;
       const tid = String(c.targetId || c.storeId || '').trim();
-      if (tid && tid === myId) return true;
-      if (!tid && myName && String(c.who || '').toLowerCase().includes(myName)) return true;
+      if (tid && myId && tid === myId) return true;
+      if (ident.role === 'courier' && myPh.length >= 6) {
+        const cPh = cleanPh(c.phone || tid || '');
+        if (cPh.length >= 6 && (cPh === myPh || cPh.endsWith(myPh.slice(-8)) || myPh.endsWith(cPh.slice(-8)))) return true;
+      }
+      if (!tid && myName && String(c.who || '').replace(/\s*\((?:Dükkan|İşletme|Kurye|Müşteri)\)\s*$/i, '').trim().toLowerCase() === myName) return true;
       return false;
     });
   }
@@ -289,14 +300,14 @@
     state.sending = true;
     markSeen(ident);
     try {
-      const whoLabel = ident.name + (portal === 'store' ? ' (Dükkan)' : ' (Kurye)');
+      const whoLabel = ident.name;
       if (global.SARGA_BRIDGE && typeof global.SARGA_BRIDGE.appendLiveChatMessage === 'function') {
-        await global.SARGA_BRIDGE.appendLiveChatMessage(ident.role, ident.id, whoLabel, 'them', clean);
+        await global.SARGA_BRIDGE.appendLiveChatMessage(ident.role, ident.id, whoLabel, 'them', clean, { phone: ident.phone || '' });
       } else {
         const all = Array.isArray(readCfg(CFG_KEY, [])) ? JSON.parse(JSON.stringify(readCfg(CFG_KEY, []))) : [];
         let rec = all.find(c => c && c.role === ident.role && String(c.targetId || c.storeId || '') === String(ident.id));
         if (!rec) {
-          rec = { id: 'ch_' + ident.role + '_' + ident.id, who: whoLabel, role: ident.role, targetId: ident.id, storeId: portal === 'store' ? ident.id : '', unread: 0, msgs: [] };
+          rec = { id: 'ch_' + ident.role + '_' + ident.id, who: whoLabel, role: ident.role, targetId: ident.id, storeId: portal === 'store' ? ident.id : '', phone: ident.phone || '', unread: 0, msgs: [] };
           all.unshift(rec);
         }
         rec.msgs = Array.isArray(rec.msgs) ? rec.msgs : [];
@@ -391,14 +402,40 @@
     modal.className = 'spc-modal' + (portal === 'courier' ? ' is-courier' : '') + (state.open ? ' open' : '');
     if (!state.open) return;
 
-    // Preserve draft & focus across live background updates
-    const prevInp = document.getElementById('spcInput');
-    const prevDraft = prevInp ? prevInp.value : '';
-    const hadFocus = !!(prevInp && document.activeElement === prevInp);
-
     const lastMsg = mergedMsgs[mergedMsgs.length - 1];
     const quicks = QUICK_REPLIES[portal] || QUICK_REPLIES.store;
+    const msgsHtml = mergedMsgs.length
+      ? mergedMsgs.map(m => {
+          const isMe = m.from === 'them';
+          const cls = isMe ? 'me' : 'them';
+          const senderLbl = isMe ? 'Sen' : 'Sarga Merkez';
+          return '<div class="spc-msg ' + cls + '"><span style="font-size:10px;font-weight:700;opacity:.72;margin-bottom:1px;">' + esc(senderLbl) + '</span><span>' + esc(m.text) + '</span><time>' + esc(fmtTime(m.ts)) + '</time></div>';
+        }).join('')
+      : '<div style="margin:auto;font-size:12.5px;color:var(--sub);text-align:center;padding:16px;">Merkez ekibiyle yazışmaya başlamak için aşağıdan mesaj gönderin.</div>';
 
+    // If modal shell is already built for this identity, update ONLY messages & status in-place so the input draft NEVER disappears!
+    const existingMsgs = document.getElementById('spcMsgs');
+    const existingInp = document.getElementById('spcInput');
+    if (existingMsgs && existingInp && modal.dataset.spcIdent === (portal + ':' + ident.id)) {
+      const wasAtBottom = (existingMsgs.scrollHeight - existingMsgs.scrollTop - existingMsgs.clientHeight) < 60;
+      existingMsgs.innerHTML = msgsHtml;
+      if (wasAtBottom) existingMsgs.scrollTop = existingMsgs.scrollHeight;
+      const prevEl = document.getElementById('spcThreadPrev');
+      if (prevEl) prevEl.textContent = lastMsg ? lastMsg.text : 'Henüz mesaj yok';
+      const pillEl = document.getElementById('spcStatusPill');
+      if (pillEl) {
+        pillEl.className = 'spc-pill ' + (channelOn ? 'ok' : 'off');
+        pillEl.textContent = channelOn ? 'Etkin' : 'Kapalı';
+      }
+      existingInp.disabled = !channelOn;
+      existingInp.placeholder = channelOn ? 'Yanıtınızı yazın ve gönderin...' : 'Canlı sohbet kanalı merkez tarafından kapatıldı';
+      const sendBtn = modal.querySelector('.spc-send');
+      if (sendBtn) sendBtn.disabled = !channelOn;
+      modal.querySelectorAll('[data-spc-quick]').forEach(b => { b.disabled = !channelOn; });
+      return;
+    }
+
+    modal.dataset.spcIdent = portal + ':' + ident.id;
     modal.innerHTML =
       '<div class="spc-shell" role="dialog" aria-modal="true" aria-label="Anlık Mesajlaşma">' +
         (portal === 'courier' ? '<div class="spc-handle" aria-hidden="true"></div>' : '') +
@@ -411,22 +448,15 @@
             '<div class="spc-thread">' +
               '<span class="spc-tag">' + esc(ident.tagLabel) + '</span>' +
               '<b style="font-size:13px;">Sarga Merkez</b>' +
-              '<span style="font-size:11.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(lastMsg ? lastMsg.text : 'Henüz mesaj yok') + '</span>' +
+              '<span id="spcThreadPrev" style="font-size:11.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(lastMsg ? lastMsg.text : 'Henüz mesaj yok') + '</span>' +
             '</div>' +
           '</div>' +
           '<div class="spc-main">' +
             '<div class="spc-head">' +
-              '<div><b style="font-size:14px;display:block;">' + esc(ident.name) + '</b><div style="font-size:11.5px;color:var(--sub);">' + esc(ident.routeLabel) + '</div></div>' +
-              '<span class="spc-pill ' + (channelOn ? 'ok' : 'off') + '">' + (channelOn ? 'Etkin' : 'Kapalı') + '</span>' +
+              '<div><b style="font-size:14px;display:block;">Sarga Merkez</b><div style="font-size:11.5px;color:var(--sub);">' + esc(ident.name) + ' · ' + esc(ident.routeLabel) + '</div></div>' +
+              '<span id="spcStatusPill" class="spc-pill ' + (channelOn ? 'ok' : 'off') + '">' + (channelOn ? 'Etkin' : 'Kapalı') + '</span>' +
             '</div>' +
-            '<div class="spc-msgs" id="spcMsgs">' +
-              (mergedMsgs.length
-                ? mergedMsgs.map(m => {
-                    const cls = m.from === 'them' ? 'me' : 'them';
-                    return '<div class="spc-msg ' + cls + '"><span>' + esc(m.text) + '</span><time>' + esc(fmtTime(m.ts)) + '</time></div>';
-                  }).join('')
-                : '<div style="margin:auto;font-size:12.5px;color:var(--sub);text-align:center;padding:16px;">Merkez ekibiyle yazışmaya başlamak için aşağıdan mesaj gönderin.</div>') +
-            '</div>' +
+            '<div class="spc-msgs" id="spcMsgs">' + msgsHtml + '</div>' +
             '<div class="spc-quick">' +
               quicks.map(q => '<button type="button" data-spc-quick="' + esc(q) + '"' + (channelOn ? '' : ' disabled') + '>' + esc(q) + '</button>').join('') +
             '</div>' +
@@ -438,12 +468,6 @@
         '</div>' +
       '</div>';
 
-    const newInp = document.getElementById('spcInput');
-    if (newInp && prevDraft) newInp.value = prevDraft;
-    if (newInp && hadFocus) {
-      newInp.focus();
-      try { newInp.setSelectionRange(prevDraft.length, prevDraft.length); } catch {}
-    }
     const msgsEl = document.getElementById('spcMsgs');
     if (msgsEl) msgsEl.scrollTop = msgsEl.scrollHeight;
   }
