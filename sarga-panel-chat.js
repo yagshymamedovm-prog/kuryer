@@ -130,107 +130,87 @@
     const st = document.createElement('style');
     st.id = 'sargaPanelChatStyles';
     st.textContent = `
-      /* === ORTAK YÜZEN BUTON === */
-      .spc-fab{
-        position:fixed;right:20px;bottom:20px;z-index:135;height:42px;padding:0 16px;
-        border-radius:999px;border:1px solid rgba(15,23,42,.14);background:#111827;color:#f8fafc;
-        font-family:inherit;font-size:12.5px;font-weight:750;cursor:pointer;
-        display:inline-flex;align-items:center;gap:8px;
-        box-shadow:0 10px 26px rgba(15,23,42,.24);transition:transform .15s,background .15s
-      }
-      .spc-fab:hover{background:#1f2937;transform:translateY(-1px)}
-      .spc-fab.is-courier{
-        right:14px;bottom:calc(78px + env(safe-area-inset-bottom));
-        height:46px;padding:0 16px;font-size:13px;z-index:60
-      }
-      .spc-fab-dot{width:8px;height:8px;border-radius:50%;background:#10b981;flex-shrink:0}
-      .spc-fab.is-off .spc-fab-dot{background:#94a3b8}
-      .spc-badge{
-        min-width:19px;height:19px;padding:0 6px;border-radius:999px;
-        background:#ef4444;color:#fff;font-size:10.5px;font-weight:800;
-        display:inline-flex;align-items:center;justify-content:center
-      }
-
-      /* === DÜKKAN PANELİ — DESKTOP-ONLY 2 SÜTUNLU MODAL === */
+      /* === SOHBET MODALI — SARGA v6 ESTETİK === */
       .spc-modal{
-        position:fixed;inset:0;z-index:145;background:rgba(15,23,42,.52);
-        backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+        position:fixed;inset:0;z-index:145;background:rgba(15,23,42,.48);
+        backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
         display:none;align-items:center;justify-content:center;padding:20px
       }
       .spc-modal.open{display:flex}
       .spc-shell{
-        width:min(900px,95vw);height:min(580px,86vh);
+        width:min(880px,94vw);height:min(580px,85vh);
         background:var(--card,#ffffff);color:var(--ink,#0f172a);
-        border:1px solid var(--border-hi,rgba(15,23,42,.15));border-radius:18px;
-        box-shadow:0 24px 64px rgba(15,23,42,.28);
+        border:1px solid var(--border-hi,rgba(15,23,42,.12));border-radius:20px;
+        box-shadow:0 28px 70px rgba(15,23,42,.22);
         display:flex;flex-direction:column;overflow:hidden;font-family:inherit
       }
       .spc-top{
-        padding:14px 18px;border-bottom:1px solid var(--border,rgba(15,23,42,.1));
+        padding:16px 20px;border-bottom:1px solid var(--border,rgba(15,23,42,.08));
         display:flex;align-items:center;justify-content:space-between;gap:12px
       }
       .spc-close{
-        width:32px;height:32px;border-radius:10px;border:1px solid var(--border-hi,rgba(15,23,42,.15));
-        background:var(--surface,#f8fafc);color:var(--ink2,#334155);
-        font-size:14px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center
+        width:34px;height:34px;border-radius:10px;border:1px solid var(--border,rgba(15,23,42,.1));
+        background:var(--soft,#f1f5f9);color:var(--ink2,#334155);
+        font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center
       }
-      .spc-close:hover{background:var(--soft,#e2e8f0);color:var(--ink,#0f172a)}
-      .spc-body{flex:1;min-height:0;display:grid;grid-template-columns:270px minmax(0,1fr)}
+      .spc-close:hover{background:var(--soft2,#e2e8f0);color:var(--ink,#0f172a)}
+      .spc-body{flex:1;min-height:0;display:grid;grid-template-columns:256px minmax(0,1fr)}
       .spc-list{
-        border-right:1px solid var(--border,rgba(15,23,42,.1));padding:12px;
+        border-right:1px solid var(--border,rgba(15,23,42,.08));padding:14px;
         display:flex;flex-direction:column;gap:8px;overflow-y:auto;background:var(--surface,#f8fafc)
       }
       .spc-thread{
-        border:1.5px solid #2563eb;background:rgba(37,99,235,.06);border-radius:12px;
-        padding:11px 12px;text-align:left;display:flex;flex-direction:column;gap:4px;cursor:default
+        border:1px solid rgba(5,150,105,.28);background:rgba(5,150,105,.07);border-radius:13px;
+        padding:12px 13px;text-align:left;display:flex;flex-direction:column;gap:4px;cursor:default
       }
       .spc-tag{
-        font-size:10.5px;font-weight:750;padding:2px 8px;border-radius:999px;
-        background:rgba(37,99,235,.12);color:#2563eb;display:inline-block;width:fit-content
+        font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;
+        background:rgba(5,150,105,.14);color:#047857;display:inline-block;width:fit-content
       }
-      .spc-main{padding:16px 18px;display:flex;flex-direction:column;gap:11px;min-height:0}
+      .spc-main{padding:18px 20px;display:flex;flex-direction:column;gap:12px;min-height:0}
       .spc-head{
         display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
-        padding-bottom:10px;border-bottom:1px solid var(--border,rgba(15,23,42,.1))
+        padding-bottom:11px;border-bottom:1px solid var(--border,rgba(15,23,42,.08))
       }
       .spc-pill{
-        font-size:11px;font-weight:750;padding:3px 10px;border-radius:999px;white-space:nowrap
+        font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap
       }
-      .spc-pill.ok{background:rgba(16,185,129,.14);color:#059669}
-      .spc-pill.off{background:rgba(239,68,68,.12);color:#dc2626}
+      .spc-pill.ok{background:rgba(5,150,105,.12);color:#047857}
+      .spc-pill.off{background:rgba(220,38,38,.10);color:#dc2626}
       .spc-msgs{
         flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;
-        gap:8px;padding:4px 4px 4px 0
+        gap:9px;padding:4px 4px 4px 0
       }
       .spc-msg{
-        max-width:74%;padding:10px 13px;border-radius:13px;font-size:13px;line-height:1.45;
+        max-width:74%;padding:10px 14px;border-radius:14px;font-size:13px;line-height:1.48;
         display:flex;flex-direction:column;gap:4px;word-break:break-word
       }
-      .spc-msg.me{align-self:flex-end;background:#111827;color:#f8fafc;border-bottom-right-radius:4px}
+      .spc-msg.me{align-self:flex-end;background:#0f172a;color:#f8fafc;border-bottom-right-radius:5px}
       .spc-msg.them{
-        align-self:flex-start;background:var(--surface,#f1f5f9);color:var(--ink,#0f172a);
-        border:1px solid var(--border,rgba(15,23,42,.1));border-bottom-left-radius:4px
+        align-self:flex-start;background:var(--soft,#f1f5f9);color:var(--ink,#0f172a);
+        border:1px solid var(--border,rgba(15,23,42,.08));border-bottom-left-radius:5px
       }
-      .spc-msg time{font-size:10px;opacity:.72}
+      .spc-msg time{font-size:10px;opacity:.68}
       .spc-quick{display:flex;gap:6px;flex-wrap:wrap}
       .spc-quick button{
-        min-height:30px;padding:4px 11px;border-radius:9px;
-        border:1px solid var(--border-hi,rgba(15,23,42,.16));background:var(--card,#fff);
-        color:var(--ink2,#334155);font-size:11.5px;font-weight:650;cursor:pointer
+        min-height:31px;padding:4px 12px;border-radius:999px;
+        border:1px solid var(--border-hi,rgba(15,23,42,.14));background:var(--card,#fff);
+        color:var(--ink2,#334155);font-size:11.5px;font-weight:600;cursor:pointer
       }
-      .spc-quick button:hover:not(:disabled){border-color:#111827;color:var(--ink,#0f172a)}
+      .spc-quick button:hover:not(:disabled){border-color:#059669;color:#047857;background:rgba(5,150,105,.06)}
       .spc-quick button:disabled{opacity:.45;cursor:not-allowed}
       .spc-form{display:flex;gap:8px}
       .spc-inp{
-        flex:1;min-width:0;height:40px;padding:0 13px;border-radius:11px;
-        border:1px solid var(--border-hi,rgba(15,23,42,.18));
+        flex:1;min-width:0;height:42px;padding:0 14px;border-radius:11px;
+        border:1px solid var(--border-hi,rgba(15,23,42,.16));
         background:var(--input,#fff);color:var(--ink,#0f172a);font-size:13px;outline:none
       }
-      .spc-inp:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+      .spc-inp:focus{border-color:#059669;box-shadow:0 0 0 3px rgba(5,150,105,.14)}
       .spc-send{
-        height:40px;padding:0 18px;border-radius:11px;border:none;
-        background:#111827;color:#fff;font-size:13px;font-weight:750;cursor:pointer;white-space:nowrap
+        height:42px;padding:0 20px;border-radius:11px;border:none;
+        background:#0f172a;color:#fff;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap
       }
+      .spc-send:hover:not(:disabled){background:#1e293b}
       .spc-send:disabled{opacity:.45;cursor:not-allowed}
 
       /* === KURYE PANELİ — MOBILE-ONLY ALT ÇEKMECE (ONE-HANDED) === */
@@ -374,34 +354,13 @@
     mergedMsgs.sort((a, b) => Number(a.ts || 0) - Number(b.ts || 0));
 
     const sig = [portal, ident.id, ident.name, state.open ? '1' : '0', channelOn ? '1' : '0', unread, mergedMsgs.length, mergedMsgs[mergedMsgs.length - 1]?.ts || 0].join('|');
-    const needsFab = portal === 'courier';
-    if (!force && sig === state.lastSig && (!needsFab || document.getElementById('spcFab'))) return;
+    if (!force && sig === state.lastSig) return;
     state.lastSig = sig;
     emitChatStatus(portal, unread, channelOn, true);
 
-    if (portal === 'store') {
-      // Dükkan panelinde sağ altta yüzen buton gösterilmez; sohbet panel içindeki üst menü ve Destek sekmesinden açılır.
-      document.getElementById('spcFab')?.remove();
-    } else {
-      let fab = document.getElementById('spcFab');
-      if (!fab) {
-        fab = document.createElement('button');
-        fab.id = 'spcFab';
-        fab.type = 'button';
-        document.body.appendChild(fab);
-        fab.addEventListener('click', () => {
-          state.open = true;
-          markSeen(getIdentity(detectPortal()));
-          render(true);
-          setTimeout(() => document.getElementById('spcInput')?.focus(), 50);
-        });
-      }
-      fab.className = 'spc-fab is-courier' + (channelOn ? '' : ' is-off');
-      fab.innerHTML =
-        '<span class="spc-fab-dot" aria-hidden="true"></span>' +
-        '<span>Anlık Mesajlaşma</span>' +
-        (unread > 0 ? '<span class="spc-badge">' + unread + '</span>' : '');
-    }
+    // Yüzen "Anlık Mesajlaşma" butonu hem Dükkan hem Kurye panelinde kaldırıldı;
+    // sohbet üst çubuktaki mesaj ikonundan ve Destek/Araçlar menüsünden açılır.
+    document.getElementById('spcFab')?.remove();
 
     let modal = document.getElementById('spcModal');
     if (!modal) {
