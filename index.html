@@ -1615,9 +1615,13 @@
       const loadJSON = (k, f) => { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : f; } catch { return f; } };
       const saveJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
-      // Canlı sürüme ilk geçişte cihazdaki eski demo kurye kayıtlarını bir defalık temizle
+      // Eski test kuryesi kalıntısını bir defalık temizle (gerçek kurye oturumunu koru)
       if (localStorage.getItem('sm_kurye_prod_live_v1') !== '1') {
-        [K.PROF, K.CACHE, K.ORDERS, K.CLAIMED, K.STAGES, K.PASSED, K.BREAK_LOG, K.PHOTOS, K.ADJUST, K.WAIT_TS, K.CHECKED, K.PINS_FIX, K.QUEUE, K.ERRLOG, K.HQ_COURIERS].forEach(k => localStorage.removeItem(k));
+        const savedProf = loadJSON(K.PROF, null);
+        const isLegacyDev = !savedProf || savedProf.id === 'cr_dev' || savedProf.name === 'Test Kurye';
+        if (isLegacyDev) {
+          [K.PROF, K.CACHE, K.ORDERS, K.CLAIMED, K.STAGES, K.PASSED, K.BREAK_LOG, K.PHOTOS, K.ADJUST, K.WAIT_TS, K.CHECKED, K.PINS_FIX, K.QUEUE, K.ERRLOG, K.HQ_COURIERS].forEach(k => localStorage.removeItem(k));
+        }
         localStorage.setItem('sm_kurye_prod_live_v1', '1');
       }
 
@@ -1796,19 +1800,25 @@
         return map.Motor || 'Motor';
       }
 
-      const DEV_SKIP_LOGIN = false;
-      const DEFAULT_DEV_COURIER = null;
+      function hashSecret(val) {
+        const s = 'sarga_v6:' + String(val || '');
+        const seeds = [2166136261, 374761393, 668265263, 2246822519];
+        return 'h1:' + seeds.map((seed, idx) => {
+          let h = seed >>> 0;
+          for (let i = 0; i < s.length; i++) {
+            h ^= s.charCodeAt(i) + idx * 31;
+            h = Math.imul(h, 16777619) >>> 0;
+          }
+          return h.toString(16).padStart(8, '0');
+        }).join('');
+      }
+      function matchesSecret(input, stored) {
+        const a = String(input || '').trim(), b = String(stored || '').trim();
+        if (!a || !b) return false;
+        return b === a || b === hashSecret(a);
+      }
 
       function isAuthenticated() {
-        if (DEV_SKIP_LOGIN) {
-          if (!state.profile || !state.profile.authOk || !state.profile.name || !state.profile.phone) {
-            state.profile = { ...DEFAULT_DEV_COURIER, ...(state.profile || {}), authOk: true };
-            if (!state.profile.name) state.profile.name = DEFAULT_DEV_COURIER.name;
-            if (!state.profile.phone) state.profile.phone = DEFAULT_DEV_COURIER.phone;
-          }
-          if (!state.profile.scope) state.profile.scope = state.profile.storeId ? 'store' : 'sarga';
-          return true;
-        }
         return !!(state.profile && state.profile.authOk && state.profile.phone && state.profile.name);
       }
       function isStoreCourier() {
@@ -2171,10 +2181,22 @@
         return { name: storeId, phone: '', city: '' };
       }
 
+      async function fetchCourierPinMap() {
+        const client = await ensureSupabase();
+        if (client && navigator.onLine) {
+          try {
+            const { data } = await client.from('sarga_config').select('value').eq('key', 'courier_pin_map').maybeSingle();
+            if (data && data.value && typeof data.value === 'object') return data.value;
+          } catch {}
+        }
+        const map = getBridgeCfg('courier_pin_map', null);
+        return (map && typeof map === 'object') ? map : {};
+      }
+
       async function verifyCourierLogin(phoneRaw, pinRaw) {
         const ph = cleanPhone(phoneRaw), pin = String(pinRaw || '').trim();
         if (ph.length < 6) return { ok: false, err: tx('authNotFound') };
-        const list = await fetchRegisteredCouriers();
+        const [list, pinMap] = await Promise.all([fetchRegisteredCouriers(), fetchCourierPinMap()]);
         const match = list.find(c => {
           const cp = cleanPhone(c.phone);
           return cp && (cp === ph || cp.endsWith(ph.slice(-8)) || ph.endsWith(cp.slice(-8)));
@@ -2184,8 +2206,13 @@
         if (approvalStatus === 'pending') return { ok: false, err: tx('authPendingApproval') };
         if (approvalStatus === 'rejected') return { ok: false, err: tx('authRejected') };
         if (match.active === false) return { ok: false, err: tx('authSuspended') };
-        const expectedPin = String(match.login_pin || match.pin || match.pass || match.password || cleanPhone(match.phone).slice(-4));
-        if (pin !== expectedPin) return { ok: false, err: tx('authBadPin') };
+        const mPh = cleanPhone(match.phone);
+        const mappedPin = pinMap[String(match.id || '')] || pinMap[mPh] || '';
+        const dbPin = String(match.login_pin || match.pin || match.pass || match.password || '').trim();
+        const pinOk = dbPin
+          ? matchesSecret(pin, dbPin)
+          : (mappedPin ? matchesSecret(pin, mappedPin) : (pin === mPh.slice(-4)));
+        if (!pinOk) return { ok: false, err: tx('authBadPin') };
 
         const scope = (match.courier_scope === 'store' || !!match.store_id) ? 'store' : 'sarga';
         const storeId = scope === 'store' ? String(match.store_id || '') : '';
@@ -2229,14 +2256,12 @@
         if (hit.zone) state.profile.zone = hit.zone;
         if (hit.max_packages || hit.maxCap) state.profile.maxCap = Number(hit.max_packages || hit.maxCap);
         const scope = (hit.courier_scope === 'store' || !!hit.store_id) ? 'store' : 'sarga';
-        if (!DEV_SKIP_LOGIN || hit.store_id) {
-          state.profile.scope = scope;
-          state.profile.storeId = scope === 'store' ? String(hit.store_id || '') : '';
-          if (state.profile.storeId) {
-            const sm = await resolveStoreMeta(state.profile.storeId);
-            state.profile.storeName = hit.store_name || sm.name || state.profile.storeId;
-            state.profile.storePhone = hit.store_phone || sm.phone || state.profile.storePhone || '';
-          }
+        state.profile.scope = scope;
+        state.profile.storeId = scope === 'store' ? String(hit.store_id || '') : '';
+        if (state.profile.storeId) {
+          const sm = await resolveStoreMeta(state.profile.storeId);
+          state.profile.storeName = hit.store_name || sm.name || state.profile.storeId;
+          state.profile.storePhone = hit.store_phone || sm.phone || state.profile.storePhone || '';
         }
         saveJSON(K.PROF, state.profile);
         if (apSt === 'pending') { state.avail = false; toast(tx('authPendingApproval')); }
@@ -2423,8 +2448,13 @@
               client.from('store_blacklist').select('store_id,phone')
             ]);
             state.latencyMs = Math.round(performance.now() - t0);
-            if (Array.isArray(stRes?.data)) {
-              state.storesById = Object.fromEntries(stRes.data.map(x => [x.id, x]));
+            let stRows = Array.isArray(stRes?.data) ? stRes.data : null;
+            if (!stRows && stRes?.error) {
+              const stFb = await client.from('stores').select('id,name,phone,city');
+              if (Array.isArray(stFb?.data)) stRows = stFb.data;
+            }
+            if (Array.isArray(stRows)) {
+              state.storesById = Object.fromEntries(stRows.map(x => [x.id, x]));
             }
             if (Array.isArray(blRes?.data)) {
               state.blacklist = blRes.data.map(x => ({ storeId: x.store_id, phone: x.phone }));
@@ -3597,7 +3627,6 @@
       });
 
       $('logoutBtn').addEventListener('click', () => {
-        if (DEV_SKIP_LOGIN) { toast('Giriş ekranı şimdilik kapalı'); return; }
         localStorage.removeItem(K.PROF);
         state.profile = null;
         if (window.SARGA_PANEL_CHAT) window.SARGA_PANEL_CHAT.refresh();
@@ -3617,12 +3646,26 @@
         if (newP === curP) { toast('Yeni PIN mevcut PIN ile aynı olamaz'); return; }
         const client = await ensureSupabase();
         if (!client || !navigator.onLine) { toast('PIN değiştirmek için internet bağlantısı gereklidir'); return; }
-        const chk = await verifyCourierLogin(state.profile.phone, curP);
-        if (!chk.ok) { toast('Mevcut PIN hatalı'); return; }
-        const { error } = await client.from('couriers').update({ login_pin: newP }).eq('id', state.profile.id);
-        if (error) { toast('PIN güncellenemedi: ' + error.message); return; }
-        $('inpCurPin').value = ''; $('inpNewPin').value = ''; $('inpNewPin2').value = '';
-        toast('Giriş PIN kodunuz başarıyla güncellendi');
+        const btn = $('changePinBtn');
+        if (btn) btn.disabled = true;
+        try {
+          const chk = await verifyCourierLogin(state.profile.phone, curP);
+          if (!chk.ok) { toast('Mevcut PIN hatalı'); return; }
+          const dbRes = await client.from('couriers').update({ login_pin: newP }).eq('id', state.profile.id);
+          const pinMap = { ...(await fetchCourierPinMap()) };
+          const hashed = hashSecret(newP);
+          pinMap[String(state.profile.id)] = hashed;
+          const cPh = cleanPhone(state.profile.phone);
+          if (cPh) pinMap[cPh] = hashed;
+          const cfgRes = await client.from('sarga_config').upsert([{ key: 'courier_pin_map', value: pinMap, updated_at: new Date().toISOString() }], { onConflict: 'key' });
+          if (dbRes?.error && cfgRes?.error) { toast('PIN güncellenemedi: ' + (dbRes.error.message || cfgRes.error.message)); return; }
+          $('inpCurPin').value = ''; $('inpNewPin').value = ''; $('inpNewPin2').value = '';
+          toast('Giriş PIN kodunuz başarıyla güncellendi');
+        } catch (err) {
+          toast('PIN güncellenemedi: ' + (err?.message || 'Bağlantı hatası'));
+        } finally {
+          if (btn) btn.disabled = false;
+        }
       });
       $('saveProfBtn').addEventListener('click', () => {
         const ph = $('inpMgrPhone').value.trim();
