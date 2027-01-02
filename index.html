@@ -738,7 +738,6 @@
         <div class="sheet-handle"></div>
         <div class="sheet-head">
           <div class="sheet-head-l"><h3 class="sheet-title">Kurye Başvurusu</h3></div>
-          <button type="button" class="pill-btn" data-close="courierApplySheet">✕</button>
         </div>
       </div>
       <div style="font-size:12px;color:var(--sub);margin-bottom:8px;">Bilgilerinizi gönderin. Admin onayladıktan sonra telefon numaranız ve verilecek giriş PIN kodunuzla hemen başlayabilirsiniz.</div>
@@ -1114,6 +1113,22 @@
   <script>
     (function () {
       'use strict';
+
+      try {
+        const kmf = { name:'Sarga Kurye', short_name:'Sarga Kurye', start_url:'.', display:'standalone', background_color:'#0b0d12', theme_color:'#111622' };
+        const ml = document.createElement('link'); ml.rel = 'manifest'; ml.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(kmf)); document.head.appendChild(ml);
+      } catch {}
+
+      document.querySelectorAll('.sheet-ov').forEach(ov => {
+        const hd = ov.querySelector('.sheet-head');
+        if (hd && !hd.querySelector('.sheet-close-x')) {
+          const btn = document.createElement('button');
+          btn.type = 'button'; btn.className = 'sheet-close-x';
+          btn.setAttribute('data-close', ov.id); btn.setAttribute('aria-label', 'Kapat');
+          btn.innerHTML = '<svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+          hd.appendChild(btn);
+        }
+      });
 
       const CONFIG = {
         SUPABASE_URL: 'https://zkypuqmwovjuuplirzig.supabase.co',
@@ -1543,6 +1558,7 @@
         wakeLock: null, wakeWanted: false,
         tab: 'ready',
         orders: loadJSON(K.CACHE, []),
+        storesById: {},
         blacklist: loadJSON(K.BLACKLIST, []),
         seenReady: new Set(),
         initialLoaded: false,
@@ -1568,8 +1584,13 @@
         saveJSON(K.BREAK_LOG, state.breakLog);
       }
 
+      function syncThemeColor() {
+        const mt = document.querySelector('meta[name="theme-color"]');
+        if (mt) mt.setAttribute('content', state.dark ? '#090b10' : '#eef2f7');
+      }
       if (state.dark) document.body.classList.add('dark');
       if (state.gloveMode) document.body.classList.add('glove-mode');
+      syncThemeColor();
 
       const $ = id => document.getElementById(id);
       const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
@@ -2181,7 +2202,7 @@
         }
         const c = await ensureSupabase();
         if (!c) return null;
-        return sbExec(c.from('sarga_config').upsert([{ key, value: val, updated_at: new Date().toISOString() }]));
+        return sbExec(c.from('sarga_config').upsert([{ key, value: val, updated_at: new Date().toISOString() }], { onConflict: 'key' }));
       }
 
       function syncBreakToAdmin() {
@@ -2195,7 +2216,7 @@
             const { data } = await client.from('sarga_config').select('value').eq('key', 'courier_breaks').maybeSingle();
             const map = (data && data.value && typeof data.value === 'object') ? data.value : {};
             map[cid] = { offMin: totalOff, rejects: Number(state.breakLog.rejects || 0), name: state.profile.name, ts: Date.now() };
-            await client.from('sarga_config').upsert([{ key: 'courier_breaks', value: map, updated_at: new Date().toISOString() }]);
+            await client.from('sarga_config').upsert([{ key: 'courier_breaks', value: map, updated_at: new Date().toISOString() }], { onConflict: 'key' });
           } catch {}
         });
       }
@@ -2214,14 +2235,18 @@
 
       function normalizeOrder(r) {
         const code = r.code;
+        const sid = r.store_id || r.storeId || '';
+        const stObj = state.storesById[sid] || {};
+        const stAddr = r.store_address || r.storeAddress || stObj.address || (stObj.city || r.city ? ((stObj.city || r.city) + ' Merkez') : (CONFIG.DEFAULT_CITY + ' Merkez'));
+        const stPhone = r.store_phone || r.storePhone || stObj.phone || '';
         const coords = resolveCoordsOffline(r.address, r.lat, r.lng, code);
-        const sCoords = resolveCoordsOffline(r.store_address || r.storeAddress || r.city || CONFIG.DEFAULT_CITY, r.store_lat || r.storeLat, r.store_lng || r.storeLng, '');
+        const sCoords = resolveCoordsOffline(stAddr, r.store_lat || r.storeLat || stObj.lat, r.store_lng || r.storeLng || stObj.lng, '');
         return {
           code,
-          storeId: r.store_id || r.storeId || '',
-          storeName: r.store_name || r.storeName || r.store_id || 'Dükkan',
-          storeAddress: r.store_address || r.storeAddress || (r.city ? (r.city + ' Merkez') : (CONFIG.DEFAULT_CITY + ' Merkez')),
-          storePhone: r.store_phone || r.storePhone || '',
+          storeId: sid,
+          storeName: r.store_name || r.storeName || stObj.name || sid || 'Dükkan',
+          storeAddress: stAddr,
+          storePhone: stPhone,
           storeLat: sCoords.lat,
           storeLng: sCoords.lng,
           status: r.status || 'new',
@@ -2301,12 +2326,21 @@
           const t0 = performance.now();
           try {
             const since = new Date(); since.setHours(0, 0, 0, 0);
-            const [actRes, doneRes, bnRes] = await Promise.all([
+            const [actRes, doneRes, bnRes, stRes, blRes] = await Promise.all([
               client.from('orders').select('*').in('status', ['accepted','preparing','onway']).order('created_at', { ascending: true }),
               client.from('orders').select('*').eq('status', 'delivered').gte('created_at', since.toISOString()).order('created_at', { ascending: false }).limit(80),
-              client.from('sarga_config').select('value').eq('key', 'building_notes').maybeSingle()
+              client.from('sarga_config').select('value').eq('key', 'building_notes').maybeSingle(),
+              client.from('stores').select('id,name,phone,city,address,lat,lng'),
+              client.from('store_blacklist').select('store_id,phone')
             ]);
             state.latencyMs = Math.round(performance.now() - t0);
+            if (Array.isArray(stRes?.data)) {
+              state.storesById = Object.fromEntries(stRes.data.map(x => [x.id, x]));
+            }
+            if (Array.isArray(blRes?.data)) {
+              state.blacklist = blRes.data.map(x => ({ storeId: x.store_id, phone: x.phone }));
+              saveJSON(K.BLACKLIST, state.blacklist);
+            }
             if (bnRes && bnRes.data && bnRes.data.value && typeof bnRes.data.value === 'object') {
               state.bldgNotes = { ...state.bldgNotes, ...bnRes.data.value };
               saveJSON(K.BLDG_NOTES, state.bldgNotes);
@@ -3577,7 +3611,7 @@
       $('wakeBtn').addEventListener('click', toggleWakeLock);
       $('soundBtn').addEventListener('click', () => { state.sound = !state.sound; localStorage.setItem(K.SOUND, state.sound ? '1' : '0'); renderControls(); if (state.sound) playAlertChime(); });
       $('gloveBtn').addEventListener('click', () => { state.gloveMode = !state.gloveMode; document.body.classList.toggle('glove-mode', state.gloveMode); localStorage.setItem(K.GLOVE, state.gloveMode ? '1' : '0'); renderControls(); });
-      $('themeBtn').addEventListener('click', () => { state.dark = !state.dark; document.body.classList.toggle('dark', state.dark); localStorage.setItem(K.DARK, state.dark ? '1' : '0'); render(); });
+      $('themeBtn').addEventListener('click', () => { state.dark = !state.dark; document.body.classList.toggle('dark', state.dark); localStorage.setItem(K.DARK, state.dark ? '1' : '0'); syncThemeColor(); render(); });
       $('langBtn').addEventListener('click', () => { const arr = ['tr', 'tk', 'ru']; state.lang = arr[(arr.indexOf(state.lang) + 1) % arr.length]; localStorage.setItem(K.LANG, state.lang); render(); });
       $('openShiftFromToolsBtn').addEventListener('click', () => { closeSheet('toolsSheet'); openShiftSheet(); });
       $('openProfFromToolsBtn').addEventListener('click', () => { closeSheet('toolsSheet'); openProfileSheet(true); });
