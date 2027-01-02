@@ -61,6 +61,9 @@
     sarga_hq_sec_cfg_v5: 'sec_cfg',
     sarga_hq_auto_rules_v6: 'auto_rules',
     sarga_hq_changelog_v6: 'changelog',
+    sarga_hq_cash_handovers_v5: 'courier_cash_handovers',
+    sarga_hq_handover_codes_v5: 'courier_handover_codes',
+    sarga_hq_shift_zeros_v5: 'courier_shift_zeros',
     sm_kurye_bldg_notes_v5: 'building_notes'
   };
 
@@ -474,7 +477,7 @@
     emitConfigUpdated(key, value, 'local');
     return getClient().then(c => {
       if (!c) return null;
-      return safeRun(c.from('sarga_config').upsert([{ key, value, updated_at: new Date().toISOString() }]));
+      return safeRun(c.from('sarga_config').upsert([{ key, value, updated_at: new Date().toISOString() }], { onConflict: 'key' }));
     });
   }
 
