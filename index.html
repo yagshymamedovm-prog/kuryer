@@ -1727,11 +1727,35 @@
         if (card) card.scrollTop = 0;
         syncBodyScrollLock();
       }
+      let bgRenderPending = false, bgRenderTimer = null;
+      function isCourierBusyUi() {
+        if (document.querySelector('.sheet-ov.open, #spcModal.open')) return true;
+        if (document.querySelector('details.items-acc[open]')) return true;
+        const ae = document.activeElement;
+        if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return true;
+        return false;
+      }
+      function renderBg() {
+        if (isCourierBusyUi()) { bgRenderPending = true; return; }
+        bgRenderPending = false;
+        render();
+      }
+      function flushCourierBgRender() {
+        if (!bgRenderPending) return;
+        clearTimeout(bgRenderTimer);
+        bgRenderTimer = setTimeout(() => {
+          if (bgRenderPending && !isCourierBusyUi()) { bgRenderPending = false; render(); }
+        }, 350);
+      }
+      document.addEventListener('toggle', e => { if (e.target && e.target.tagName === 'DETAILS' && !e.target.open) flushCourierBgRender(); }, true);
+      document.addEventListener('focusout', () => flushCourierBgRender());
+
       function closeSheet(idOrEl) {
         blurActiveInput();
         const el = typeof idOrEl === 'string' ? $(idOrEl) : idOrEl;
         if (el) el.classList.remove('open');
         syncBodyScrollLock();
+        flushCourierBgRender();
       }
       const tx = k => (L10N[state.lang] && L10N[state.lang][k] !== undefined) ? L10N[state.lang][k] : L10N.tr[k];
       const fmt = v => Number(v || 0).toLocaleString(state.lang === 'ru' ? 'ru-RU' : 'tr-TR', { maximumFractionDigits: 2 }) + ' ' + CONFIG.currency;
@@ -2114,8 +2138,8 @@
         window.__kuryeRt = true;
         try {
           sb.channel('sarga_courier_live_v5')
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, () => { if (isAuthenticated()) loadOrders(); })
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'couriers' }, () => { if (isAuthenticated()) refreshMyCourierStatus(); })
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, () => { if (isAuthenticated()) loadOrders(true); })
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'couriers' }, () => { if (isAuthenticated()) refreshMyCourierStatus(true); })
             .subscribe();
         } catch (e) { logError('Realtime', e); }
       }
@@ -2225,7 +2249,7 @@
         };
       }
 
-      async function refreshMyCourierStatus() {
+      async function refreshMyCourierStatus(isBg) {
         if (!isAuthenticated()) return;
         const list = await fetchRegisteredCouriers();
         const myPh = cleanPhone(state.profile.phone);
@@ -2251,7 +2275,7 @@
         saveJSON(K.PROF, state.profile);
         if (apSt === 'pending') { state.avail = false; toast(tx('authPendingApproval')); }
         else if (wasActive && state.profile.active === false) { state.avail = false; toast(tx('authSuspended')); }
-        render();
+        (isBg ? renderBg : render)();
       }
 
       function enqueueSync(op) {
@@ -2434,7 +2458,7 @@
         } catch { return state.orders; }
       }
 
-      async function loadOrders() {
+      async function loadOrders(isBg) {
         if (!isAuthenticated()) return;
         await flushSyncQueue();
         const client = await ensureSupabase();
@@ -2492,17 +2516,17 @@
           state.offerExpiresAt = Date.now() + 30000;
         }
         updateNetworkUi();
-        render();
+        (isBg ? renderBg : render)();
       }
 
       function getBuckets() {
         const ready = state.orders.filter(o =>
-          (o.status === 'preparing' || o.status === 'accepted') &&
+          (o.status === 'preparing' || o.status === 'accepted' || (o.status === 'onway' && !o.courierName)) &&
           !isMyOrder(o) && !isAssignedToOther(o) &&
           !state.passedCodes[o.code] &&
           passesDedicatedFilter(o)
         );
-        // Active includes BOTH Stage 1 (claimed & heading to store, status preparing/accepted) AND Stage 2 (picked up, status onway)
+        // Active includes BOTH Stage 1 (claimed & heading to store) AND Stage 2 (picked up, heading to customer)
         const onway = state.orders.filter(o =>
           (o.status === 'onway' || ((o.status === 'preparing' || o.status === 'accepted') && isMyOrder(o))) &&
           isMyOrder(o)
@@ -2512,6 +2536,7 @@
       }
 
       function isOrderStage2(o) {
+        if (state.stages[o.code] && state.stages[o.code].stage === 'to_store') return false;
         if (o.status === 'onway') return true;
         return !!(state.stages[o.code] && state.stages[o.code].stage === 'to_cust');
       }
@@ -2880,7 +2905,7 @@
         const totQty = o.items.reduce((a, i) => a + Number(i.qty || 1), 0);
         const firstSum = o.items.map(i => Number(i.qty || 1) + '× ' + i.title).join(', ');
         const itemsHtml = o.items.length ? (
-          '<details class="items-acc">' +
+          '<details class="items-acc" data-ord-items="' + esc(o.code) + '">' +
             '<summary>' +
               '<span style="flex-shrink:0;">' + ico('box','ic-sm') + ' ' + esc(tx('itemsTitle')) + ' (' + totQty + ')</span>' +
               '<span class="items-acc-sub">' + esc(firstSum) + '</span>' +
@@ -3244,7 +3269,13 @@
           box.innerHTML = '<div class="empty-box"><div class="empty-ic">' + ico(ics[state.tab], 'ic-lg') + '</div><strong style="font-size:15px;color:var(--ink);">' + esc(tx('empty')) + '</strong><span class="empty-sub">' + esc(subMap[state.tab] || '') + '</span>' + liveBadge + '</div>';
           return;
         }
+        const openCodes = new Set([...box.querySelectorAll('details.items-acc[open]')].map(d => d.getAttribute('data-ord-items')).filter(Boolean));
         box.innerHTML = list.map((o, i) => orderCardHtml(o, i)).join('');
+        if (openCodes.size) {
+          box.querySelectorAll('details.items-acc[data-ord-items]').forEach(d => {
+            if (openCodes.has(d.getAttribute('data-ord-items'))) d.setAttribute('open', '');
+          });
+        }
       }
 
       async function pushOrderPatch(code, payload, fallbackPayload) {
@@ -4151,18 +4182,18 @@
           state.bldgNotes = { ...state.bldgNotes, ...ev.detail.value };
           saveJSON(K.BLDG_NOTES, state.bldgNotes);
         }
-        if (isAuthenticated()) render();
+        if (isAuthenticated()) renderBg();
       });
 
       window.addEventListener('online', () => {
         updateNetworkUi();
-        if (isAuthenticated()) loadOrders();
+        if (isAuthenticated()) loadOrders(true);
         if (navigator.connection && navigator.connection.type === 'wifi' && localStorage.getItem(K.MAP_VER)) {
           downloadOfflineMapTiles(true);
         }
       });
       window.addEventListener('offline', updateNetworkUi);
-      if (syncBc) syncBc.onmessage = () => { if (isAuthenticated()) loadOrders(); };
+      if (syncBc) syncBc.onmessage = () => { if (isAuthenticated()) loadOrders(true); };
 
       if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
         let swReloading = false;
