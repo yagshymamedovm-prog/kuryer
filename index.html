@@ -690,6 +690,93 @@
     .sheet-ov{overscroll-behavior:contain;touch-action:none}
     .sheet-card{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
     .sheet-top{touch-action:none}
+
+    /* ===== SARGA DESIGN SYSTEM v6 — KURYE MOBİL ESTETİK & ÖNCELİK HİYERARŞİSİ ===== */
+    :root{
+      --bg:#f5f7fa;--card:#ffffff;--soft:#eef2f7;--soft2:#e2e8f0;
+      --ink:#0f172a;--ink2:#334155;--sub:#64748b;--muted:#94a3b8;
+      --border:rgba(15,23,42,.075);--border-hi:rgba(15,23,42,.14);
+      --fresh:#059669;--fresh-soft:rgba(5,150,105,.10);
+      --blue:#2563eb;--blue-soft:rgba(37,99,235,.09);
+      --amber:#d97706;--amber-soft:rgba(217,119,6,.11);
+      --danger:#dc2626;--danger-soft:rgba(220,38,38,.09);
+      --grad-btn:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);
+      --grad-ok:linear-gradient(135deg,#047857 0%,#059669 100%);
+      --grad-blue:linear-gradient(135deg,#1d4ed8 0%,#2563eb 100%);
+      --sh:0 1px 3px rgba(15,23,42,.03),0 6px 18px rgba(15,23,42,.04);
+      --sh-lg:0 20px 50px rgba(15,23,42,.16)
+    }
+    body.dark{
+      --bg:#090c12;--card:#111723;--soft:#182030;--soft2:#222d42;
+      --ink:#f1f5f9;--ink2:#cbd5e1;--sub:#94a3b8;--muted:#64748b;
+      --border:rgba(255,255,255,.075);--border-hi:rgba(255,255,255,.15)
+    }
+    html,body{background-color:var(--bg);color:var(--ink)}
+    body{background-image:radial-gradient(ellipse 75% 32% at 50% -6%,rgba(5,150,105,.07),transparent 65%)}
+    body.dark{background-image:radial-gradient(ellipse 75% 32% at 50% -6%,rgba(16,185,129,.08),transparent 65%)}
+
+    /* Giriş Ekranı: Sakin & Odaklı */
+    .auth-card{
+      border-radius:24px;padding:28px 22px;gap:14px;
+      border:1px solid var(--border-hi);box-shadow:var(--sh-lg)
+    }
+
+    /* Üst Başlık: Dengeli, Hizalı + Entegre Sohbet İkonu */
+    .clean-header{padding:6px 2px 14px;gap:10px}
+    .brand-logo{width:40px;height:40px;border-radius:13px;box-shadow:0 4px 14px rgba(15,23,42,.12)}
+    .brand-title{font-size:15.5px;font-weight:750;letter-spacing:-.025em}
+    .status-pill{height:38px;padding:0 13px;font-size:12px;font-weight:750;box-shadow:var(--sh)}
+    .status-pill.on{background:#059669;box-shadow:0 4px 14px rgba(5,150,105,.28)}
+    .gear-btn{width:38px;height:38px;border-radius:12px;border:1px solid var(--border);background:var(--card);box-shadow:var(--sh)}
+    .gear-btn:hover{background:var(--soft);border-color:var(--border-hi)}
+    .chat-cnt-badge{
+      position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;
+      background:#dc2626;color:#fff;font-size:9.5px;font-weight:800;border:2px solid var(--bg);
+      display:none;align-items:center;justify-content:center
+    }
+    .chat-cnt-badge.show{display:inline-flex}
+
+    /* Öncelik 1: Özet Hero Kartı & Ana Aksiyon Butonu */
+    .summary-strip{
+      background:linear-gradient(145deg,#0f172a 0%,#182438 62%,#10252b 100%);
+      border-radius:22px;padding:16px 10px 14px;margin-bottom:16px;
+      border:1px solid rgba(255,255,255,.09);
+      box-shadow:0 14px 34px rgba(15,23,42,.16),inset 0 1px 0 rgba(255,255,255,.08)
+    }
+    .sum-val{font-size:20px;font-weight:800;letter-spacing:-.03em}
+    .btn.main-cta{height:46px;border-radius:13px;font-size:13.5px;font-weight:750;letter-spacing:-.01em;box-shadow:0 4px 14px rgba(15,23,42,.12)}
+    .btn.main-cta.deliver{box-shadow:0 4px 14px rgba(5,150,105,.26)}
+    .btn.main-cta.pickup{box-shadow:0 4px 14px rgba(37,99,235,.24)}
+
+    /* Öncelik 2: Sipariş Kartları & Dikey Rota Çizgisi */
+    .sec-title{font-size:15px;font-weight:750;letter-spacing:-.02em}
+    .order-card,.map-card{
+      border-radius:20px;padding:15px;gap:11px;
+      border:1px solid var(--border);background:var(--card);box-shadow:var(--sh)
+    }
+    .order-card.is-to-store{border-color:rgba(37,99,235,.32);box-shadow:0 4px 18px rgba(37,99,235,.07)}
+    .order-card.is-onway{border-color:rgba(5,150,105,.35);box-shadow:0 4px 18px rgba(5,150,105,.08)}
+    .oc-store{font-size:15px;font-weight:750;letter-spacing:-.02em}
+    .oc-price{font-size:16px;font-weight:800;letter-spacing:-.025em}
+    .route-card{border-radius:15px;padding:11px 12px;background:var(--soft);border:1px solid var(--border)}
+    .rt-btn{width:34px;height:34px;border-radius:10px;border:1px solid var(--border);background:var(--card)}
+    .rt-btn:hover{border-color:var(--border-hi)}
+
+    /* Öncelik 3: Alt Navigasyon & Çekmeceler */
+    .bottom-tabs{
+      height:62px;padding:5px;border-radius:999px;
+      background:rgba(255,255,255,.90);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);
+      border:1px solid var(--border-hi);box-shadow:0 12px 34px rgba(15,23,42,.12)
+    }
+    body.dark .bottom-tabs{background:rgba(17,23,35,.92)}
+    .tab-btn{font-size:10.5px;font-weight:650}
+    .tab-btn.active{background:#0f172a;color:#fff;font-weight:700}
+    body.dark .tab-btn.active{background:#f8fafc;color:#0f172a}
+    .sheet-ov{background:rgba(15,23,42,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+    .sheet-card{border-radius:26px 26px 0 0;border-top:1px solid var(--border-hi)}
+    .set-tile,.menu-group,.status-list{border-radius:16px;border:1px solid var(--border);box-shadow:none}
+    .field input,.field textarea,.field select{border-radius:11px;border:1px solid var(--border-hi);background:var(--soft)}
+    .field input:focus,.field textarea:focus,.field select:focus{border-color:var(--fresh);background:var(--card);box-shadow:0 0 0 3px rgba(5,150,105,.14)}
   </style>
 </head>
 <body>
@@ -769,6 +856,7 @@
       </div>
       <div class="hdr-actions">
         <button type="button" class="status-pill on" id="statusBtn"><span class="s-dot"></span><span id="statusTxt"></span></button>
+        <button type="button" class="gear-btn" id="kuryeChatBtn" aria-label="Merkez ile Canlı Sohbet" title="Merkez ile Canlı Sohbet"><span id="icChatHdr"></span><span class="chat-cnt-badge" id="kuryeChatBadge"></span></button>
         <button type="button" class="gear-btn" id="toolsBtn" aria-label="Settings"><span id="icGear"></span><span class="q-dot" id="queueDot"></span></button>
       </div>
     </header>
@@ -849,6 +937,7 @@
 
       <div class="set-sec-lbl" id="lblSecOps"></div>
       <div class="menu-group">
+        <button type="button" class="menu-row" id="openChatFromToolsBtn"><span class="menu-row-l"><span class="m-ico green" id="icMenuChat"></span><span>Merkez ile Canlı Sohbet</span></span><span style="display:inline-flex;align-items:center;gap:6px;"><span class="badge cash" id="kuryeToolsChatBadge" style="display:none;">0</span><span class="m-chev">›</span></span></button>
         <button type="button" class="menu-row is-danger" id="openSosFromToolsBtn"><span class="menu-row-l"><span class="m-ico red" id="icMenuSos"></span><span id="lblSosMenu"></span></span><span class="m-chev">›</span></button>
         <button type="button" class="menu-row" id="openShiftFromToolsBtn"><span class="menu-row-l"><span class="m-ico green" id="icMenuShift"></span><span id="lblShiftMenu"></span></span><span class="m-chev">›</span></button>
         <button type="button" class="menu-row" id="openProfFromToolsBtn"><span class="menu-row-l"><span class="m-ico blue" id="icMenuProf"></span><span id="lblProfMenu"></span></span><span class="m-chev">›</span></button>
@@ -2538,6 +2627,8 @@
         sBtn.className = 'status-pill ' + (state.avail ? 'on' : 'warn');
         $('statusTxt').textContent = state.avail ? tx('online') : formatBreakTimer();
         $('icGear').innerHTML = ico('sliders', 'ic-sm');
+        if ($('icChatHdr')) $('icChatHdr').innerHTML = ico('msg', 'ic-sm');
+        if ($('icMenuChat')) $('icMenuChat').innerHTML = ico('msg', 'ic-sm');
 
         $('lblActive').textContent = storeMode ? tx('storeCapLbl') : tx('cap');
         $('lblCash').textContent   = storeMode ? tx('storeCashLbl') : tx('netCash');
@@ -3567,6 +3658,22 @@
           toast(tx('tBreakOff'));
         }
         render();
+      });
+
+      $('kuryeChatBtn')?.addEventListener('click', () => {
+        if (window.SARGA_PANEL_CHAT && typeof window.SARGA_PANEL_CHAT.open === 'function') window.SARGA_PANEL_CHAT.open();
+        else toast('Canlı sohbet hazır değil');
+      });
+      $('openChatFromToolsBtn')?.addEventListener('click', () => {
+        closeSheet('toolsSheet');
+        if (window.SARGA_PANEL_CHAT && typeof window.SARGA_PANEL_CHAT.open === 'function') window.SARGA_PANEL_CHAT.open();
+        else toast('Canlı sohbet hazır değil');
+      });
+      window.addEventListener('sarga:chat-updated', ev => {
+        const n = Number(ev?.detail?.unread || 0);
+        const b1 = $('kuryeChatBadge'), b2 = $('kuryeToolsChatBadge');
+        if (b1) { b1.textContent = n > 0 ? String(n) : ''; b1.classList.toggle('show', n > 0); }
+        if (b2) { b2.textContent = n > 0 ? (n + ' yeni') : ''; b2.style.display = n > 0 ? '' : 'none'; }
       });
 
       $('openSosFromToolsBtn').addEventListener('click', () => { closeSheet('toolsSheet'); openSosSheet(); });
